@@ -4,7 +4,7 @@
 
 > ## 📖 [サイト本体（目次）はこちら → `kiro-all-docs/`](kiro-all-docs/README.md)
 >
-> 全 12 ページ＋4 セクション目次。はじめての人向け（Kiro とは・どのアプリを選ぶか・はじめ方）／開発経緯・秘話（年表・ハーネス統一・Kiro CLI の道・Kiro Crew の起源）／筆者の推し／リファレンス（公式ブログ索引・用語集・情報源）
+> 全 12 ページ＋5 セクション目次。はじめての人向け（Kiro とは・どのアプリを選ぶか・はじめ方）／開発経緯・秘話（年表・ハーネス統一・Kiro CLI の道・Kiro Crew の起源）／筆者の推し／リファレンス（公式ブログ索引・用語集・情報源）／ツール（設定アプリ・KGL ポリシージェネレータ）
 
 収録範囲: 公式ブログ 2025-07-14〜2026-10-30 公開分（113 本）を読んで書いています（全件の一覧・必読度・内容説明は [公式ブログ索引](kiro-all-docs/03_reference/01_blog-index.md)）。
 
@@ -75,6 +75,7 @@ kiro-cli chat
 | 旧 Amazon Q Developer CLI を使っていた | [Kiro CLI の道](kiro-all-docs/01_story/03_cli-journey.md)（2025-11-17 以降の経緯）→ [CLI 版サイト](https://github.com/kamogashira-sys/q-cli-docs)（旧 Q CLI のアーカイブあり） |
 | 公式ブログを自分で追いたい | [公式ブログ索引](kiro-all-docs/03_reference/01_blog-index.md)（全 113 本）→ [情報源の使い分け](kiro-all-docs/03_reference/03_sources.md) |
 | 姉妹サイトの読者・全部読みたい | [サイト本体の目次（`kiro-all-docs/`）](kiro-all-docs/README.md) |
+| Kiro の設定ファイルの中身を画面で確かめたい | [ツール（`04_tools/`）](kiro-all-docs/04_tools/README.md) |
 
 ## ✍️ 筆者の記事（Qiita）
 
@@ -85,6 +86,17 @@ kiro-cli chat
 | 2026-04-23 | [猫でもわかるKiro CLI(CDKコーディング編)](https://qiita.com/kamogashira/items/0e9c9e4e60b032ad9621) | JAWS-UG CDK支部 #25 登壇の再構成。Kiro CLI での AWS CDK（AWS のインフラをコードで定義するツール）コーディングの考え方 |
 
 各記事の要旨と、土台になった「猫でもわかる Q CLI・Kiro CLI」シリーズ 6 本は [筆者の記事](kiro-all-docs/02_why-kiro-cli/02_my-articles.md) にまとめました。
+
+## 🧰 ツール
+
+Kiro の設定を確かめるツールと、組織のポリシーを作るツールを、HTML ファイル 1 本ずつで置いています。どちらも非公式です。GitHub の画面では動かないので、ダウンロードして Chrome か Edge で開きます。開き方・確かめ方・SHA-256 は [ツール（`04_tools/`）](kiro-all-docs/04_tools/README.md) に書きました。
+
+| ツール | 内容 |
+|---|---|
+| [猫でもわかるKiro 参照・設定補助アプリ](kiro-all-docs/04_tools/kiro-conf-app.html) | Kiro の設定ファイルを読み込み、中身と実際の効き方を確かめる |
+| [KGL ポリシージェネレータ](kiro-all-docs/04_tools/kgl-policy-generator.html)（試作版） | Kiro の Enterprise Management で使う組織のポリシーを KGL で作る。出力は公式の KGL ではない |
+
+同じツールは Web 版 <https://kiro-conf.kamogashira.net/> でも使えます。
 
 ## 🐾 姉妹サイト
 

@@ -33,4 +33,5 @@
 - [00_start](../00_start/) - はじめての人向け
 - [01_story](../01_story/) - 開発経緯・秘話
 - [02_why-kiro-cli](../02_why-kiro-cli/) - 筆者の推し
+- [04_tools](../04_tools/) - ツール
 - [サイト全体の目次](../README.md)

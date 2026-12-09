@@ -44,4 +44,5 @@ CLI 3.0 の公開有無は執筆時に公式 changelog（<https://kiro.dev/chang
 - [00_start](../00_start/) - はじめての人向け
 - [02_why-kiro-cli](../02_why-kiro-cli/) - 筆者の推し
 - [03_reference](../03_reference/) - リファレンス
+- [04_tools](../04_tools/) - ツール
 - [サイト全体の目次](../README.md)

@@ -98,7 +98,7 @@ Web 版は、配信のときに CSP（ブラウザーに「このページに許
 
 | ファイル | SHA-256 |
 |---|---|
-| `kiro-conf-app.html` | `6ce8b849e65cfa5306681f020d916f9bc80b2e7f353b116e5617bdf7427cf14d` |
+| `kiro-conf-app.html` | `19284b28ff5a96119f9881464f5888e827e6aaf7e0149bdbed58fa657d0b78a2` |
 | `kgl-policy-generator.html` | `544aca52e70e61cecf198518bd56194d354fa1dd32937fb1714ef5c54a76de0d` |
 
 ダウンロードしたフォルダーで、次のコマンドを動かします。

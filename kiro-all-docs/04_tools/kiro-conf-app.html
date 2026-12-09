@@ -1543,11 +1543,7 @@ button.related-chip:hover {
   }
 }
 
-/* ---- ホーム: 設定ファイルの配置図 ---- */
-.layout-map h4 {
-  margin: 14px 0 8px;
-}
-
+/* ---- はしごの土台（図解の .diag-ladder が使う） ---- */
 .ladder {
   list-style: none;
   margin: 0;
@@ -1556,28 +1552,6 @@ button.related-chip:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
   gap: 10px;
-}
-
-.ladder-rule {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #ffffff;
-  padding: 10px 12px;
-  min-width: 0;
-}
-
-.ladder-what {
-  font-weight: bold;
-  margin: 0 0 6px;
-}
-
-.ladder-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
 }
 
 .ladder-step {
@@ -1625,185 +1599,339 @@ button.related-chip:hover {
   white-space: nowrap;
 }
 
-.ladder-merge .ladder-steps {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+@media (max-width: 720px) {
+  .ladder {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-.ladder-merge .ladder-step + .ladder-step {
-  margin-top: 0;
+/* ---- しくみと置き場所: 地図（場所の箱 3 つ → 木の形の行 → その場の説明）と、重なったときの勝ち方 ---- */
+/* 文字の大きさは、見出しと同じ 1.35rem、ふつうの 1em、小さい 0.92em、札の 0.85em の 4 種だけにする */
+.layout-map [hidden] {
+  display: none;
 }
 
-.ladder-merge .ladder-step + .ladder-step::before {
-  content: "+";
-  position: static;
-  font-size: 1em;
-  font-weight: bold;
-  margin-right: 4px;
+.structure-view .switch-bar {
+  margin: 0 0 8px;
 }
 
-.ladder-note {
-  font-size: 0.85em;
+.layout-hint {
+  margin: 0 0 10px;
   color: var(--sub);
-  line-height: 1.6;
-  margin: 6px 0 2px;
-}
-
-.ladder-link {
-  font-size: 0.85em;
-  margin: 0;
-}
-
-.layout-zones {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.layout-zone {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 10px 12px;
-  min-width: 0;
-}
-
-.zone-managed {
-  background: var(--red-l);
-  border-color: #f0bdb8;
-  color: var(--ink);
-}
-
-.zone-user {
-  background: var(--blue-l);
-  border-color: #b9cdf0;
-}
-
-.zone-project {
-  background: var(--green-l);
-  border-color: #b5dcc5;
-}
-
-.zone-ide {
-  background: var(--purple-l);
-  border-color: #d5c6f0;
-}
-
-.layout-zone-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 4px;
-}
-
-.layout-map .layout-zone-title {
-  margin: 0 0 4px;
-}
-
-.zone-managed .layout-icon {
-  color: var(--red);
-}
-
-.zone-user .layout-icon {
-  color: var(--blue);
-}
-
-.zone-project .layout-icon {
-  color: var(--green);
-}
-
-.zone-ide .layout-icon {
-  color: var(--purple);
-}
-
-.layout-icon {
-  flex: 0 0 16px;
-}
-
-.layout-root {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-}
-
-.layout-root code {
-  background: #ffffff;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-
-.layout-sub {
-  font-size: 0.85em;
-  color: var(--sub);
-  line-height: 1.6;
-  margin: 4px 0 6px;
-}
-
-.layout-tree {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 1.1em;
-}
-
-.layout-tree-top {
-  padding-left: 0;
-}
-
-.layout-node {
-  margin: 1px 0;
-  min-width: 0;
-}
-
-.layout-file,
-.layout-dir {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 6px;
-  max-width: 100%;
-  padding: 0 6px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: none;
-  color: var(--ink);
-  text-align: left;
   font-size: 0.92em;
 }
 
-.layout-file:hover {
-  background: #ffffff;
+.layout-places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.layout-place {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 12px 16px;
+  border-color: var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  text-align: left;
+  min-width: 0;
+}
+
+.layout-place:hover,
+.layout-place[aria-expanded="true"] {
   border-color: var(--blue);
+}
+
+.layout-place[aria-expanded="true"] {
+  background: var(--blue-l);
+}
+
+.layout-place-title {
+  font-size: 1.35rem;
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+.layout-place-what {
+  margin: 2px 0 8px;
+}
+
+.layout-place-names {
+  color: var(--sub);
+  font-size: 0.92em;
+  line-height: 1.6;
 }
 
 .layout-name {
   background: none;
   padding: 0;
-  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: nowrap;
+}
+
+.layout-place-names .layout-name {
+  font-size: 1em;
+}
+
+.layout-place-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 8px;
+  color: var(--sub);
+}
+
+.layout-place-state-text,
+.layout-state-text,
+.layout-role {
+  font-size: 0.92em;
+}
+
+.layout-detail {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
   min-width: 0;
 }
 
-.layout-tab-name {
-  font-size: 0.85em;
+.layout-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 16px 6px;
+}
+
+.layout-detail-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 1em;
+}
+
+.layout-detail-path {
+  background: none;
+  padding: 0;
+}
+
+.layout-os {
+  color: var(--sub);
+  font-size: 0.92em;
+}
+
+.layout-os select {
+  padding: 2px 4px;
+}
+
+.layout-rows {
+  padding: 0 0 8px;
+}
+
+.layout-row-head,
+.layout-dir,
+.layout-unread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-height: 30px;
+  padding: 0 16px;
+  color: var(--ink);
+}
+
+.layout-row-head {
+  list-style: none;
+}
+
+.layout-row-head::-webkit-details-marker {
+  display: none;
+}
+
+.layout-row-head:hover,
+.layout-row[open] > .layout-row-head {
+  background: var(--blue-l);
+}
+
+.layout-lv1 {
+  padding-left: 40px;
+}
+
+.layout-lv2 {
+  padding-left: 64px;
+}
+
+.layout-icon {
+  flex: 0 0 16px;
+  color: var(--sub);
+}
+
+.layout-row-head .layout-name,
+.layout-dir .layout-name,
+.layout-unread .layout-name {
+  flex: 0 0 auto;
+  min-width: 190px;
+}
+
+.layout-lv1 .layout-name {
+  min-width: 166px;
+}
+
+.layout-lv2 .layout-name {
+  min-width: 142px;
+}
+
+.layout-role {
+  color: var(--sub);
+}
+
+.layout-state {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-left: auto;
+  color: var(--sub);
+}
+
+/* この PC にないもの、アプリが読まないフォルダは、薄い字 */
+.is-missing .layout-name,
+.is-missing .layout-role,
+.is-missing .layout-state,
+.is-missing .layout-icon,
+.layout-name.is-missing,
+.layout-unread .layout-name,
+.layout-unread .layout-role,
+.layout-unread .layout-icon {
+  color: #8a94a3;
+}
+
+.layout-row-body {
+  padding: 6px 16px 12px 40px;
+}
+
+.layout-row-body code {
+  font-size: inherit;
+}
+
+.layout-point {
+  margin: 0;
+  font-weight: bold;
+}
+
+.layout-facts,
+.layout-more-list,
+.layout-about {
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92em;
+}
+
+.layout-more-list,
+.layout-about {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.layout-about code {
+  font-size: inherit;
+}
+
+.layout-open {
+  margin: 0 0 8px;
+}
+
+.fold.layout-detail-fold {
+  margin: 0;
+  border: none;
+  background: none;
+}
+
+.fold.layout-detail-fold > .fold-summary {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  padding: 2px 6px;
+  font-weight: normal;
   color: var(--blue);
 }
 
-.layout-note {
-  font-size: 0.8em;
-  color: var(--sub);
-  margin-left: 4px;
+.fold.layout-detail-fold .fold-title {
+  flex: 0 0 auto;
 }
 
-.layout-more {
-  margin: 10px 0 0;
+.fold.layout-detail-fold > .fold-body {
+  padding: 0 6px;
+}
+
+.layout-prec {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  margin: 0 0 12px;
+}
+
+.layout-prec-head {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 2px 14px;
+  padding: 5px 14px;
+  color: var(--ink);
+  list-style: none;
+}
+
+.layout-prec-head::-webkit-details-marker {
+  display: none;
+}
+
+.layout-prec-head:hover,
+.layout-prec-row[open] > .layout-prec-head {
+  background: var(--blue-l);
+}
+
+.layout-prec-what {
+  font-weight: bold;
+}
+
+.layout-prec-steps,
+.layout-prec-note {
+  font-size: 0.92em;
+}
+
+.layout-prec-note {
+  margin: 0;
+  padding: 4px 14px 10px 278px;
+  color: var(--sub);
+}
+
+.layout-below {
+  margin-top: 14px;
+}
+
+.layout-below .fold > .fold-summary {
+  padding: 6px 14px;
+}
+
+.layout-below .guide-legend-home {
+  margin-top: 0;
+}
+
+/* この画面の「▶ 開く」は、小さい字（0.92em）にそろえる（文字の大きさの種類を増やさない） */
+.structure-view .fold-hint {
+  font-size: 0.92em;
 }
 
 @media (max-width: 720px) {
-  .ladder,
-  .layout-zones {
+  .layout-places,
+  .layout-prec-head {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout-prec-note {
+    padding-left: 14px;
   }
 }
 
@@ -2096,30 +2224,7 @@ button.related-chip:hover {
   }
 }
 
-/* ---- ホーム: 表示中の OS、読み込みの案内、札の見方（たたむ） ---- */
-.layout-os {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--gray-l);
-  padding: 8px 12px;
-  margin: 8px 0 4px;
-}
-
-.layout-os p {
-  margin: 0;
-}
-
-.layout-os-now {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-
-.layout-os .muted {
-  margin-top: 4px;
-}
-
+/* ---- 札の見方（たたむ） ---- */
 .guide-legend-home {
   margin-top: 12px;
 }
@@ -11305,6 +11410,75 @@ function buildKglHandoff({ mcpDocs = [], permDocs = [], sandbox = null } = {}) {
   return { kind: KGL_HANDOFF_KIND, version: KGL_HANDOFF_VERSION, note: 'この PC の例', mcpServers, shellAllow, sandbox: sb, dropped: { shellAllow: dropped } };
 }
 
+// ---- src/core/layout-status.js ----
+// 「しくみと置き場所」の地図の、行と場所の読み込みの状態（DOM なし）。
+// 行の patterns（<ルート>:<許可リストのパターン>）に当たる、読み込んだファイルを数える。判定はしない（ある、ない、エラーと警告の数だけ）。
+
+/** 許可リストのパターン（* は名前の一部、** はフォルダを何階層でも）を、パスに当てる正規表現にする。 */
+function layoutPatternRegExp(pattern) {
+  const body = String(pattern)
+    .split('/')
+    .map((seg) => (seg === '**' ? '(?:[^/]+/)*' : `${seg.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')}/`))
+    .join('');
+  return new RegExp(`^${body.replace(/\/$/, '')}$`);
+}
+
+function layoutEntryCount(entry) {
+  if (entry.status === 'ok') return { errors: entry.parsed.errors.length, warnings: entry.parsed.warnings.length };
+  return { errors: 1, warnings: 0 };
+}
+
+/**
+ * 1 行の状態。loaded: { scans: { global, project, crew }, single: { managed, ideUser }, managedAbsent }。
+ * 戻り値: { status, files, errors, warnings }。
+ * status: unloaded（その読み込み元をまだ読んでいない）/ declared（管理者の設定が「無い」という利用者の申告）/ missing（読んだが、ない）/ present（ある）。
+ */
+function layoutRowState(row, loaded) {
+  const scans = (loaded && loaded.scans) || {};
+  const single = (loaded && loaded.single) || {};
+  const entries = [];
+  let any = false;
+  for (const p of row.patterns) {
+    const i = p.indexOf(':');
+    const root = p.slice(0, i);
+    const pattern = p.slice(i + 1);
+    if (root === 'single') {
+      const s = pattern === 'managed-settings.json' ? single.managed : single.ideUser;
+      if (s && s.entry) {
+        any = true;
+        entries.push(s.entry);
+      }
+      continue;
+    }
+    // Crew のフォルダを別に読み込んだときは、~/.kiro の crew/ ではなく、そちらを数える（Crew のページと同じ）
+    if (root === 'global' && pattern.startsWith('crew/') && scans.crew) continue;
+    const scan = scans[root];
+    if (!scan) continue;
+    any = true;
+    const re = layoutPatternRegExp(pattern);
+    for (const f of scan.files) if (f.status !== 'missing' && re.test(f.path)) entries.push(f);
+  }
+  if (!any) return { status: row.zone === 'managed' && loaded && loaded.managedAbsent ? 'declared' : 'unloaded', files: 0, errors: 0, warnings: 0 };
+  let errors = 0;
+  let warnings = 0;
+  for (const e of entries) {
+    const c = layoutEntryCount(e);
+    errors += c.errors;
+    warnings += c.warnings;
+  }
+  return { status: entries.length ? 'present' : 'missing', files: entries.length, errors, warnings };
+}
+
+/**
+ * 場所の箱の状態。rows: その場所の行。states: 行の id → layoutRowState の戻り値。
+ * 戻り値: { loaded（読み込んだ行があるか）, kinds（読み込んだ行の数）, present（そのうち、ある行の数）, warn（エラーか警告のある行があるか） }
+ * 「無い」という利用者の申告だけの行は、読み込んだ行に数えない。
+ */
+function layoutPlaceState(rows, states) {
+  const known = rows.map((r) => states[r.id]).filter((s) => s && (s.status === 'present' || s.status === 'missing'));
+  return { loaded: known.length > 0, kinds: known.length, present: known.filter((s) => s.status === 'present').length, warn: known.some((s) => s.errors + s.warnings > 0) };
+}
+
 // ---- src/core/picker-errors.js ----
 // フォルダやファイルを選ぶ画面（showDirectoryPicker など）のエラーを、日本語の案内に変える。
 
@@ -12608,92 +12782,126 @@ const IDE_SETTINGS_FILES = {
 };
 
 // ---- src/data/layout-map.js ----
-// 「しくみと置き場所」の配置図のデータ（DOM なし）。設定ファイルの置き場所と、重なったときの勝ち方。
-// パスは core/filesource.js の許可リストと tabs.js の files にあるものだけ。勝ち方の文は tabs.js の既存の説明から。
-// 各ファイルの tab は、そのファイルを扱うタブの id。
+// 「しくみと置き場所」の地図のデータ（DOM なし）。場所の箱 3 つ、その中の行 29 個、アプリが読まないフォルダ、重なったときの勝ち方。
+// 行は、アプリが読むファイルだけ（core/filesource.js の許可リスト 41 件と、1 ファイル読み込みの 2 件。patterns で全部を受け持つ）。
+// 行の文（point、more、rule）は、tabs.js の既存の説明と kiro.dev に書いてあることだけ。勝ち方の文は tabs.js の既存の説明から。
+// 各行の tab は、そのファイルを扱うページの id。
 
 
 
 
-const LAYOUT_ZONES = [
-  {
-    id: 'managed',
-    label: '管理者',
-    sub: 'OS の守られた場所。管理者の権限がないと変えられません。IDE と CLI が同じファイルを読みます。',
-    tree: [{ name: 'managed-settings.json', tab: 'admin', note: '管理者のルール（deny と ask だけ）' }],
-  },
+// 場所の箱 3 つ。names は箱の中に並べる名前（rows は、その名前が受け持つ行の id。読み込んだ後、どれも無ければ薄い字にする）。
+// note は「場所と OS について」（たたむ）に出す説明。
+const LAYOUT_PLACES = [
   {
     id: 'user',
-    label: 'ユーザー（~/.kiro）',
-    sub: 'グローバル。すべてのプロジェクトに効きます。KIRO_HOME を使っているときはそのフォルダです。',
-    tree: [
-      {
-        name: 'settings/',
-        children: [
-          { name: 'permissions.yaml', tab: 'approval', note: 'ユーザーの権限' },
-          { name: 'mcp.json', tab: 'mcp' },
-          { name: 'cli.json', tab: 'cli-settings' },
-          { name: 'kiro_cli_theme.json', tab: 'cli-settings' },
-          { name: 'sandbox.json', tab: 'security' },
-          { name: 'kiroignore', tab: 'security' },
-        ],
-      },
-      { name: 'steering/', tab: 'steering' },
-      { name: 'skills/<名前>/SKILL.md', tab: 'skills' },
-      { name: 'agents/', tab: 'agents' },
-      { name: 'hooks/', tab: 'hooks' },
-      { name: 'workflows/', tab: 'workflows' },
-      { name: 'powers/installed/', tab: 'powers' },
-      { name: 'workspace-roots/<ハッシュ>/permissions.yaml', tab: 'approval', note: 'ワークスペースの権限' },
-      {
-        name: 'crew/',
-        children: [
-          { name: 'config.json', tab: 'crew' },
-          { name: 'config.local.json', tab: 'crew' },
-          { name: 'security_policy.json', tab: 'crew', note: '組織の上限（任意・表示のみ）' },
-        ],
-      },
-      { name: 'enterprise-management/', tab: 'admin', note: '読み取り専用' },
-      { name: 'cloud-cache/…/organization/steering/', tab: 'steering', note: '組織の Steering（読み取り専用）' },
+    title: 'ホームの ~/.kiro/',
+    what: 'すべてのプロジェクトに効きます。',
+    note: 'グローバル。すべてのプロジェクトに効きます。KIRO_HOME を使っているときはそのフォルダです。',
+    names: [
+      { text: 'settings/', rows: ['g-perm', 'g-mcp', 'g-cli', 'g-theme', 'g-sandbox', 'g-ignore'] },
+      { text: 'workspace-roots/', rows: ['g-wsroots'] },
+      { text: 'steering/', rows: ['g-steering'] },
+      { text: 'skills/', rows: ['g-skills'] },
+      { text: 'agents/', rows: ['g-agents'] },
+      { text: 'hooks/', rows: ['g-hooks'] },
+      { text: 'workflows/', rows: ['g-workflows'] },
+      { text: 'powers/', rows: ['g-powers'] },
+      { text: 'crew/', rows: ['g-crew'] },
+      { text: 'cloud-cache/', rows: ['g-orgsteering'] },
+      { text: 'enterprise-management/', rows: ['g-em'] },
     ],
   },
   {
     id: 'project',
-    label: 'プロジェクト',
-    sub: 'ワークスペース（中に .kiro がある、作業しているフォルダ）。そのプロジェクトだけに効きます。',
-    tree: [
-      {
-        name: '.kiro/',
-        children: [
-          {
-            name: 'settings/',
-            children: [
-              { name: 'mcp.json', tab: 'mcp' },
-              { name: 'cli.json', tab: 'cli-settings' },
-              { name: 'sandbox.json', tab: 'security' },
-            ],
-          },
-          { name: 'steering/', tab: 'steering' },
-          { name: 'skills/<名前>/SKILL.md', tab: 'skills' },
-          { name: 'agents/', tab: 'agents' },
-          { name: 'hooks/', tab: 'hooks' },
-          { name: 'workflows/', tab: 'workflows' },
-        ],
-      },
-      { name: 'AGENTS.md', tab: 'steering' },
-      { name: '.kiroignore', tab: 'security' },
-      { name: '.vscode/settings.json', tab: 'ide' },
+    title: 'プロジェクトのフォルダ',
+    what: 'そのプロジェクトだけに効きます。',
+    note: 'ワークスペース（中に .kiro がある、作業しているフォルダ）。そのプロジェクトだけに効きます。',
+    names: [
+      { text: '.kiro/', rows: ['p-mcp', 'p-cli', 'p-sandbox', 'p-steering', 'p-skills', 'p-agents', 'p-hooks', 'p-workflows'] },
+      { plain: '（' },
+      { text: 'settings/', rows: ['p-mcp', 'p-cli', 'p-sandbox'] },
+      { text: 'steering/', rows: ['p-steering'] },
+      { text: 'skills/', rows: ['p-skills'] },
+      { text: 'agents/', rows: ['p-agents'] },
+      { text: 'hooks/', rows: ['p-hooks'] },
+      { text: 'workflows/', rows: ['p-workflows'] },
+      { plain: '）' },
+      { text: 'AGENTS.md', rows: ['p-agentsmd'] },
+      { text: '.kiroignore', rows: ['p-ignore'] },
+      { text: '.vscode/settings.json', rows: ['p-vscode'] },
     ],
   },
   {
-    id: 'ide',
-    label: 'IDE のユーザー設定',
-    sub: 'Kiro IDE の利用者ごとの settings.json。場所は OS で変わります。',
-    tree: [{ name: 'settings.json', tab: 'ide' }],
+    id: 'outside',
+    title: '~/.kiro/ の外',
+    what: '管理者と IDE のファイルです。場所は OS で決まります。',
+    note: null,
+    names: [
+      { text: 'managed-settings.json', rows: ['o-managed'] },
+      { text: 'IDE の settings.json', rows: ['o-ide'] },
+    ],
   },
 ];
 
-/** 箱の上に出す場所（OS で変わる）。戻り値: { path, verified, note } */
+// 「重なったら」の文（勝ち方の 9 件と同じ中身を、1 つのファイルの分だけ短く）
+const LAYOUT_RULE_PERM = '範囲の間に優先はありません。当たったルールのうち、いちばん厳しいものが勝ちます。';
+const LAYOUT_RULE_MCP = '同じ名前のサーバーは、エージェント、プロジェクト、グローバルの順に、上のものが使われます。';
+const LAYOUT_RULE_CLI = 'ワークスペースの値が優先されます。範囲が「グローバルのみ」の項目は、ワークスペースでは上書きできません。';
+const LAYOUT_RULE_SANDBOX = 'グローバルで有効なら、それが下限です。プロジェクトは強めることはできても、弱められません。';
+const LAYOUT_RULE_MERGE = 'すべての範囲を合わせて使います。';
+const LAYOUT_RULE_AGENTS = '同じ名前のエージェントがあると、プロジェクトのものが使われます（警告が出ます）。';
+const LAYOUT_RULE_WORKFLOWS = '同じ名前のレシピは、プロジェクト、グローバル、アカウントのレシピ、組み込みの順に、上のものが使われます。';
+
+/**
+ * 地図の行（29 個）。
+ * place: 場所の箱の id。zone: e2e の目印（user / project / managed / ide）。dir: 木の中の親フォルダ（なければ null）。
+ * label: 行の名前。path: もとのパス（「くわしく」に出す。managed と ide は OS で変わるので layoutRowPath で作る）。
+ * role: 行の右に出す役割の言葉。tab: 開くページ。point: ポイント 1 文。more: 「くわしく」の文。
+ * rule: 「重なったら」（なければ null）。link: kiro.dev の説明。patterns: 受け持つ許可リスト（<ルート>:<パターン>）。
+ */
+const LAYOUT_ROWS = [
+  // ---- ホームの ~/.kiro/ ----
+  { id: 'g-perm', place: 'user', zone: 'user', dir: 'settings/', label: 'permissions.yaml', path: '~/.kiro/settings/permissions.yaml', role: '権限のルール', tab: 'approval', point: 'すべてのプロジェクトに効く、権限のルールです。', more: ['ユーザーの権限です。', '効果の強さは deny > ask > allow > evaluate です。'], rule: LAYOUT_RULE_PERM, link: DOCS.permissionsScopes, patterns: ['global:settings/permissions.yaml'] },
+  { id: 'g-mcp', place: 'user', zone: 'user', dir: 'settings/', label: 'mcp.json', path: '~/.kiro/settings/mcp.json', role: 'MCP サーバー', tab: 'mcp', point: 'エージェントが使える道具（MCP サーバー）を書くファイルです。', more: ['サーバーごとに、起動のしかたか URL を書きます。'], rule: LAYOUT_RULE_MCP, link: DOCS.mcpLoadingPriority, patterns: ['global:settings/mcp.json'] },
+  { id: 'g-cli', place: 'user', zone: 'user', dir: 'settings/', label: 'cli.json', path: '~/.kiro/settings/cli.json', role: 'CLI の設定', tab: 'cli-settings', point: 'Kiro CLI の設定が入るファイルです。', more: ['/settings と kiro-cli settings は、このファイルに書きます。'], rule: LAYOUT_RULE_CLI, link: DOCS.cliSettingsScopes, patterns: ['global:settings/cli.json'] },
+  { id: 'g-theme', place: 'user', zone: 'user', dir: 'settings/', label: 'kiro_cli_theme.json', path: '~/.kiro/settings/kiro_cli_theme.json', role: 'CLI のテーマ', tab: 'cli-settings', point: 'Kiro CLI のテーマが入るファイルです。', more: ['テーマだけは、cli.json ではなく、このファイルに入ります。'], rule: null, link: DOCS.cliSessionSettings, patterns: ['global:settings/kiro_cli_theme.json'] },
+  { id: 'g-sandbox', place: 'user', zone: 'user', dir: 'settings/', label: 'sandbox.json', path: '~/.kiro/settings/sandbox.json', role: '囲い（サンドボックス）', tab: 'security', point: 'エージェントが動かすシェルのコマンドを、OS の囲いに入れる設定です。', more: ['既定はオフです。'], rule: LAYOUT_RULE_SANDBOX, link: DOCS.sandboxCombine, patterns: ['global:settings/sandbox.json'] },
+  { id: 'g-ignore', place: 'user', zone: 'user', dir: 'settings/', label: 'kiroignore', path: '~/.kiro/settings/kiroignore', role: '読ませないファイル', tab: 'security', point: 'エージェントに読ませないファイルを決める、グローバルのファイルです。', more: ['gitignore と同じ書き方です。', '名前の先頭にドットが付きません。', 'プロジェクトの .kiroignore とは別のファイルです。'], rule: null, link: DOCS.kiroignoreGlobal, patterns: ['global:settings/kiroignore'] },
+  { id: 'g-wsroots', place: 'user', zone: 'user', dir: null, label: 'workspace-roots/', path: '~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml', role: 'プロジェクトごとの権限', tab: 'approval', point: '1 つのプロジェクトだけに効く、権限のルールです。', more: ['ワークスペースの権限です。', 'リポジトリの中ではなく、ここに置かれます。', 'ワークスペースを信頼すると、ここに workspaceTrusted が入ります。'], rule: LAYOUT_RULE_PERM, link: DOCS.permissionsScopes, patterns: ['global:workspace-roots/*/permissions.yaml'] },
+  { id: 'g-steering', place: 'user', zone: 'user', dir: null, label: 'steering/', path: '~/.kiro/steering/', role: '共通の指示', tab: 'steering', point: 'すべてのプロジェクトに効く決まりや方針を、Markdown で書きます。', more: ['いつ読み込むかは、front matter の inclusion で決めます。'], rule: LAYOUT_RULE_MERGE, link: DOCS.steering, patterns: ['global:steering/**/*.md'] },
+  { id: 'g-skills', place: 'user', zone: 'user', dir: null, label: 'skills/', path: '~/.kiro/skills/<名前>/SKILL.md', role: '作業の手順書', tab: 'skills', point: 'スキルは、SKILL.md を持つフォルダです。', more: ['ふだんは、名前と説明だけを読みます。', '頼みごとが説明に合うと、中身を読み込みます。'], rule: LAYOUT_RULE_MERGE, link: DOCS.skills, patterns: ['global:skills/*/SKILL.md'] },
+  { id: 'g-agents', place: 'user', zone: 'user', dir: null, label: 'agents/', path: '~/.kiro/agents/', role: 'カスタムエージェント', tab: 'agents', point: '使うツール、MCP サーバー、権限のルール、読ませる資料をまとめた設定です。', more: ['JSON か、front matter つきの Markdown で書きます。'], rule: LAYOUT_RULE_AGENTS, link: DOCS.customAgents, patterns: ['global:agents/*.json', 'global:agents/*.md'] },
+  { id: 'g-hooks', place: 'user', zone: 'user', dir: null, label: 'hooks/', path: '~/.kiro/hooks/', role: '自動で動く処理', tab: 'hooks', point: '決まったきっかけで、コマンドを動かすか、エージェントに指示を入れます。', more: ['形式は、IDE と CLI で同じ JSON です。', '1 つのファイルに、version と hooks の配列を書きます。'], rule: LAYOUT_RULE_MERGE, link: DOCS.hooks, patterns: ['global:hooks/*.json'] },
+  { id: 'g-workflows', place: 'user', zone: 'user', dir: null, label: 'workflows/', path: '~/.kiro/workflows/', role: '手順のレシピ', tab: 'workflows', point: 'いくつものエージェントの手順を動かす計画（レシピ）です。', more: ['このアプリでは、表示と書式の検査だけをします。'], rule: LAYOUT_RULE_WORKFLOWS, link: DOCS.workflows, patterns: ['global:workflows/*.workflow.json', 'global:workflows/*.workflow.yaml', 'global:workflows/*.workflow.yml'] },
+  { id: 'g-powers', place: 'user', zone: 'user', dir: null, label: 'powers/', path: '~/.kiro/powers/', role: '入れた Power', tab: 'powers', point: 'インストールした Power が入るフォルダです。', more: ['置き場所は、グローバルだけです。', 'Power の入れ替えは、Kiro の画面で行います。', 'このアプリでは、表示だけです。'], rule: null, link: DOCS.powers, patterns: ['global:powers/installed.json', 'global:powers/installed/*/POWER.md', 'global:powers/installed/*/plugin.json', 'global:powers/installed/*/mcp.json'] },
+  { id: 'g-crew', place: 'user', zone: 'user', dir: null, label: 'crew/', path: '~/.kiro/crew/', role: 'Kiro Crew の設定', tab: 'crew', point: 'Kiro Crew の設定が入るフォルダです。', more: ['config.json と config.local.json が、Crew の設定です。', 'security_policy.json は、組織の上限です（任意・表示のみ）。'], rule: 'security_policy.json があると、それが上限です。config.local.json の値が、config.json より優先されます。', link: DOCS.crewSecurity, patterns: ['global:crew/config.json', 'global:crew/config.local.json', 'global:crew/security_policy.json', 'crew:config.json', 'crew:config.local.json', 'crew:security_policy.json'] },
+  { id: 'g-orgsteering', place: 'user', zone: 'user', dir: null, label: 'cloud-cache/', path: '~/.kiro/cloud-cache/resolved/config/organization/steering/', role: '組織の指示', tab: 'steering', point: '組織から届く Steering が入ります。', more: ['組織の Steering（読み取り専用）です。'], rule: null, link: DOCS.steering, patterns: ['global:cloud-cache/resolved/config/organization/steering/**/*.md'] },
+  { id: 'g-em', place: 'user', zone: 'user', dir: null, label: 'enterprise-management/', path: '~/.kiro/enterprise-management/*/entry.json', role: '組織の管理', tab: 'admin', point: 'このアプリが、Enterprise Management の製品と状態を読むフォルダです。', more: ['読み取り専用です。'], rule: 'managed-settings.json とは別の仕組みです。両方あれば両方が効き、どちらかの deny が勝ちます。', link: DOCS.enterpriseManagement, patterns: ['global:enterprise-management/*/entry.json'] },
+  // ---- プロジェクトのフォルダ ----
+  { id: 'p-mcp', place: 'project', zone: 'project', dir: '.kiro/settings/', label: 'mcp.json', path: '<プロジェクト>/.kiro/settings/mcp.json', role: 'MCP サーバー', tab: 'mcp', point: 'このプロジェクトで使う MCP サーバーを書くファイルです。', more: ['サーバーごとに、起動のしかたか URL を書きます。'], rule: LAYOUT_RULE_MCP, link: DOCS.mcpLoadingPriority, patterns: ['project:.kiro/settings/mcp.json'] },
+  { id: 'p-cli', place: 'project', zone: 'project', dir: '.kiro/settings/', label: 'cli.json', path: '<プロジェクト>/.kiro/settings/cli.json', role: 'CLI の設定', tab: 'cli-settings', point: 'このプロジェクトだけの、Kiro CLI の設定です。', more: ['kiro-cli settings に --workspace を付けると、このファイルに書きます。'], rule: LAYOUT_RULE_CLI, link: DOCS.cliSettingsScopes, patterns: ['project:.kiro/settings/cli.json'] },
+  { id: 'p-sandbox', place: 'project', zone: 'project', dir: '.kiro/settings/', label: 'sandbox.json', path: '<プロジェクト>/.kiro/settings/sandbox.json', role: '囲い（サンドボックス）', tab: 'security', point: 'このプロジェクトの、囲い（サンドボックス）の設定です。', more: ['プロジェクトは、オンにしたり強めたりできます。'], rule: LAYOUT_RULE_SANDBOX, link: DOCS.sandboxCombine, patterns: ['project:.kiro/settings/sandbox.json'] },
+  { id: 'p-steering', place: 'project', zone: 'project', dir: '.kiro/', label: 'steering/', path: '<プロジェクト>/.kiro/steering/', role: 'プロジェクトの指示', tab: 'steering', point: 'このプロジェクトの決まりや方針を、Markdown で書きます。', more: ['いつ読み込むかは、front matter の inclusion で決めます。'], rule: LAYOUT_RULE_MERGE, link: DOCS.steering, patterns: ['project:.kiro/steering/**/*.md'] },
+  { id: 'p-skills', place: 'project', zone: 'project', dir: '.kiro/', label: 'skills/', path: '<プロジェクト>/.kiro/skills/<名前>/SKILL.md', role: '作業の手順書', tab: 'skills', point: 'このプロジェクトのスキル（SKILL.md を持つフォルダ）を置きます。', more: ['ふだんは、名前と説明だけを読みます。', '頼みごとが説明に合うと、中身を読み込みます。'], rule: LAYOUT_RULE_MERGE, link: DOCS.skills, patterns: ['project:.kiro/skills/*/SKILL.md'] },
+  { id: 'p-agents', place: 'project', zone: 'project', dir: '.kiro/', label: 'agents/', path: '<プロジェクト>/.kiro/agents/', role: 'カスタムエージェント', tab: 'agents', point: 'このプロジェクトの、カスタムエージェントの設定です。', more: ['JSON か、front matter つきの Markdown で書きます。', '信頼していないワークスペースでは、読み込まれません。'], rule: LAYOUT_RULE_AGENTS, link: DOCS.customAgents, patterns: ['project:.kiro/agents/*.json', 'project:.kiro/agents/*.md'] },
+  { id: 'p-hooks', place: 'project', zone: 'project', dir: '.kiro/', label: 'hooks/', path: '<プロジェクト>/.kiro/hooks/', role: '自動で動く処理', tab: 'hooks', point: 'このプロジェクトで、決まったきっかけで動く処理です。', more: ['形式は、IDE と CLI で同じ JSON です。'], rule: LAYOUT_RULE_MERGE, link: DOCS.hooks, patterns: ['project:.kiro/hooks/*.json'] },
+  { id: 'p-workflows', place: 'project', zone: 'project', dir: '.kiro/', label: 'workflows/', path: '<プロジェクト>/.kiro/workflows/', role: '手順のレシピ', tab: 'workflows', point: 'このプロジェクトのレシピです。', more: ['このアプリでは、表示と書式の検査だけをします。'], rule: LAYOUT_RULE_WORKFLOWS, link: DOCS.workflows, patterns: ['project:.kiro/workflows/*.workflow.json', 'project:.kiro/workflows/*.workflow.yaml', 'project:.kiro/workflows/*.workflow.yml'] },
+  { id: 'p-agentsmd', place: 'project', zone: 'project', dir: null, label: 'AGENTS.md', path: '<プロジェクト>/AGENTS.md', role: 'いつも読む指示', tab: 'steering', point: 'いつも読み込まれる、指示のファイルです。', more: ['読み込む範囲をしぼる設定（inclusion）は、ありません。'], rule: LAYOUT_RULE_MERGE, link: DOCS.steeringAgentsMd, patterns: ['project:AGENTS.md'] },
+  { id: 'p-ignore', place: 'project', zone: 'project', dir: null, label: '.kiroignore', path: '<プロジェクト>/.kiroignore', role: '読ませないファイル', tab: 'security', point: 'エージェントに読ませないファイルを決めます。', more: ['gitignore と同じ書き方です。', 'IDE では、kiroAgent.agentIgnoreFiles に .kiroignore を入れないと効きません。'], rule: null, link: DOCS.kiroignore, patterns: ['project:.kiroignore'] },
+  { id: 'p-vscode', place: 'project', zone: 'project', dir: null, label: '.vscode/settings.json', path: '<プロジェクト>/.vscode/settings.json', role: 'IDE の設定', tab: 'ide', point: 'このプロジェクトの、Kiro IDE の settings.json です。', more: ['このアプリは、kiroAgent で始まるキーを見ます。', 'コメントつきの JSON です。'], rule: null, link: DOCS.ide, patterns: ['project:.vscode/settings.json'] },
+  // ---- ~/.kiro/ の外 ----
+  { id: 'o-managed', place: 'outside', zone: 'managed', dir: null, label: 'managed-settings.json', path: null, role: '管理者の設定', tab: 'admin', point: '管理者が、OS の守られた場所に置くファイルです。', more: ['管理者のルール（deny と ask だけ）です。', '管理者の権限がないと変えられません。', 'IDE と CLI が同じファイルを読みます。'], rule: '管理者の deny と ask は、利用者の allow があっても効きます。', link: DOCS.managedPermissions, patterns: ['single:managed-settings.json'] },
+  { id: 'o-ide', place: 'outside', zone: 'ide', dir: null, label: 'IDE の settings.json', path: null, role: 'IDE のユーザー設定', tab: 'ide', point: 'Kiro IDE の、利用者ごとの settings.json です。', more: ['このアプリは、kiroAgent で始まるキーを見ます。'], rule: null, link: DOCS.ide, patterns: ['single:IDE user settings.json'] },
+];
+
+/**
+ * アプリが読まないフォルダ（押せない灰色の行で出す）。
+ * kiro.dev の「File paths」の表（https://kiro.dev/docs/configuration/#file-paths）にあって、許可リストにないものだけ。
+ */
+const LAYOUT_UNREAD = [{ place: 'project', dir: '.kiro/', label: 'specs/', role: 'Specs（このアプリは読みません）' }];
+
+/** 場所（OS で変わる）。zoneId: managed / user / project / ide。戻り値: { path, verified, note } */
 function layoutZoneRoot(zoneId, os) {
   const loc = defaultLocations(os);
   if (zoneId === 'managed') return { path: MANAGED_PATHS[os] || MANAGED_PATHS.linux, verified: loc.managedSettings.verified, note: loc.managedSettings.note || null };
@@ -12701,6 +12909,18 @@ function layoutZoneRoot(zoneId, os) {
   if (zoneId === 'ide') return { path: loc.ideUserSettings.path, verified: loc.ideUserSettings.verified, note: loc.ideUserSettings.note || null };
   return { path: '<プロジェクト>/', verified: true, note: null };
 }
+
+/** 行のもとのパス。managed と ide は OS で変わる。戻り値: { path, byOs, verified, note } */
+function layoutRowPath(row, os) {
+  if (row.zone === 'managed' || row.zone === 'ide') {
+    const root = layoutZoneRoot(row.zone, os);
+    return { path: root.path, byOs: true, verified: root.verified, note: root.note };
+  }
+  return { path: row.path, byOs: false, verified: true, note: null };
+}
+
+/** 「場所と OS について」（たたむ）に出す OS の案内。 */
+const LAYOUT_OS_NOTE = '初めは、このページを開いたブラウザーから推測した OS です。Kiro CLI を WSL で使い、このページを Windows のブラウザーで開いているときは、Windows の場所が出ます。WSL の場所を見るときは「WSL」を選んでください。「読み込み」の画面の OS の欄と同じ値です。';
 
 /**
  * 重なったときの勝ち方。kind: order（steps の上ほど勝つ）/ merge（全部合わせて使う）。
@@ -12717,6 +12937,11 @@ const LAYOUT_PRECEDENCE = [
   { id: 'workflows', what: 'Workflows（同じ名前）', kind: 'order', steps: ['プロジェクト', 'グローバル', 'アカウントのレシピ', '組み込み'], note: '同じ名前のレシピは、上のものが使われます。', link: DOCS.workflows },
   { id: 'crew', what: 'Crew の設定', kind: 'order', steps: ['security_policy.json（上限・任意）', 'config.local.json', 'config.json'], note: 'security_policy.json があると、それが上限で、config.local.json と config.json はその上限を越えられません（ないときは上限なし）。config.local.json の値が config.json より優先され、更新しても残ります。', link: DOCS.crewSecurity },
 ];
+
+/** 勝ち方の 1 行の文字（「A > B > C」。合わせて使うものは「A + B（合わせて使う）」）。 */
+function layoutPrecedenceLine(rule) {
+  return rule.kind === 'merge' ? `${rule.steps.join(' + ')}（合わせて使う）` : rule.steps.join(' > ');
+}
 
 const LAYOUT_FILE_PATHS_LINK = DOCS.configurationFilePaths;
 
@@ -12909,7 +13134,7 @@ const APP_TABS = [
     title: 'しくみと置き場所',
     light: true,
     heading: 'しくみと置き場所',
-    lead: '設定ファイルがどこにあり、重なったときにどれが勝つかの図です。',
+    lead: '設定ファイルの置き場所と、重なったときの勝ち方です。',
   },
   {
     id: 'load',
@@ -14752,11 +14977,20 @@ function tabFrame(tab, body, actions) {
 }
 
 // ---- src/ui/components/layout-map.js ----
-// 「しくみと置き場所」の配置図: 設定ファイルの置き場所（4 つの箱とフォルダの木）と、重なったときの勝ち方（はしご）。
-// OS を変えると、管理者と IDE の箱の場所が変わる。ファイルを押すと、それを扱うタブに移る。
+// 「しくみと置き場所」の地図。最初は場所の箱 3 つ（ホームの ~/.kiro/、プロジェクトのフォルダ、~/.kiro/ の外）。
+// 箱を押すと、その場所の中身が木の形（フォルダとファイルの行）で開く。行を押すと、その場に説明が出る
+// （ポイント 1 文 → この PC では → 重なったら → 「ページを開く」 → たたんだ「くわしく」）。
+// 読み込んだ後は、この PC にないものを薄い字にし、札は警告のある行だけに付ける。判定の文は出さない。
+// 重なったときの勝ち方（9 件）は、1 件を 1 行（名前と「A > B > C」）にして、行を押すと注記と kiro.dev のリンクが出る。
 
 
 
+
+
+
+
+/** 開いている場所と行（画面を作り直しても、開いたものは開いたまま出す）。履歴には積まない。 */
+const LAYOUT_UI = { place: null, row: null };
 
 function layoutIcon(kind) {
   const common = { class: `layout-icon layout-icon-${kind}`, viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', focusable: 'false' };
@@ -14769,67 +15003,182 @@ function layoutIcon(kind) {
   );
 }
 
-function layoutNode(node, actions) {
-  const isDir = !!node.children || /\/$/.test(node.name);
-  const label = [layoutIcon(isDir ? 'dir' : 'file'), el('code', { class: 'layout-name' }, node.name)];
-  const tab = node.tab ? findTab(node.tab) : null;
-  const head = tab
-    ? el('button', { type: 'button', class: 'layout-file', 'data-layout-tab': node.tab, title: `${tab.title}のページを開く`, on: { click: () => actions.goTo(node.tab) } }, label, el('span', { class: 'layout-tab-name' }, `→ ${tab.title}`))
-    : el('span', { class: 'layout-dir' }, label);
-  return el(
-    'li',
-    { class: isDir ? 'layout-node is-dir' : 'layout-node is-file' },
-    head,
-    node.note ? el('span', { class: 'layout-note' }, node.note) : null,
-    node.children ? el('ul', { class: 'layout-tree' }, node.children.map((c) => layoutNode(c, actions))) : null,
-  );
+const layoutIsDir = (name) => /\/$/.test(name);
+const layoutIsGone = (state) => state.status === 'missing' || state.status === 'declared';
+
+// 行の右に出す状態。読み込む前は出さない。ある = 数（ふつうの字）。ない = 「ファイルなし」（薄い字）。札は警告のある行だけ
+function layoutRowStateNode(row, state) {
+  if (state.status === 'unloaded') return null;
+  if (state.status === 'declared') return el('span', { class: 'layout-state' }, el('span', { class: 'layout-state-text' }, CHECK_STATUS.declared));
+  if (state.status === 'missing') return el('span', { class: 'layout-state' }, el('span', { class: 'layout-state-text' }, 'ファイルなし'));
+  return el('span', { class: 'layout-state' }, state.errors + state.warnings > 0 ? badge('警告あり', 'warn') : null, el('span', { class: 'layout-state-text' }, layoutIsDir(row.label) ? `${state.files} 個` : 'あり'));
 }
 
-function layoutZone(zone, os, actions) {
-  const root = layoutZoneRoot(zone.id, os);
+// 説明の「この PC では」の文（今ある言葉だけ: 読み込み済み、ファイルなし、警告あり）
+function layoutHereText(state) {
+  if (state.status === 'unloaded') return 'まだ読み込んでいません。';
+  if (state.status === 'declared') return CHECK_STATUS.declared;
+  if (state.status === 'missing') return 'ファイルなし';
+  return `読み込み済み（${state.files} 個）${state.errors + state.warnings > 0 ? `。警告あり（エラー ${state.errors} 件、警告 ${state.warnings} 件）` : ''}`;
+}
+
+// 1 つの行の説明。上から、ポイント 1 文 → この PC では → 重なったら → 「ページを開く」 → くわしく（たたむ）
+function layoutRowBody(row, state, os, actions) {
+  const tab = findTab(row.tab);
+  const where = layoutRowPath(row, os);
   return el(
     'div',
-    { class: `layout-zone zone-${zone.id}`, 'data-zone': zone.id },
-    el('h4', { class: 'layout-zone-title' }, layoutIcon('dir'), zone.label),
-    el('p', { class: 'layout-root' }, el('code', { 'data-zone-path': zone.id }, root.path), root.verified ? null : badge('推定', 'warn')),
-    el('p', { class: 'layout-sub' }, zone.sub),
-    el('ul', { class: 'layout-tree layout-tree-top' }, zone.tree.map((n) => layoutNode(n, actions))),
-  );
-}
-
-function layoutLadder(rule) {
-  const merge = rule.kind === 'merge';
-  return el(
-    'li',
-    { class: `ladder-rule${merge ? ' ladder-merge' : ''}`, 'data-precedence': rule.id },
-    el('div', { class: 'ladder-what' }, rule.what),
-    el(
-      'ol',
-      { class: 'ladder-steps' },
-      rule.steps.map((s, i) => el('li', { class: `ladder-step${!merge && i === 0 ? ' ladder-top' : ''}` }, el('span', { class: 'ladder-step-name' }, s), !merge && i === 0 ? el('span', { class: 'ladder-win' }, '勝つ') : null)),
+    { class: 'layout-row-body' },
+    el('p', { class: 'layout-point' }, row.point),
+    el('ul', { class: 'layout-facts' }, el('li', { 'data-row-here': state.status }, el('strong', null, 'この PC では: '), layoutHereText(state)), row.rule ? el('li', { 'data-row-rule': '1' }, el('strong', null, '重なったら: '), row.rule) : null),
+    el('p', { class: 'layout-open' }, el('button', { type: 'button', 'data-layout-tab': row.tab, on: { click: () => actions.goTo(row.tab) } }, `「${tab.title}」のページを開く`)),
+    fold(
+      `structure:row-${row.id}`,
+      { summary: 'くわしく', class: 'layout-detail-fold' },
+      el(
+        'ul',
+        { class: 'layout-more-list' },
+        el('li', null, '場所: ', el('code', where.byOs ? { 'data-zone-path': row.zone } : null, where.path), where.byOs ? '（OS の欄で変わります）' : null),
+        where.verified ? null : el('li', { 'data-guess': row.zone }, `場所は推定です${where.note ? `（${where.note}）` : ''}。`),
+        row.more.map((m) => el('li', null, m)),
+        el('li', null, extLink(row.link, 'kiro.dev の説明')),
+      ),
     ),
-    el('p', { class: 'ladder-note' }, rule.note),
-    el('p', { class: 'ladder-link' }, extLink(rule.link, 'kiro.dev の説明')),
   );
 }
 
-/** 配置図。os: APP_STATE.os。actions.goTo(タブの id) でタブに移る。osBar: 見出しのすぐ下に出す「表示中の OS」の欄。 */
-function layoutMap(os, actions, osBar) {
+function layoutRow(row, level, state, os, actions) {
+  const node = el(
+    'details',
+    { class: `layout-row${layoutIsGone(state) ? ' is-missing' : ''}`, name: `layout-${row.place}`, 'data-row': row.id, 'data-section': `layout-row-${row.id}`, 'data-zone': row.zone, 'data-row-status': state.status, 'data-patterns': row.patterns.join('|') },
+    el('summary', { class: `layout-row-head layout-lv${level}` }, layoutIcon(layoutIsDir(row.label) ? 'dir' : 'file'), el('code', { class: 'layout-name' }, row.label), el('span', { class: 'layout-role' }, row.role), layoutRowStateNode(row, state)),
+    layoutRowBody(row, state, os, actions),
+  );
+  node.open = LAYOUT_UI.row === row.id;
+  node.addEventListener('toggle', () => {
+    if (node.open) LAYOUT_UI.row = row.id;
+    else if (LAYOUT_UI.row === row.id) LAYOUT_UI.row = null;
+  });
+  return node;
+}
+
+// 親フォルダの名前を、フォルダごとに分ける（'.kiro/settings/' → ['.kiro/', 'settings/']）
+const layoutDirParts = (dir) => (dir ? dir.split('/').filter(Boolean).map((s) => `${s}/`) : []);
+
+// 1 つの場所の中身を、木の形（フォルダの行、ファイルの行、アプリが読まないフォルダの灰色の行）で作る
+function layoutTree(place, states, os, actions) {
+  const rows = LAYOUT_ROWS.filter((r) => r.place === place.id);
+  const items = rows.map((r) => ({ row: r, dir: r.dir }));
+  for (const u of LAYOUT_UNREAD.filter((x) => x.place === place.id)) {
+    let at = -1;
+    items.forEach((it, i) => {
+      if (it.dir === u.dir) at = i;
+    });
+    items.splice(at + 1, 0, { unread: u, dir: u.dir });
+  }
+  const out = [];
+  let open = [];
+  for (const it of items) {
+    const parts = layoutDirParts(it.dir);
+    let same = 0;
+    while (same < parts.length && same < open.length && parts[same] === open[same]) same++;
+    for (let i = same; i < parts.length; i++) {
+      const prefix = parts.slice(0, i + 1).join('');
+      const under = rows.filter((r) => (r.dir || '').startsWith(prefix));
+      const gone = under.length > 0 && under.every((r) => layoutIsGone(states[r.id]));
+      out.push(el('div', { class: `layout-dir layout-lv${i}${gone ? ' is-missing' : ''}`, 'data-dir': prefix }, layoutIcon('dir'), el('code', { class: 'layout-name' }, parts[i])));
+    }
+    open = parts;
+    if (it.row) out.push(layoutRow(it.row, parts.length, states[it.row.id], os, actions));
+    else out.push(el('div', { class: `layout-unread layout-lv${parts.length}`, 'data-unread': `${it.unread.dir || ''}${it.unread.label}` }, layoutIcon('dir'), el('code', { class: 'layout-name' }, it.unread.label), el('span', { class: 'layout-role' }, it.unread.role)));
+  }
+  return out;
+}
+
+// 場所の箱を押したとき: 画面は作り直さず、その場所の中身だけを出す（もう一度押すと閉じる）
+function layoutShowPlace(root, id) {
+  LAYOUT_UI.place = id;
+  for (const b of root.querySelectorAll('button[data-place]')) {
+    const on = b.dataset.place === id;
+    b.setAttribute('aria-expanded', String(on));
+    const names = b.querySelector('.layout-place-names');
+    if (names) names.hidden = on;
+  }
+  const detail = root.querySelector('.layout-detail');
+  detail.hidden = !id;
+  for (const s of detail.querySelectorAll('[data-place-detail]')) s.hidden = s.dataset.placeDetail !== id;
+  const place = LAYOUT_PLACES.find((p) => p.id === id);
+  detail.querySelector('.layout-detail-title').textContent = place ? `${place.title} の中` : '';
+  detail.querySelector('.layout-detail-path').hidden = id !== 'user';
+}
+
+/** node が、出していない場所の中身（かその中）にあれば、その場所を開く（欄へ飛ぶときに使う）。 */
+function layoutReveal(node) {
+  const sec = node.closest('[data-place-detail]');
+  const root = sec && sec.closest('.layout-map');
+  if (root && LAYOUT_UI.place !== sec.dataset.placeDetail) layoutShowPlace(root, sec.dataset.placeDetail);
+}
+
+function layoutPlaceBox(place, rows, states, anyLoaded, onPick) {
+  const st = layoutPlaceState(rows, states);
+  const open = LAYOUT_UI.place === place.id;
+  const names = [];
+  place.names.forEach((n, i) => {
+    if (i) names.push(' ');
+    if (n.plain) names.push(n.plain);
+    else names.push(el('code', { class: `layout-name${n.rows.every((id) => layoutIsGone(states[id])) ? ' is-missing' : ''}` }, n.text));
+  });
   return el(
-    'section',
-    { class: 'card layout-map', 'data-section': 'layout-diagram', 'data-diagram': 'layout' },
-    el('h3', null, 'Kiro の設定ファイルの置き場所'),
-    el('p', { class: 'muted' }, '同じ種類の設定が、いくつかの場所に置けます。重なったときにどれが勝つかを先に見て、そのあとで置き場所を見てください。ファイルを押すと、それを扱うページに移ります。'),
-    osBar || null,
+    'button',
+    { type: 'button', class: 'layout-place', 'data-zone': place.id, 'data-place': place.id, 'data-place-loaded': st.loaded ? '1' : '0', 'aria-expanded': String(open), on: { click: () => onPick(place.id) } },
+    el('span', { class: 'layout-place-title' }, place.title),
+    el('span', { class: 'layout-place-what' }, place.what),
+    el('span', { class: 'layout-place-names', hidden: open }, names),
+    anyLoaded ? el('span', { class: 'layout-place-state' }, st.loaded && st.warn ? badge('警告あり', 'warn') : null, el('span', { class: 'layout-place-state-text' }, st.loaded ? `読み込み済み。${st.kinds} 種類のうち ${st.present} 種類があります。` : '未読み込み')) : null,
+  );
+}
+
+/**
+ * 地図（置き場所）。os: APP_STATE.os。loaded: { scans, single, managedAbsent }（読み込みの結果）。
+ * actions.goTo(ページの id) でページに移る。osSelect: 場所を開いた中に置く OS の欄。
+ */
+function layoutMap(os, loaded, actions, osSelect) {
+  const states = {};
+  for (const r of LAYOUT_ROWS) states[r.id] = layoutRowState(r, loaded);
+  const anyLoaded = LAYOUT_ROWS.some((r) => states[r.id].status !== 'unloaded');
+  const root = el('div', { class: 'layout-map', 'data-diagram': 'layout' });
+  const onPick = (id) => layoutShowPlace(root, LAYOUT_UI.place === id ? null : id);
+  const cur = LAYOUT_PLACES.find((p) => p.id === LAYOUT_UI.place) || null;
+  root.append(
+    el('p', { class: 'layout-hint' }, '場所を押すと、中が開きます。', anyLoaded ? '薄い字は、この PC にないものです。' : 'まだ読み込んでいません。'),
     el(
       'div',
-      { class: 'layout-precedence' },
-      el('h4', null, '重なったときの勝ち方（上ほど勝つ）'),
-      el('ul', { class: 'ladder' }, LAYOUT_PRECEDENCE.map(layoutLadder)),
+      { class: 'layout-places' },
+      LAYOUT_PLACES.map((p) => layoutPlaceBox(p, LAYOUT_ROWS.filter((r) => r.place === p.id), states, anyLoaded, onPick)),
     ),
-    el('h4', null, '置き場所（OS で変わる所があります）'),
-    el('div', { class: 'layout-zones' }, LAYOUT_ZONES.map((z) => layoutZone(z, os, actions))),
-    el('p', { class: 'layout-more' }, extLink(LAYOUT_FILE_PATHS_LINK, 'ファイルの場所の一覧（kiro.dev）')),
+    el(
+      'div',
+      { class: 'layout-detail', hidden: !cur },
+      el('div', { class: 'layout-detail-head' }, el('h3', { class: 'layout-detail-title' }, cur ? `${cur.title} の中` : ''), el('code', { class: 'layout-detail-path', 'data-zone-path': 'user', hidden: !cur || cur.id !== 'user' }, layoutZoneRoot('user', os).path), osSelect),
+      LAYOUT_PLACES.map((p) => el('div', { class: 'layout-rows', 'data-place-detail': p.id, hidden: !cur || cur.id !== p.id }, layoutTree(p, states, os, actions))),
+    ),
+  );
+  return root;
+}
+
+/** 重なったときの勝ち方（9 件）。1 件が 1 行。行を押すと、注記と kiro.dev のリンクが出る。 */
+function layoutPrecedence() {
+  return el(
+    'div',
+    { class: 'layout-prec' },
+    LAYOUT_PRECEDENCE.map((rule) =>
+      el(
+        'details',
+        { class: 'layout-prec-row', 'data-precedence': rule.id },
+        el('summary', { class: 'layout-prec-head' }, el('span', { class: 'layout-prec-what' }, rule.what), el('span', { class: 'layout-prec-steps' }, layoutPrecedenceLine(rule))),
+        el('p', { class: 'layout-prec-note' }, rule.note, ' ', extLink(rule.link, 'kiro.dev の説明')),
+      ),
+    ),
   );
 }
 
@@ -17527,7 +17876,11 @@ function renderSteeringView(actions) {
 }
 
 // ---- src/ui/views/structure.js ----
-// 「しくみと置き場所」: 上から 3 つの範囲の図 → 設定ファイルの配置図（表示中の OS と切り替え欄つき）→ 札の見方（たたむ）。
+// 「しくみと置き場所」: 切り替え（置き場所 / 重なったときの勝ち方）→ たたんだ「場所と OS について」と「札の見方」。
+// 置き場所は、場所の箱 3 つから開く地図（components/layout-map.js）。勝ち方の中に、3 つの範囲の図をたたんで置く。
+
+
+
 
 
 
@@ -17548,22 +17901,50 @@ function structureScopesDiagram() {
   );
 }
 
-// 配置図の上に出す「表示中の OS」と切り替え欄（「読み込み」の画面の #os-select と同じ APP_STATE.os を変える）
-function structureOsBar(actions) {
-  const cur = LOAD_OS_OPTIONS.find((o) => o.id === APP_STATE.os) || LOAD_OS_OPTIONS[0];
+// 場所を開いた中に出す OS の欄（「読み込み」の画面の #os-select と同じ APP_STATE.os を変える）。表示中の OS は、欄の値で示す
+function structureOsSelect(actions) {
   const sel = el('select', { id: 'layout-os-select', 'aria-label': '配置図の OS' }, LOAD_OS_OPTIONS.map((o) => el('option', { value: o.id, selected: o.id === APP_STATE.os }, o.label)));
   sel.addEventListener('change', () => actions.setOs(sel.value));
-  return el(
-    'div',
-    { class: 'layout-os', 'data-layout-os': APP_STATE.os },
-    el('p', { class: 'layout-os-now' }, '表示中の OS: ', el('strong', { 'data-current-os': cur.id }, cur.label), ' ', el('label', null, '切り替え: ', sel)),
-    el('p', { class: 'muted small' }, '初めは、このページを開いたブラウザーから推測した OS です。Kiro CLI を WSL で使い、このページを Windows のブラウザーで開いているときは、Windows の場所が出ます。WSL の場所を見るときは「WSL」を選んでください。「読み込み」の画面の OS の欄と同じ値です。'),
+  return el('label', { class: 'layout-os', 'data-layout-os': APP_STATE.os, 'data-current-os': APP_STATE.os }, 'OS: ', sel);
+}
+
+// 「場所と OS について」（たたむ）: 箱の説明、OS の案内、ホームの場所、ファイルの場所の一覧のリンク
+function structurePlacesFold() {
+  return fold(
+    'structure:places',
+    { summary: '場所と OS について', class: 'card', attrs: { 'data-os-note': '1' } },
+    el(
+      'ul',
+      { class: 'layout-about' },
+      LAYOUT_PLACES.filter((p) => p.note).map((p) => el('li', { 'data-place-note': p.id }, el('strong', null, `${p.title}: `), p.note)),
+      el('li', { 'data-os-guide': '1' }, LAYOUT_OS_NOTE),
+      el('li', null, 'ホームの ~/.kiro/ の場所: ', el('code', { 'data-home-path': APP_STATE.os }, layoutZoneRoot('user', APP_STATE.os).path)),
+      el('li', { class: 'layout-file-paths' }, extLink(LAYOUT_FILE_PATHS_LINK, 'ファイルの場所の一覧（kiro.dev）')),
+    ),
   );
 }
 
 /** 「しくみと置き場所」の画面を作る。actions: { goTo, setOs } */
 function renderStructureView(actions) {
-  return el('div', { class: 'structure-view' }, structureScopesDiagram(), layoutMap(APP_STATE.os, actions, structureOsBar(actions)), guideLegendFold('structure:legend'));
+  const loaded = { scans: APP_STATE.scans, single: APP_STATE.single, managedAbsent: APP_STATE.managedAbsent };
+  return el(
+    'div',
+    { class: 'structure-view' },
+    switcher(
+      'structure',
+      [
+        { id: 'map', label: '置き場所', section: 'layout-diagram', body: layoutMap(APP_STATE.os, loaded, actions, structureOsSelect(actions)) },
+        {
+          id: 'prec',
+          label: '重なったときの勝ち方',
+          section: 'layout-precedence',
+          body: [el('p', { class: 'layout-hint' }, '上のものほど勝ちます。行を押すと、説明が開きます。'), layoutPrecedence(), fold('structure:scopes', { summary: '3 つの範囲の図', class: 'card' }, structureScopesDiagram())],
+        },
+      ],
+      { label: '見るもの' },
+    ),
+    el('div', { class: 'layout-below' }, structurePlacesFold(), guideLegendFold('structure:legend')),
+  );
 }
 
 // ---- src/ui/views/web.js ----
@@ -17634,6 +18015,7 @@ function renderWorkflowsView(actions) {
 
 // ---- src/ui/app.js ----
 // 画面の入口: 上の帯と左のメニューと 20 個の画面の枠、読み込み（フォルダ / 1 ファイル / サンプル）、状態の更新、試験用の入口 window.__kiroConf。
+
 
 
 
@@ -17837,8 +18219,10 @@ function appGoTo(id, section, opts = {}) {
   const found = target ? section : null;
   if (opts.history !== false) appPushHistory(id, found);
   if (target) {
-    // 欄が、出していない切り替え（承認を減らすの 5 つ）の中にあれば、先にその切り替えを出す
+    // 欄が、出していない切り替え（承認を減らすの 5 つ、しくみと置き場所の 2 つ）の中にあれば、先にその切り替えを出す
     switchReveal(target);
+    // 欄が、しくみと置き場所の地図の、開いていない場所の中（地図の行）にあれば、その場所を開く
+    layoutReveal(target);
     for (let d = target.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) {
       d.open = true;
       if (d.dataset.fold) FOLD_STATE.set(d.dataset.fold, true);

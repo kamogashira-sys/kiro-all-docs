@@ -79,7 +79,10 @@ fi
 
 echo "=== 公開ファイルにローカル絶対パス・ユーザー名が含まれていないことを確認 ==="
 # 対象は git が追跡する（＝公開される）ファイルのみ。バイナリは除外。
-leak=$(git ls-files -z | xargs -0 -r grep -n -I -E '/home/[a-z_][a-z0-9_-]*|/Users/[A-Za-z0-9_-]+' 2>/dev/null || true)
+# 例として使う /home/user と /home/name だけは許す（04_tools の HTML の既定値・入力例）。
+# 行ごとではなく、当たった文字列ごとに外す。同じ行に別のパスがあれば止まる。
+leak=$(git ls-files -z | xargs -0 -r grep -n -I -o -E '/home/[a-z_][a-z0-9_-]*|/Users/[A-Za-z0-9_-]+' 2>/dev/null \
+  | grep -v -E ':/home/(user|name)$' || true)
 if [ -n "$leak" ]; then
   echo "  FAIL ローカル絶対パスらしい記述があります:"
   echo "$leak" | sed 's/^/    /'

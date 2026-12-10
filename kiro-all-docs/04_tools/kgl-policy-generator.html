@@ -163,7 +163,7 @@
         <h2>公開する前に</h2>
         <ul>
           <li>この道具は、公式の道具ではありません。点検は、公式 docs の決まりを当てはめるだけです。Publish の結果を保証しません。</li>
-          <li>公開したポリシーは、プロファイル（Kiro を使う人たちをまとめる単位）の全員に、約 5 分で届きます。最初は、人の少ない検証用のプロファイルで試します。</li>
+          <li>公開したポリシーは、プロファイル（Kiro を使う人たちをまとめる単位）の全員に、約 5 分で届きます。Kiro CLI の V2 のセッションには、Kiro CLI を起動し直すと届きます。最初は、人の少ない検証用のプロファイルで試します。</li>
           <li>先に、Actions &gt; Download で今のポリシーを保存します。</li>
           <li>Publish が断られたとき、画面は原因を名指ししません。「The change was not saved」と出ても、変更は下書きに残っています。組になる設定と値の形を直して、もう一度 Publish を押します（公式 docs の「<a href="https://kiro.dev/docs/enterprise/enterprise-management/reference/#known-issues" target="_blank" rel="noopener noreferrer">Known issues</a>」）。</li>
           <li>既存のプロファイルを Enterprise Management に移す操作（移行）は、元に戻せません。</li>
@@ -217,13 +217,13 @@
           <h3>ルールが効く場所と、要る版</h3>
           <p>強制のしかたは大きく 2 種類あります。</p>
           <ul data-section="enforcement">
-            <li>サービス側（<code>model_use</code>、<code>apikey_create</code>、<code>web_search</code>。<code>web_fetch</code> は検索結果に対してだけ）は、Kiro のサービスが決めるので、どのクライアントでも守られます。</li>
-            <li>クライアント側（<code>mcp</code>、<code>fs_read</code>、<code>fs_write</code>、<code>shell</code>）は、CLI 3.1.0 以降、IDE 1.4.154 以降、Crew LTS が守ります。端末の管理者権限を持つ人は、クライアント側のルールを回避できます。</li>
-            <li>ローカルのサンドボックスの <code>sandbox.*</code> と <code>sandbox_network</code> も端末で守る仕組みなので、同じです。CLI 3.7.0 以降、IDE 1.6.2 以降が要ります。</li>
+            <li>サービス側（<code>model_use</code>、<code>apikey_create</code>、<code>web_search</code>、検索結果に対する <code>web_fetch</code>）は、Kiro のサービスが決めるので、どのクライアントでも守られます。サービスは、許すか拒否するかだけを決め、確認は出しません。<code>ask</code> の確認を出すのは、クライアント側のルールを守るクライアントです。CLI の V2 のセッションでは、<code>ask</code> のルールが当たる操作は、確認なしで動きます。</li>
+            <li>クライアント側（<code>mcp</code>、<code>fs_read</code>、<code>fs_write</code>、<code>shell</code>、ページを取るツールに対する <code>web_fetch</code>）は、CLI 3.1.0 以降、IDE 1.4.154 以降、Crew LTS が守ります。CLI では、V3 のセッションだけが守ります。手元の対話なしの実行（<code>--no-interactive</code>）は、何も指定しなければ V2 で始まるので、守られません。V2 を止めるには、端末の <code>managed-settings.json</code> で <code>cli_v2.enabled</code> を <code>false</code> にします。端末の管理者権限を持つ人は、クライアント側のルールを回避できます。</li>
+            <li>ローカルのサンドボックスの <code>sandbox.*</code> と <code>sandbox_network</code> も端末で守る仕組みなので、同じです。CLI 3.7.0 以降の V3 のセッション、IDE 1.6.2 以降が要ります。</li>
             <li>ファイル、シェル、MCP のクライアント側のルールが Kiro Web に効くかは、公式の文書に載っていません。</li>
-            <li>ルールと設定は約 5 分ごと（クライアントを再起動すると、すぐ）に届きます。</li>
+            <li>ルールと設定は約 5 分ごと（クライアントを再起動すると、すぐ）に届きます。CLI の V2 のセッションは、5 分ごとの更新がありません。Kiro CLI を起動し直すと届きます。</li>
           </ul>
-          <p class="note">出典は、公式 docs の「<a href="https://kiro.dev/docs/enterprise/enterprise-management/reference/" target="_blank" rel="noopener noreferrer">強制の状態と上限</a>」です。設定アプリの「管理者の設定」のページにも、同じ説明があります。</p>
+          <p class="note">出典は、公式 docs の「<a href="https://kiro.dev/docs/enterprise/enterprise-management/reference/" target="_blank" rel="noopener noreferrer">強制の状態と上限</a>」と「<a href="https://kiro.dev/docs/cli/agent-harness/#organization-controls-and-the-harness" target="_blank" rel="noopener noreferrer">Organization controls and the harness</a>」です。設定アプリの「管理者の設定」のページにも、同じ説明があります。</p>
 
           <h3>KGL では決められないこと</h3>
           <ul data-section="limits">
@@ -253,7 +253,7 @@
             <dt><code>exclude</code></dt><dd><code>match</code> から除くものです。</dd>
             <dt><code>when</code></dt><dd>ルールが効く人の条件です。グループやユーザーを ID で書きます。書かなければ、全員に効きます。</dd>
             <dt>設定（<code>settings</code>）</dt><dd>Kiro が全員に当てる値です。書かない設定は、Kiro の既定のままです。</dd>
-            <dt><code>!locked</code> と <code>!replace</code></dt><dd>設定の値の前に付ける印です。<code>!locked</code> は、開発者が変えられない値です。<code>!replace</code> は、開発者が変えられる既定です。<code>!replace</code> を付けられるのは <code>default_model</code> だけです。</dd>
+            <dt><code>!locked</code> と <code>!replace</code></dt><dd>設定の値の前に付ける印です。<code>!locked</code> は、開発者に変えさせない印です。<code>credit_pool.usage_limit</code> には付けられません。プロファイルのコントロールで <code>default_model</code> に付けると、グループやユーザーのコントロールからは既定を変えられなくなります。ただし、今の Kiro のクライアントは、開発者が別のモデルを選ぶことを止めません（公式 docs の「<a href="https://kiro.dev/docs/enterprise/enterprise-management/reference/#known-issues" target="_blank" rel="noopener noreferrer">Known issues</a>」。直す予定と書いてあります）。モデルを絞るには、<code>model_governance.enabled: true</code> と <code>model_use</code> のルールを使います。<code>!replace</code> は、開発者が変えられる既定です。<code>!replace</code> を付けられるのは <code>default_model</code> だけです。</dd>
             <dt>Publish</dt><dd>下書きのポリシーを公開する、コンソールの操作です。公開するまで、開発者には何も届きません。</dd>
             <dt>プロファイル</dt><dd>Kiro を使う人たちをまとめる単位です。ポリシーは、プロファイルに付きます。</dd>
             <dt>MCP</dt><dd>Model Context Protocol。Kiro に外部のツールをつなぐ仕組みです。</dd>
@@ -293,7 +293,7 @@
               <li>グループやユーザーへの割り当て: グループやユーザーに付けるコントロールは、別に作ります。コンソールの Actions に Create group or user control があります。docs は、Attachments のタブと API を書いています。</li>
               <li><code>sandbox.default_vpc_connection_id</code>: 実物の Settings catalog にあります。docs にありません。このジェネレータでは作れません。</li>
               <li><code>sandbox_network</code> の <code>match</code>: 実物のカタログは「Host or CIDR」と書きます。docs は「ホストのパターン」と書きます。CIDR の書き方は未確認です。</li>
-              <li>Developer override の列: 実物のカタログで「Can update」なのは、<code>default_model</code> と <code>credit_pool.usage_limit</code> の 2 つです。docs は、<code>!replace</code> を付けられるのは <code>default_model</code> だけと書きます。このジェネレータは、docs のとおりにしています。</li>
+              <li>Developer override の列: 実物のカタログで「Can update」なのは、<code>default_model</code> と <code>credit_pool.usage_limit</code> の 2 つです。docs は、<code>!replace</code> を付けられるのは <code>default_model</code> だけと書きます。docs は、<code>credit_pool.usage_limit</code> には <code>!locked</code> を付けられないとも書きます。このジェネレータは、docs のとおりにしています。</li>
               <li data-outside-catalog></li>
             </ul>
           </details>
@@ -343,7 +343,7 @@
 /* KGL-CORE-BEGIN */
 /*
  * KGL ポリシージェネレータのコア。DOM に触らない。画面のスクリプトと Node の試験の両方が、この KGL_CORE だけを使う。
- * 公式の一覧のもと（2026-12-04 に取得）:
+ * 公式の一覧のもと（2026-12-10 に取得）:
  *   https://kiro.dev/docs/enterprise/enterprise-management/kgl/
  *   https://kiro.dev/docs/enterprise/enterprise-management/reference/
  *   https://kiro.dev/docs/enterprise/enterprise-management/kgl-examples/
@@ -352,7 +352,7 @@
 var KGL_CORE = (function(){
 "use strict";
 
-var FETCHED_AT = "2026-12-04";
+var FETCHED_AT = "2026-12-10";
 var CONSOLE_SEEN_AT = "2026-12-04";
 var DOCS_BASE = "https://kiro.dev/docs/enterprise/enterprise-management/";
 
@@ -380,7 +380,7 @@ function setting(key, label, type, o){
   return { key: key, label: label, type: type, values: o.values || null,
     shippedDefault: o.shippedDefault === undefined ? null : o.shippedDefault,
     shippedDefaultNote: o.shippedDefaultNote || "",
-    replaceOk: key === "default_model", requires: o.requires || null,
+    replaceOk: key === "default_model", lockOk: key !== "credit_pool.usage_limit", requires: o.requires || null,
     section: o.section || "other", consoleSection: o.consoleSection === undefined ? null : o.consoleSection,
     consoleLabel: o.consoleLabel, consoleCatalogLabel: o.consoleCatalogLabel || o.consoleLabel,
     note: o.note || "", source: o.source || "docs", inForm: o.inForm !== false };
@@ -431,7 +431,7 @@ var CATALOG = {
     cap("fs_write", "ファイルを書く", "path", true, "ungoverned", "client", "files", "Filesystem", "File write rules"),
     cap("shell", "シェルのコマンドを実行する", "command", true, "ungoverned", "client", "shell", "Shell", "Shell execution rules"),
     cap("web_search", "Web を検索する", "none", true, "ungoverned", "service", "web", "Network and web", "Web search rules"),
-    cap("web_fetch", "Web のページを取る", "domain", true, "ungoverned", "service-search-results", "web", "Network and web", "Web fetch rules"),
+    cap("web_fetch", "Web のページを取る", "domain", true, "ungoverned", "service-search-results-and-client", "web", "Network and web", "Web fetch rules"),
     cap("mcp", "MCP のツールを呼ぶ", "server-tool", true, "ungoverned", "client", "mcp", "MCP", "Model Context Protocol (MCP) rules"),
     cap("sandbox_network", "サンドボックスの中からの通信先", "host", false, "sandbox-default", "local-sandbox", "sandbox", "Local sandbox", "Sandbox network rules"),
     cap("model_use", "使えるモデル", "model", false, "denied", "service", "models", "Models", "Model availability rules"),
@@ -743,7 +743,7 @@ var PRESET_BUILDERS = {
       ],
       settings: [
         setv("model_governance.enabled", "", true, "モデルのルールを効かせる。"),
-        setv("default_model", "locked", "claude-sonnet-4.5", "既定のモデル。開発者は変えられない。")
+        setv("default_model", "locked", "claude-sonnet-4.5", "既定のモデル。グループやユーザーのコントロールからは変えられない。開発者がほかのモデルを選ぶことは、今の Kiro では止まらない（docs の Known issues）。")
       ].concat(loggingSettings("プロンプトの記録と利用レポートをオンにする。開発者は変えられない。"))
     };
   },
@@ -1013,7 +1013,10 @@ function buildYaml(state, opts){
     lines.push("settings:");
     settings.forEach(function(s){
       commentLines(s.comment, "  ").forEach(function(l){ lines.push(l); });
-      lines.push("  " + settingKey(s.key) + ": " + (s.tag ? "!" + s.tag + " " : "") + scalar(s.value));
+      /* !locked を付けられない設定（credit_pool.usage_limit）には、印を付けずに出す */
+      var def = findSetting(s.key);
+      var tag = s.tag === "locked" && def && def.lockOk === false ? "" : s.tag;
+      lines.push("  " + settingKey(s.key) + ": " + (tag ? "!" + tag + " " : "") + scalar(s.value));
     });
   }
   return lines.join("\n") + "\n";
@@ -1078,6 +1081,9 @@ function lint(state){
     if (s.tag === "replace" && s.key !== "default_model") {
       add("likely-error", "REPLACE_NOT_ALLOWED", s.key + " に !replace を付けています。公式の docs は、!replace を付けられるのは default_model だけと書いています。", settingTarget(s.key));
     }
+    if (s.tag === "locked" && (findSetting(s.key) || {}).lockOk === false) {
+      add("likely-error", "LOCKED_NOT_ALLOWED", s.key + " に !locked を付けています。公式の docs は、この設定には !locked を付けられないと書いています。Publish の答えは docs にありません。作る YAML では、この印を外しています。", settingTarget(s.key));
+    }
     PLACEHOLDER_VALUES.forEach(function(ph){
       if (String(s.value).indexOf(ph) >= 0) add("placeholder", "PLACEHOLDER_VALUE", "設定 " + s.key + " に、仮の値 " + ph + " が残っています。自社の値に置き換えます。", settingTarget(s.key));
     });
@@ -1085,14 +1091,15 @@ function lint(state){
   var allowRules = [];      /* allow のルール（条件つきのルールも入れる） */
   var everyoneAllow = [];   /* 全員向けの allow のルール */
   var everyoneDeny = [];    /* 全員向けの deny のルール */
+  var conditionalDeny = []; /* 条件（when）つきの deny のルール */
   function modelPatterns(r){ return list(r.match).length ? r.match : ["*"]; }
   rules.forEach(function(r){
     if (r.capability !== "model_use") return;
     if (r.effect === "allow") {
       allowRules.push(r);
       if (!r.when) everyoneAllow.push(r);
-    } else if (r.effect === "deny" && !r.when) {
-      everyoneDeny.push(r);
+    } else if (r.effect === "deny") {
+      if (r.when) conditionalDeny.push(r); else everyoneDeny.push(r);
     }
   });
   var defaultModel = findStateSetting(state, "default_model");
@@ -1104,9 +1111,14 @@ function lint(state){
     if (!allowRules.some(hits)) {
       add("error", "POLICY_BOUNDARY_VIOLATION", "既定のモデル " + defaultModel.value + " を、model_use の allow のルールが覆っていません。公開すると POLICY_BOUNDARY_VIOLATION になります。", settingTarget("default_model"));
     } else if (everyoneDeny.some(hits)) {
-      add("error", "POLICY_BOUNDARY_VIOLATION", "既定のモデル " + defaultModel.value + " に、model_use の全員向けの deny のルールが当たります。deny は allow より強く効くので、このモデルは許されていません。公開すると POLICY_BOUNDARY_VIOLATION になる見込みです。", settingTarget("default_model"));
+      add("error", "POLICY_BOUNDARY_VIOLATION", "既定のモデル " + defaultModel.value + " に、model_use の全員向けの deny のルールが当たります。deny は allow より強く効くので、このモデルは許されていません。公開すると POLICY_BOUNDARY_VIOLATION になります。", settingTarget("default_model"));
     } else if (!everyoneAllow.some(hits)) {
-      add("likely-error", "DEFAULT_MODEL_CONDITIONAL", "既定のモデル " + defaultModel.value + " を覆う model_use の allow は、条件（when）つきのルールだけです。条件に合わない人には、このモデルは許されていません。公開が通るかは未確認です。", settingTarget("default_model"));
+      add("behavior", "POLICY_BOUNDARY_CONDITIONAL", "既定のモデル " + defaultModel.value + " を覆う model_use の allow は、条件（when）つきのルールだけです。公式の docs は、Publish は通り、警告 POLICY_BOUNDARY_CONDITIONAL が出ると書いています。条件に合わない人は、既定のモデルを使えません。", settingTarget("default_model"));
+    } else if (conditionalDeny.some(hits)) {
+      add("behavior", "POLICY_BOUNDARY_CONDITIONAL", "既定のモデル " + defaultModel.value + " に、条件（when）つきの deny のルールが当たります。公式の docs は、Publish は通り、警告 POLICY_BOUNDARY_CONDITIONAL が出ると書いています。条件に合う人は、既定のモデルを使えません。", settingTarget("default_model"));
+    }
+    if (defaultModel.tag === "locked") {
+      add("info", "DEFAULT_MODEL_LOCK_LIMIT", "default_model の !locked は、今の Kiro のクライアントでは、開発者が別のモデルを選ぶことを止めません（公式 docs の Known issues）。モデルを絞るのは、model_governance.enabled: true と model_use のルールです。", settingTarget("default_model"));
     }
     if (filled(defaultModel.value) && defaultName.indexOf("*") < 0 && !isKnownModel(defaultName)) {
       add("info", "MODEL_NOT_IN_LIST", "既定のモデルの名前 " + defaultName + " は、公式の docs の一覧にありません。綴りを確かめます。", settingTarget("default_model"));
@@ -1229,7 +1241,7 @@ function lint(state){
     add("info", "NO_APIKEY_RULE", "apikey_create のルールがありません。API キーの作成は拒否になります。", { kind: "capability", key: "apikey_create" });
   }
   if (by.sandbox_network || settings.some(function(s){ return s.key.indexOf("sandbox.") === 0; })) {
-    add("info", "SANDBOX_VERSION", "sandbox.* の設定か sandbox_network のルールを使っています。Kiro CLI 3.7.0 以降、Kiro IDE 1.6.2 以降が要ります。", null);
+    add("info", "SANDBOX_VERSION", "sandbox.* の設定か sandbox_network のルールを使っています。Kiro CLI 3.7.0 以降（V3 のセッション）、Kiro IDE 1.6.2 以降が要ります。", null);
   }
   return SEVERITY_ORDER.reduce(function(acc, sev){
     return acc.concat(out.filter(function(f){ return f.severity === sev; }));
@@ -1352,7 +1364,7 @@ function checklist(state){
   var found = lint(state);
   function count(test){ return found.filter(test).length; }
   var placeholders = count(function(f){ return f.severity === "placeholder"; });
-  var modelErrors = count(function(f){ return f.code === "POLICY_BOUNDARY_VIOLATION" || f.code === "DEFAULT_MODEL_CONDITIONAL" || f.code === "NO_MODEL_ALLOW"; });
+  var modelErrors = count(function(f){ return f.code === "POLICY_BOUNDARY_VIOLATION" || f.code === "POLICY_BOUNDARY_CONDITIONAL" || f.code === "NO_MODEL_ALLOW"; });
   var unpaired = count(function(f){ return f.code === "DEFAULT_DENY"; });
   function auto(no, text, bad, okText, badText){
     return { no: no, text: text, auto: true, done: bad === 0, detail: bad === 0 ? okText : badText };
@@ -1373,10 +1385,16 @@ function checklist(state){
     manual(7, "サンドボックスの通信先の allow を、実際に要るホストだけにした。"),
     manual(8, "S3 のバケット: プロファイルと同じアカウント、同じリージョンにある。バケットポリシーで q.amazonaws.com の書き込みを許した。保管する期間と、見られる人を決めた。"),
     manual(9, "OpenTelemetry: 受け口（コレクタ）を決めた。通信方式と数え方を、コレクタに合わせた。イベントも見るなら、realtime_event_export.* と、イベント用の別のシークレットを足した。"),
-    manual(10, "クライアントの版を確かめた。Kiro CLI 3.1.0 以降、Kiro IDE 1.4.154 以降。サンドボックスを使うなら、CLI 3.7.0 以降、IDE 1.6.2 以降。"),
+    manual(10, "クライアントの版を確かめた。Kiro CLI 3.1.0 以降（V3 のセッションだけ）、Kiro IDE 1.4.154 以降。対話なしの実行（--no-interactive）は、何も指定しなければ V2 で始まる。V2 を止めるなら、managed-settings.json の cli_v2.enabled を false にした。サンドボックスを使うなら、CLI 3.7.0 以降、IDE 1.6.2 以降。"),
     manual(11, "開発者に、連絡先を伝えた（拒否の理由は、開発者に出ない）。公開の前に、Actions > View changes で差分を見た。"),
     manual(12, "検証用のプロファイルで、先に試した。")
   ];
+}
+
+/* ============ 設定の印の言い方（「解説」の表「開発者が変えられるか」） ============ */
+function tagText(tag, key){
+  if (tag === "locked") return key === "default_model" ? "グループやユーザーからは変えられない（!locked）。開発者は、ほかのモデルを選べる" : "変えられない（!locked）";
+  return tag === "replace" ? "変えられる既定（!replace）" : "タグなし";
 }
 
 /* ============ 開発者へのお知らせ文 ============ */
@@ -1398,6 +1416,7 @@ function buildNotice(state){
   lines.push("");
   lines.push("Kiro の管理者が、組織のルール（Enterprise Management のポリシー）を公開します。");
   lines.push("公開のあと、約 5 分で届きます。すぐに反映したいときは、Kiro を再起動してください。");
+  lines.push("Kiro CLI を V2 で使っているときは、Kiro CLI を起動し直すと届きます。");
   lines.push("");
   lines.push("■ 変わること");
   CATALOG.capabilities.forEach(function(c){
@@ -1429,7 +1448,7 @@ function buildNotice(state){
   });
   var settingLines = [];
   if (filled(value("default_model"))) {
-    settingLines.push("- 既定のモデル: " + value("default_model") + (tagOf("default_model") === "locked" ? "（変えられません）" : tagOf("default_model") === "replace" ? "（許されたモデルの中で、変えられます）" : ""));
+    settingLines.push("- 既定のモデル: " + value("default_model") + (tagOf("default_model") === "locked" ? "（管理者が固定の印を付けています。今の Kiro は、許されたほかのモデルを選ぶ操作を止めません）" : tagOf("default_model") === "replace" ? "（許されたモデルの中で、変えられます）" : ""));
   }
   if (value("sandbox.required") === "required") settingLines.push("- コマンドとローカルの MCP サーバーは、必ずサンドボックスの中で動きます。オフにできません。");
   if (value("prompt_logging.enabled") === true) settingLines.push("- プロンプトと Kiro の応答が、組織の S3 のバケットに記録されます。");
@@ -1445,9 +1464,9 @@ function buildNotice(state){
   }
   lines.push("");
   lines.push("■ 使うクライアントの版");
-  lines.push("- ファイル、シェル、MCP のルールは、Kiro CLI 3.1.0 以降と Kiro IDE 1.4.154 以降で効きます。");
+  lines.push("- ファイル、シェル、MCP のルールは、Kiro CLI 3.1.0 以降（V3 のセッション）と Kiro IDE 1.4.154 以降で効きます。");
   if (rulesByCapability(state).sandbox_network || (state.settings || []).some(function(s){ return s.key.indexOf("sandbox.") === 0; })) {
-    lines.push("- サンドボックスの設定は、Kiro CLI 3.7.0 以降と Kiro IDE 1.6.2 以降で効きます。");
+    lines.push("- サンドボックスの設定は、Kiro CLI 3.7.0 以降（V3 のセッション）と Kiro IDE 1.6.2 以降で効きます。");
   }
   lines.push("");
   lines.push("■ Kiro が操作を拒否したとき");
@@ -1571,6 +1590,7 @@ return {
   explainOutcomes: explainOutcomes,
   checklist: checklist,
   buildNotice: buildNotice,
+  tagText: tagText,
   buildManagedJson: buildManagedJson,
   readHandoff: readHandoff,
   mcpImpact: mcpImpact
@@ -1652,11 +1672,11 @@ var BOXES = [
   { id: "shell", caps: ["shell"], defaultEffect: "ask", broad: ["shell"],
     hint: "Kiro がシェルのコマンドを実行するときの扱いを決めます。match は、コマンドのパターンです。\"git push *\" は、引数の無い git push にも当たります。" + DEFAULT_DENY_HINT },
   { id: "web", caps: ["web_search", "web_fetch"], defaultEffect: "ask", broad: ["web_search", "web_fetch"],
-    hint: "Web の検索（web_search）と、Web のページの取得（web_fetch）の扱いを決めます。web_search は、match を取りません。web_fetch のルールは、検索結果に対してだけ効きます。" + DEFAULT_DENY_HINT },
+    hint: "Web の検索（web_search）と、Web のページの取得（web_fetch）の扱いを決めます。web_search は、match を取りません。web_fetch のルールは、検索結果には Kiro のサービスが当てます。ページを取るツールには、クライアントが当てます（CLI では V3 のセッションだけ）。web_search を「確認する」にしても、CLI の V2 のセッションでは確認が出ずに検索が動きます。" + DEFAULT_DENY_HINT },
   { id: "mcp", caps: ["mcp"], defaultEffect: "ask", broad: ["mcp"],
     hint: "MCP（Model Context Protocol。Kiro に外部のツールをつなぐ仕組み）のツールの扱いを決めます。match は「サーバー/ツール」の形で書きます。" + DEFAULT_DENY_HINT + "mcp の「拒否（deny）」には、調査中の不具合があります。公式 docs は、ask か allow にしておくように書いています。" },
   { id: "sandbox", caps: ["sandbox_network"], defaultEffect: "allow", broad: [],
-    hint: "ローカルのサンドボックス（コマンドとローカルの MCP サーバーを入れる、OS の囲い）を決めます。sandbox_network のルールは、囲いの中から届くホストを決めます。ルールを書くと、当たらないホストは全員で拒否になります。「確認する（ask）」は選べません。Kiro CLI 3.7.0 以降、Kiro IDE 1.6.2 以降が要ります。" },
+    hint: "ローカルのサンドボックス（コマンドとローカルの MCP サーバーを入れる、OS の囲い）を決めます。sandbox_network のルールは、囲いの中から届くホストを決めます。ルールを書くと、当たらないホストは全員で拒否になります。「確認する（ask）」は選べません。Kiro CLI 3.7.0 以降（V3 のセッション）、Kiro IDE 1.6.2 以降が要ります。" },
   { id: "logging", caps: [], broad: [],
     hint: "プロンプトの記録と、利用状況のレポートを決めます。プロンプトの記録は、プロンプトと Kiro の応答の両方を、出力先に残します。オンにするときは、出力先も書きます。出力先が無いと、公開のときにエラーになります。" },
   { id: "cost", caps: [], broad: [],
@@ -1863,7 +1883,9 @@ function renderSetting(def){
     tag = el("select", { "data-field": "tag", "aria-label": def.label + " のタグ", disabled: !cur, value: cur ? cur.tag : "" },
       el("option", { value: "", text: "タグなし" }),
       el("option", { value: "replace", text: "!replace（開発者が変えられる既定）" }),
-      el("option", { value: "locked", text: "!locked（開発者は変えられない）" }));
+      el("option", { value: "locked", text: "!locked（グループやユーザーのコントロールからは変えられない）" }));
+  } else if (!def.lockOk) {
+    tag = el("span", { class: "lock", "data-lock-na": "1", text: "この設定には !locked を付けられません（公式 docs）。" });
   } else {
     tag = el("label", { class: "lock" },
       el("input", { type: "checkbox", "data-field": "locked", disabled: !cur, checked: !!cur && cur.tag === "locked" }),
@@ -2033,9 +2055,6 @@ function renderYaml(findings){
   append(counts, [pill(n.red ? "red" : "green", redText(n)), " ", pill(n.yellow ? "yellow" : "gray", "注意 " + n.yellow + " 件")]);
 }
 
-function tagText(tag){
-  return tag === "locked" ? "変えられない（!locked）" : tag === "replace" ? "変えられる既定（!replace）" : "タグなし";
-}
 function renderExplain(findings){
   var box = $("#explainDynamic");
   var n = countFindings(findings);
@@ -2072,7 +2091,7 @@ function renderExplain(findings){
       el("thead", null, el("tr", null, el("th", { text: "設定" }), el("th", { text: "値" }), el("th", { text: "開発者が変えられるか" }))),
       el("tbody", null, state.settings.map(function(s){
         var def = byKey(CAT.settings, s.key);
-        return el("tr", null, el("td", null, def ? def.label + " " : "", el("code", { text: s.key })), el("td", null, el("code", { text: String(s.value) })), el("td", { text: tagText(s.tag) }));
+        return el("tr", null, el("td", null, def ? def.label + " " : "", el("code", { text: s.key })), el("td", null, el("code", { text: String(s.value) })), el("td", { text: C.tagText(s.tag, s.key) }));
       }))) : null,
     el("p", { class: "note", text: "ここに無い設定は、YAML に書いていません。Kiro の既定のままです。" })
   ]);
@@ -2203,8 +2222,10 @@ form.addEventListener("input", function(e){
     var def = byKey(CAT.settings, row.getAttribute("data-setting"));
     setSetting(def.key, settingValueFromControl(def, t));
     var tag = $("[data-field=\"tag\"], [data-field=\"locked\"]", row);
-    tag.disabled = !stateSetting(def.key);
-    if (tag.disabled) { if (tag.type === "checkbox") tag.checked = false; else tag.value = ""; }
+    if (tag) {
+      tag.disabled = !stateSetting(def.key);
+      if (tag.disabled) { if (tag.type === "checkbox") tag.checked = false; else tag.value = ""; }
+    }
     changed(false);
     return;
   }
@@ -2250,7 +2271,7 @@ form.addEventListener("change", function(e){
     if (f === "value") setSetting(def.key, settingValueFromControl(def, t));
     var cur = stateSetting(def.key);
     if (cur && f === "tag") cur.tag = t.value;
-    if (cur && f === "locked") cur.tag = t.checked ? "locked" : "";
+    if (cur && f === "locked" && def.lockOk) cur.tag = t.checked ? "locked" : "";
     changed(true);
   }
 });

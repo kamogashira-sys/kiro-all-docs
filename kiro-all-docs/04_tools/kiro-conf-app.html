@@ -234,6 +234,37 @@ th {
   overflow-x: auto;
 }
 
+/* Skills の一覧: フォルダ、name、呼び方は語の途中で折らない。場所は範囲と（フォルダ）の間でだけ折る。札は 1 行 */
+.skills-table th:nth-child(1),
+.skills-table td:nth-child(1),
+.skills-table th:nth-child(2),
+.skills-table td:nth-child(2),
+.skills-table th:nth-child(5),
+.skills-table td:nth-child(5) {
+  overflow-wrap: break-word;
+}
+
+/* 10 文字くらいまでの名前が 1 行に入る幅。長い名前は、ハイフンの所で折れる */
+.skills-table th:nth-child(1),
+.skills-table td:nth-child(1) {
+  min-width: 6.5em;
+}
+
+.skills-table th:nth-child(2),
+.skills-table td:nth-child(2) {
+  min-width: 6em;
+}
+
+.skills-table th:nth-child(5),
+.skills-table td:nth-child(5) {
+  min-width: 7em;
+}
+
+.skills-table .skill-place-dir,
+.skills-table [data-skill-shadowed] .badge {
+  white-space: nowrap;
+}
+
 button,
 .button {
   font: inherit;
@@ -1295,7 +1326,7 @@ button.related-chip:hover {
   padding: 6px 12px 0;
 }
 
-/* 項目の行の札: 影響の札の横の「関連」を押すと、優先度・関連度・製品・関係するページが出る */
+/* 項目の行の札: 影響の札の横の「関連を見る」を押すと、優先度・関連度・製品・関係するページが出る */
 .guide-more-toggle {
   font-size: 0.8em;
 }
@@ -1663,6 +1694,8 @@ button.related-chip:hover {
   color: var(--sub);
   font-size: 0.92em;
   line-height: 1.6;
+  /* 名前の間を、名前の中の空白（「IDE の settings.json」）より広くする */
+  word-spacing: 0.9em;
 }
 
 .layout-name {
@@ -1670,6 +1703,11 @@ button.related-chip:hover {
   padding: 0;
   word-break: normal;
   white-space: nowrap;
+}
+
+.layout-place-names .layout-name,
+.layout-place-names .layout-name-tight {
+  word-spacing: normal;
 }
 
 .layout-place-names .layout-name {
@@ -2536,9 +2574,13 @@ section > .write-stop {
   gap: 2px 8px;
 }
 
+/* 札は 1 行のまま。枠より長い値は、右の端を「…」で省く（全部の字は、札の title と、行を開いた説明で読める） */
 .product-row-head .badge {
   margin-left: auto;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 札を 2 つに分けた行（プロジェクトとユーザーで値が違うとき）。入らなければ 2 行にして、どちらも右に寄せる */
@@ -2548,6 +2590,8 @@ section > .write-stop {
   justify-content: flex-end;
   gap: 2px 6px;
   margin-left: auto;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .product-row-values .badge {
@@ -2602,10 +2646,15 @@ section > .write-stop {
   background: var(--orange-l);
 }
 
-.next-step-clear,
-.next-step-load {
+.next-step-clear {
   border-color: #b5dcc5;
   background: var(--green-l);
+}
+
+/* 読み込みの案内は、未読み込みの札と同じ青（枠は 4 辺とも同じ細さ） */
+.next-step-load {
+  border-color: #b9cdf0;
+  background: var(--blue-l);
 }
 
 .next-step-title {
@@ -4065,6 +4114,8 @@ const ALLOWLIST = {
     { pattern: '.kiro/steering/**/*.md', category: 'steering', format: 'markdown' },
     { pattern: 'AGENTS.md', category: 'steering', format: 'markdown' },
     { pattern: '.kiro/skills/*/SKILL.md', category: 'skills', format: 'markdown', eachDir: true },
+    // Kiro CLI 3.7.1 以降が読む、もう 1 つのスキルの置き場所（https://kiro.dev/docs/skills/#skill-scope）。.agents のほかのファイルは読まない
+    { pattern: '.agents/skills/*/SKILL.md', category: 'skills', format: 'markdown', eachDir: true },
     { pattern: '.kiro/agents/*.json', category: 'agents', format: 'json' },
     { pattern: '.kiro/agents/*.md', category: 'agents', format: 'markdown' },
     { pattern: '.kiro/hooks/*.json', category: 'hooks', format: 'json' },
@@ -4078,6 +4129,8 @@ const ALLOWLIST = {
     { pattern: 'config.local.json', category: 'crew', format: 'json' },
     { pattern: 'security_policy.json', category: 'crew-policy', format: 'json', readonly: true },
   ],
+  // ホームの ~/.agents（選ぶフォルダは ~/.agents）。読むのは skills/<名前>/SKILL.md だけ（Kiro CLI 3.7.1 以降が読む）
+  agentsHome: [{ pattern: 'skills/*/SKILL.md', category: 'skills', format: 'markdown', eachDir: true }],
 };
 
 // 分類ごとの、書式のあとの検査。誤りは parsed.errors に足し、ファイルのエラーの数に入れる。
@@ -4213,7 +4266,7 @@ async function readEntry(source, path, spec, opts = {}) {
 }
 
 /**
- * 許可リストに沿ってルートを読む。rootKind は global（~/.kiro）/ project（プロジェクトのフォルダ）/ crew（~/.kiro/crew）。
+ * 許可リストに沿ってルートを読む。rootKind は global（~/.kiro）/ project（プロジェクトのフォルダ）/ crew（~/.kiro/crew）/ agentsHome（~/.agents）。
  * 読めないファイルはそのファイルだけ status: 'unreadable' にして続ける。
  * 戻り値: { rootKind, label, files: [entry], log: [読んだパス] }
  */
@@ -5269,7 +5322,7 @@ function loadPowers(globalScan) {
 
 // ---- src/data/docs-links.js ----
 // kiro.dev の説明ページの URL を集めたもの（タブ、メニュー、IDE と Crew の項目が使う）。
-// /settings の 146 項目のリンクは settings-inventory.md をそのまま写すため、cli-settings.js に直接書いてある。
+// /settings の 152 項目のリンクは settings-inventory.md をそのまま写すため、cli-settings.js に直接書いてある。
 // どの URL も npm run check:links で、<URL>.md の本文と # の後ろの見出しを確かめる。
 
 const DOCS = {
@@ -5335,9 +5388,11 @@ const DOCS = {
   cliSettingsReference: 'https://kiro.dev/docs/reference/settings/',
   cliSettingsScopes: 'https://kiro.dev/docs/reference/settings/#settings-scopes',
   cliSettingsEnv: 'https://kiro.dev/docs/reference/settings/#environment-variables',
+  cliSettingsDisplay: 'https://kiro.dev/docs/reference/settings/#display-and-accessibility-terminal-ui',
   cliSessionSettings: 'https://kiro.dev/docs/cli/chat/settings/',
   cliSlashCommands: 'https://kiro.dev/docs/reference/slash-commands/',
   cliAgentHarness: 'https://kiro.dev/docs/cli/agent-harness/',
+  cliAgentHarnessOrg: 'https://kiro.dev/docs/cli/agent-harness/#organization-controls-and-the-harness',
   // IDE
   ide: 'https://kiro.dev/docs/ide/',
   ideAgentConfig: 'https://kiro.dev/docs/ide/whats-new-v1/agent-config/',
@@ -5383,11 +5438,19 @@ function docsUrl(name) {
 
 // ---- src/core/categories/risky.js ----
 // 「確認を飛ばす設定」を集める（セキュリティのタブの一覧）。
-// 確認なしで動く範囲を広げる設定を、どのファイルのどのキーかと一緒に出す。
+// 確認なしで動く範囲を広げる設定を、どのファイルのどのキーかと一緒に出す。Crew の行のファイルの欄は、値が見つかったファイル（config.local.json か config.json）。
 // Crew の agent.approval_mode が yolo のときの行（RISKY_CREW_YOLO）の出典:
 //   https://kiro.dev/docs/crew/lts/ の表に「yolo (auto-approve)」とある。
 //   https://github.com/kirodotdev/KiroCrew/blob/v0.14.0/src/kiro_crew/cli.py の --approval の help（'yolo' auto-approves all tools）。
 //   https://github.com/kirodotdev/KiroCrew/blob/v0.14.0/src/kiro_crew/config/sections_agent.py の AgentConfig.approval_mode（書ける値は auto と interactive）。
+// Crew の agent.dangerously_skip_permissions が有効なときの行（RISKY_CREW_SKIP）の出典（2026-12-09 に確かめた。v0.14.0 と v0.14.3 で同じ）:
+//   https://github.com/kirodotdev/KiroCrew/blob/v0.14.3/src/kiro_crew/config/sections_agent.py
+//     AgentConfig.dangerously_skip_permissions（875 行〜。既定 False。説明は "Skip EVERY tool approval confirmation, permanently. Declaring it here is a
+//     standing instruction: the grant does not expire and is re-established on every startup."）
+//     _read_skip_permissions（1947 行〜。dangerously_skip_permissions、dangerouslySkipPermissions、yolo の順に見て、本物の true / false が書いてある最初のつづりで決める。
+//     文字列などの値は、書いていないものとして次のつづりへ進む）
+//   https://github.com/kirodotdev/KiroCrew/blob/v0.14.3/src/kiro_crew/config/loader_pipeline.py（598 行。config.local.json を config.json に深く重ねてから読む）
+//   kiro.dev の docs（llms.txt の 307 ページ）には、このキーも別名も載っていない。画面でもそう書く。
 
 
 
@@ -5403,6 +5466,41 @@ const RISKY_CREW_YOLO = {
     { label: 'Kiro Crew のソース: sections_agent.py（書ける値）', url: `${CREW_POLICY_SRC}src/kiro_crew/config/sections_agent.py` },
   ],
 };
+
+/** Crew の「すべての確認を飛ばす」設定のつづり（Crew が見る順。先頭が正式なキーで、残りは別名）。 */
+const CREW_SKIP_KEYS = ['agent.dangerously_skip_permissions', 'agent.dangerouslySkipPermissions', 'agent.yolo'];
+
+/** Crew の agent.dangerously_skip_permissions（別名も含む）が有効なときに出す文と、その出典。 */
+const RISKY_CREW_SKIP = {
+  // key は、true が書いてあったつづり
+  message: (key) =>
+    `Crew の ${key} が true です。${key === CREW_SKIP_KEYS[0] ? '' : `${key} は ${CREW_SKIP_KEYS[0]} の別名です。`}すべてのツールの承認の確認を、ずっと飛ばす設定です。この許可は期限が切れず、起動のたびに有効になります。既定は false です（Kiro Crew v0.14.3 のソースによる。kiro.dev には書かれていません）`,
+  // 製品の札の文字。agent.approval_mode の値（auto など）のままだと、札だけ見た人が問題ないと読むので、札はこの文字にする
+  badge: '確認をすべて飛ばす',
+  // 札の下の一言。shown は agent.approval_mode の値（「auto（既定値）」など）
+  gloss: (shown) => `承認の段階は ${shown}`,
+  sources: [{ label: 'Kiro Crew のソース: sections_agent.py（v0.14.3）', url: 'https://github.com/kirodotdev/KiroCrew/blob/v0.14.3/src/kiro_crew/config/sections_agent.py' }],
+};
+
+// Crew の値が見つかったファイルの名前（config.local.json が優先。どちらにも無ければ config.json）
+function crewFileOf(crewLocal, key) {
+  return crewGet(crewLocal, key) !== undefined ? 'crew/config.local.json' : 'crew/config.json';
+}
+
+/**
+ * Crew の「すべての確認を飛ばす」設定を、Crew と同じ順で読む。
+ * config.local.json の値を config.json に重ねたうえで、CREW_SKIP_KEYS の順に見る。true か false が書いてある最初のつづりで決まる。
+ * 文字列などの値は、書いていないものとして次のつづりへ進む。どれも無ければ既定の false。
+ * 戻り値: { enabled, key, file }（決め手のつづりが無いときは key と file が null）
+ */
+function crewSkipPermissions(crewBase, crewLocal) {
+  for (const key of CREW_SKIP_KEYS) {
+    const local = crewGet(crewLocal, key);
+    const value = local !== undefined ? local : crewGet(crewBase, key);
+    if (typeof value === 'boolean') return { enabled: value, key, file: crewFileOf(crewLocal, key) };
+  }
+  return { enabled: false, key: null, file: null };
+}
 
 function riskyPush(out, item) {
   out.push({ severity: 'warn', ...item });
@@ -5464,10 +5562,12 @@ function collectRiskySettings({ globalScan, projectScan, crewScan, ideUserEntry 
   if (crewBase || crewLocal) {
     // 既定は true（kiro.dev の crew/configuration）。キーがないときも true として扱う
     const honour = crewVal('mcp.honour_auto_approve');
-    if (honour === true || honour === undefined) riskyPush(out, { file: 'crew/config.json', key: 'mcp.honour_auto_approve', value: honour === undefined ? 'true（書いていないので既定）' : 'true', message: 'Crew が mcp.json とエージェントの autoApprove を守り、そのツールは承認のカードと Crew のツールの門を飛ばします（既定も true）' });
-    if (crewVal('agent.sandbox') === 'off') riskyPush(out, { file: 'crew/config.json', key: 'agent.sandbox', value: 'off', message: 'Crew の OS サンドボックスが切れています。資格情報の場所が子プロセスから見えます' });
-    if (crewVal('agent.sandbox_allow_unsandboxed_exec') === true) riskyPush(out, { file: 'crew/config.json', key: 'agent.sandbox_allow_unsandboxed_exec', value: 'true', message: 'Crew がサンドボックスなしの実行を許しています' });
-    if (crewVal('agent.approval_mode') === 'yolo') riskyPush(out, { file: 'crew/config.json', key: 'agent.approval_mode', value: 'yolo', message: RISKY_CREW_YOLO.message });
+    if (honour === true || honour === undefined) riskyPush(out, { file: crewFileOf(crewLocal, 'mcp.honour_auto_approve'), key: 'mcp.honour_auto_approve', value: honour === undefined ? 'true（書いていないので既定）' : 'true', message: 'Crew が mcp.json とエージェントの autoApprove を守り、そのツールは承認のカードと Crew のツールの門を飛ばします（既定も true）' });
+    if (crewVal('agent.sandbox') === 'off') riskyPush(out, { file: crewFileOf(crewLocal, 'agent.sandbox'), key: 'agent.sandbox', value: 'off', message: 'Crew の OS サンドボックスが切れています。資格情報の場所が子プロセスから見えます' });
+    if (crewVal('agent.sandbox_allow_unsandboxed_exec') === true) riskyPush(out, { file: crewFileOf(crewLocal, 'agent.sandbox_allow_unsandboxed_exec'), key: 'agent.sandbox_allow_unsandboxed_exec', value: 'true', message: 'Crew がサンドボックスなしの実行を許しています' });
+    if (crewVal('agent.approval_mode') === 'yolo') riskyPush(out, { file: crewFileOf(crewLocal, 'agent.approval_mode'), key: 'agent.approval_mode', value: 'yolo', message: RISKY_CREW_YOLO.message });
+    const skip = crewSkipPermissions(crewBase, crewLocal);
+    if (skip.enabled) riskyPush(out, { file: skip.file, key: skip.key, value: 'true', message: RISKY_CREW_SKIP.message(skip.key) });
   }
   for (const [d, file] of [
     [entryData(scanFile(projectScan, '.vscode/settings.json')), '.vscode/settings.json'],
@@ -5482,14 +5582,17 @@ function collectRiskySettings({ globalScan, projectScan, crewScan, ideUserEntry 
 
 // ---- src/core/categories/sandbox.js ----
 // ローカルのコマンドのサンドボックス（sandbox.json）。出典: https://kiro.dev/docs/sandbox/
-//  - キーは enabled（必須）、networkAccess（既定 DEFAULT_BLOCKED、大文字小文字を区別）、mcpSandboxing（既定 false）。知らないキーは無視される。
+//  - キーは enabled（必須）、networkAccess（既定 DEFAULT_BLOCKED、大文字小文字を区別）、fsMode（allow か block。既定 allow）、mcpSandboxing（既定 false）の 4 つ。知らないキーは無視される。
+//  - fsMode は、Kiro CLI 3.7 以降のローカルの V3 のセッションで、権限のルールが当たらないパスの扱いを決める。グローバルとプロジェクトで値が違うときの決まりは kiro.dev にない。
 //  - グローバルが有効なとき、プロジェクトは強めることしかできない（無効にする、ネットを開く、MCP の包みを外す、はできない）。
 //  - グローバルがない / 無効なとき、プロジェクトの enabled: true でそのプロジェクトだけ有効になる。
 
 
 const SANDBOX_NETWORK_MODES = ['DEFAULT_BLOCKED', 'COMMON_DEPENDENCIES', 'DEFAULT_ALLOWED'];
-const SANDBOX_DEFAULTS = { enabled: false, networkAccess: 'DEFAULT_BLOCKED', mcpSandboxing: false };
-const SANDBOX_KEYS = ['enabled', 'networkAccess', 'mcpSandboxing'];
+const SANDBOX_FS_MODES = ['allow', 'block'];
+const SANDBOX_DEFAULTS = { enabled: false, networkAccess: 'DEFAULT_BLOCKED', mcpSandboxing: false, fsMode: 'allow' };
+const SANDBOX_KEYS = ['enabled', 'networkAccess', 'mcpSandboxing', 'fsMode'];
+const SANDBOX_UNDOCUMENTED = 'kiro.dev に記載なし';
 const SANDBOX_MEANINGS = {
   DEFAULT_BLOCKED: '外への通信を止める。sandbox_network のルールで許したホストだけ通す（既定）',
   COMMON_DEPENDENCIES: 'ふだんのインストールやビルドに使う開発用のサービスへの通信を通す',
@@ -5511,6 +5614,7 @@ function validateSandbox(data) {
     errors.push({ path: 'networkAccess', message: `networkAccess は ${SANDBOX_NETWORK_MODES.join(' / ')} のどれかです（大文字小文字を区別します）${fix ? `。「${fix}」と書いてください` : ''}` });
   }
   if (data.mcpSandboxing !== undefined && typeof data.mcpSandboxing !== 'boolean') errors.push({ path: 'mcpSandboxing', message: 'mcpSandboxing は true か false にしてください' });
+  if (data.fsMode !== undefined && !SANDBOX_FS_MODES.includes(data.fsMode)) warnings.push({ path: 'fsMode', message: 'fsMode は allow か block です（kiro.dev の Keys の表）。それ以外の値の扱いは、kiro.dev に書かれていません' });
   for (const k of Object.keys(data)) {
     if (!SANDBOX_KEYS.includes(k)) warnings.push({ path: k, message: `知らないキー「${k}」です。Kiro は無視します` });
   }
@@ -5519,6 +5623,14 @@ function validateSandbox(data) {
 
 function sbxRank(mode) {
   return SANDBOX_NETWORK_MODES.indexOf(mode);
+}
+
+const SBX_FS_BAD_NOTE = 'allow と block 以外の値の扱いは、kiro.dev に書かれていません';
+
+/** 1 つのファイルの fsMode を読む。ないときは既定の allow。allow でも block でもない値は null（kiro.dev に扱いがない）。 */
+function sbxFsMode(d) {
+  const v = d && d.fsMode !== undefined ? d.fsMode : SANDBOX_DEFAULTS.fsMode;
+  return SANDBOX_FS_MODES.includes(v) ? v : null;
 }
 
 /**
@@ -5532,12 +5644,14 @@ function resolveSandbox(globalData, projectData) {
   const gActive = !!(g && g.enabled === true);
   const pick = (d, k) => (d && d[k] !== undefined ? d[k] : undefined);
   const eff = { ...SANDBOX_DEFAULTS };
-  const notes = { enabled: '', networkAccess: '', mcpSandboxing: '' };
+  const notes = { enabled: '', networkAccess: '', mcpSandboxing: '', fsMode: '' };
   const notices = [];
   if (gActive) {
     eff.enabled = true;
     eff.networkAccess = pick(g, 'networkAccess') || SANDBOX_DEFAULTS.networkAccess;
     eff.mcpSandboxing = pick(g, 'mcpSandboxing') === true;
+    eff.fsMode = sbxFsMode(g);
+    if (eff.fsMode === null) notes.fsMode = SBX_FS_BAD_NOTE;
     if (p) {
       if (p.enabled === false) notes.enabled = 'グローバルが有効なので効きません（プロジェクトは無効にできない）';
       const pn = pick(p, 'networkAccess');
@@ -5554,11 +5668,18 @@ function resolveSandbox(globalData, projectData) {
         eff.mcpSandboxing = true;
         notes.mcpSandboxing = 'プロジェクトの値で強めています';
       }
+      const pf = pick(p, 'fsMode');
+      if (pf !== undefined && eff.fsMode !== null && pf !== eff.fsMode) {
+        eff.fsMode = null;
+        notes.fsMode = 'グローバルとプロジェクトで fsMode が違うときの決まりは、kiro.dev に書かれていません';
+      }
     }
   } else if (p && p.enabled === true) {
     eff.enabled = true;
     eff.networkAccess = pick(p, 'networkAccess') || SANDBOX_DEFAULTS.networkAccess;
     eff.mcpSandboxing = pick(p, 'mcpSandboxing') === true;
+    eff.fsMode = sbxFsMode(p);
+    if (eff.fsMode === null) notes.fsMode = SBX_FS_BAD_NOTE;
     notices.push('グローバルの設定がないか無効なので、プロジェクトの enabled: true でこのプロジェクトだけ有効になります');
   } else {
     notices.push('サンドボックスは有効になっていません。コマンドは OS で囲まれずに動きます');
@@ -5567,7 +5688,7 @@ function resolveSandbox(globalData, projectData) {
     key,
     global: g ? (g[key] === undefined ? `（なし: 既定 ${String(SANDBOX_DEFAULTS[key])}）` : g[key]) : '（ファイルなし）',
     project: p ? (p[key] === undefined ? `（なし: 既定 ${String(SANDBOX_DEFAULTS[key])}）` : p[key]) : '（ファイルなし）',
-    effective: eff[key],
+    effective: eff[key] === null ? SANDBOX_UNDOCUMENTED : eff[key],
     note: notes[key],
   }));
   return { effective: eff, active: eff.enabled, rows, notices };
@@ -5596,6 +5717,9 @@ function loadSandbox(globalScan, projectScan) {
 // ---- src/core/categories/skills.js ----
 // Skills（SKILL.md を持つフォルダ）。出典: https://kiro.dev/docs/skills/
 //  - 場所: グローバル ~/.kiro/skills/<名前>/SKILL.md、プロジェクト .kiro/skills/<名前>/SKILL.md
+//  - Kiro CLI 3.7.1 以降は、~/.agents/skills/ と、ワークスペースの .agents/skills/ も読む。
+//    同じ範囲の中で同じ名前なら .kiro/skills/ が勝つ（https://kiro.dev/docs/skills/#skill-scope）。
+//    IDE と Web が .agents/skills/ を読むかは、kiro.dev に書かれていない。
 //  - SKILL.md は YAML の front matter（name と description が必須）と本文。name はフォルダ名と同じにする決まり。
 
 
@@ -5611,7 +5735,9 @@ function skillFolder(path) {
 function skillItem(entry) {
   const folder = skillFolder(entry.path);
   const source = entry.root === 'project' ? 'project' : 'global';
-  const base = { folder, path: entry.path, source, slashCommand: `/${folder}`, errors: [], warnings: [], notes: [] };
+  // dir: 置き場所のフォルダ。'kiro'（.kiro/skills/）か 'agents'（.agents/skills/）
+  const dir = entry.root === 'agentsHome' || entry.path.startsWith('.agents/') ? 'agents' : 'kiro';
+  const base = { folder, path: entry.path, source, dir, slashCommand: `/${folder}`, errors: [], warnings: [], notes: [] };
   if (entry.status === 'missing') {
     return { ...base, name: folder, description: null, loaded: false, errors: [{ message: 'SKILL.md がないので、スキルとして読み込まれません' }] };
   }
@@ -5635,9 +5761,26 @@ function skillItem(entry) {
   return item;
 }
 
-function loadSkills(globalScan, projectScan) {
-  const entries = [...scanFilesBy(globalScan, 'skills'), ...scanFilesBy(projectScan, 'skills')].filter((e) => e.status !== 'missing' || e.expected);
+const SKILL_AGENTS_DIR_NOTE = '.agents/skills/ を読むのは Kiro CLI 3.7.1 以降です。IDE と Web が読むかは、kiro.dev に書かれていません';
+const SKILL_SHADOWED_NOTE = '同じ範囲に同じ名前のスキルが .kiro/skills/ にあるので、Kiro CLI はそちらを使います（kiro.dev の Skill scope）';
+
+/**
+ * スキルの一覧。agentsHomeScan（ホームの ~/.agents の読み込み結果）は省ける。
+ * 同じ範囲（source）の中で、.agents/skills/ のスキルと同じ name の、読み込まれるスキルが .kiro/skills/ にあると、
+ * .agents の側に shadowedBy（勝つ側のパス）と注記を付ける。範囲が違う同じ名前には印を付けない。loaded の意味（ファイルが正しいか）は変えない。
+ */
+function loadSkills(globalScan, projectScan, agentsHomeScan) {
+  const entries = [...scanFilesBy(globalScan, 'skills'), ...scanFilesBy(agentsHomeScan, 'skills'), ...scanFilesBy(projectScan, 'skills')].filter((e) => e.status !== 'missing' || e.expected);
   const items = entries.map(skillItem);
+  for (const it of items) {
+    if (it.dir !== 'agents') continue;
+    it.notes.push({ message: SKILL_AGENTS_DIR_NOTE });
+    const winner = items.find((o) => o.dir === 'kiro' && o.loaded && o.source === it.source && o.name === it.name);
+    if (winner) {
+      it.shadowedBy = winner.path;
+      it.notes.push({ message: SKILL_SHADOWED_NOTE });
+    }
+  }
   return { items, global: items.filter((i) => i.source === 'global'), project: items.filter((i) => i.source === 'project') };
 }
 
@@ -5778,12 +5921,13 @@ function loadWorkflows(globalScan, projectScan) {
 }
 
 // ---- src/data/cli-settings.js ----
-// Kiro CLI 3.6.0 の /settings の全 146 項目（settings-inventory.md の S-001〜S-146 をそのまま写したもの）。
+// Kiro CLI 3.10.0 の /settings の全 152 項目（settings-inventory.md の S-001〜S-152 をそのまま写したもの）。
+// S-001〜S-146 は、前の基準の版（3.6.0）のときの番号のまま。S-147〜S-152 は 3.10.0 で増えた項目。
 // 文の中の `…` はコードとして表示する。links の note が「キー名の記載なし」のものは、そのページにキー名がない。
-// type は値の検査（core/cli-settings-validate.js）に使う。kind: boolean / string / keychar / keybinding / enum / number / object / array / portalUrl / spinnerVerbs。
+// type は値の検査（core/cli-settings-validate.js）に使う。kind: boolean / string / keychar / keybinding / enum / number / object / stringOrObject / array / portalUrl / spinnerVerbs。
 // npm run check:inventory -- <settings-inventory.md> で inventory と同じかを確かめる。
 
-const CLI_UNDOCUMENTED_LABEL = "kiro.dev に説明なし（CLI 3.6.0 の説明より）";
+const CLI_UNDOCUMENTED_LABEL = "kiro.dev に説明なし（CLI 3.10.0 の説明より）";
 
 // cli.json の場所（kiro.dev: https://kiro.dev/docs/reference/settings/#settings-scopes）
 const CLI_SETTINGS_FILES = {
@@ -5794,6 +5938,7 @@ const CLI_SETTINGS_FILES = {
 };
 
 // 分類（inventory の A-1〜A-12、B-1〜B-7）。note は見出しの括弧の中、intro は見出しの下の文。
+// A は kiro.dev の設定のページにある項目、B は CLI の出力にだけある項目。B-2 の 1 件は、あとから kiro.dev に載った（番号は前のまま）。
 const CLI_SETTING_GROUPS = [
   {
     "id": "A-1",
@@ -5934,10 +6079,12 @@ const CLI_SETTING_GROUPS = [
   {
     "id": "B-2",
     "title": "プライバシー",
-    "note": null,
-    "intro": [],
-    "link": null,
-    "documented": false,
+    "note": "R#telemetry-and-privacy",
+    "intro": [
+      "kiro.dev の設定のページ（テレメトリーの表）に、あとから載った項目。項目の番号と分類の番号は、前のままにしている。"
+    ],
+    "link": "https://kiro.dev/docs/reference/settings/#telemetry-and-privacy",
+    "documented": true,
     "warning": null,
     "classicOnly": false
   },
@@ -6018,7 +6165,9 @@ const CLI_SETTINGS = [
     "type": {
       "kind": "boolean"
     },
-    "notes": []
+    "notes": [
+      "kiro.dev: `kiro-cli settings` は、この項目に小文字の `true` か `false` だけを受け付ける。`False`、`off`、`no`、`0` などは拒否され、保存されない。"
+    ]
   },
   {
     "id": "S-002",
@@ -6382,7 +6531,7 @@ const CLI_SETTINGS = [
       "decimals": 2
     },
     "notes": [
-      "既定値は kiro.dev に記載がなく、80 は CLI 3.6.0 の説明による。"
+      "既定値は kiro.dev に記載がなく、80 は CLI 3.10.0 の説明による。"
     ]
   },
   {
@@ -6512,7 +6661,7 @@ const CLI_SETTINGS = [
       ]
     },
     "notes": [
-      "kiro.dev の選択肢は `tui` / `structured`、CLI 3.6.0 は `lite` / `tui` / `structured`。このアプリは 3 つとも受け付ける。"
+      "kiro.dev の選択肢は `tui` / `structured`、CLI 3.10.0 は `lite` / `tui` / `structured`。このアプリは 3 つとも受け付ける。"
     ]
   },
   {
@@ -6623,7 +6772,7 @@ const CLI_SETTINGS = [
       ]
     },
     "notes": [
-      "kiro.dev の選択肢は `tui` / `classic`、CLI 3.6.0 は `legacy` / `tui`。このアプリは `tui` / `classic` / `legacy` を受け付ける。"
+      "kiro.dev の選択肢は `tui` / `classic`、CLI 3.10.0 は `legacy` / `tui`。このアプリは `tui` / `classic` / `legacy` を受け付ける。"
     ]
   },
   {
@@ -6852,7 +7001,7 @@ const CLI_SETTINGS = [
       ]
     },
     "notes": [
-      "kiro.dev は `expanded` / `collapsed` / `off`（既定 `expanded`）、CLI 3.6.0 の説明は「boolean, default: false; startup-only」と書く。このアプリは両方の書き方を正しい値として受け付ける。"
+      "kiro.dev は `expanded` / `collapsed` / `off`（既定 `expanded`）、CLI 3.10.0 の説明は「boolean, default: false; startup-only」と書く。このアプリは両方の書き方を正しい値として受け付ける。"
     ]
   },
   {
@@ -7324,7 +7473,7 @@ const CLI_SETTINGS = [
       "kind": "keybinding"
     },
     "notes": [
-      "kiro.dev は TUI のキー、CLI 3.6.0 は「V2 TUI keybinding」と書く。"
+      "kiro.dev は TUI のキー、CLI 3.10.0 は「V2 TUI keybinding」と書く。"
     ]
   },
   {
@@ -7350,7 +7499,7 @@ const CLI_SETTINGS = [
       "kind": "keybinding"
     },
     "notes": [
-      "kiro.dev は TUI のキー、CLI 3.6.0 は「V2 TUI keybinding」と書く。"
+      "kiro.dev は TUI のキー、CLI 3.10.0 は「V2 TUI keybinding」と書く。"
     ]
   },
   {
@@ -7376,7 +7525,7 @@ const CLI_SETTINGS = [
       "kind": "keybinding"
     },
     "notes": [
-      "kiro.dev は TUI のキー、CLI 3.6.0 は「V2 TUI keybinding」と書く。"
+      "kiro.dev は TUI のキー、CLI 3.10.0 は「V2 TUI keybinding」と書く。"
     ]
   },
   {
@@ -7576,7 +7725,7 @@ const CLI_SETTINGS = [
       "kind": "boolean"
     },
     "notes": [
-      "CLI 3.6.0 の説明は「Enable the todo list feature」だが、kiro.dev によると V3 では効かない。"
+      "CLI 3.10.0 の説明は「Enable the todo list feature」だが、kiro.dev によると V3 では効かない。"
     ]
   },
   {
@@ -7804,7 +7953,7 @@ const CLI_SETTINGS = [
       "min": 0
     },
     "notes": [
-      "CLI 3.6.0 の説明は「API request timeout」とだけ書く。ここでは kiro.dev の説明（応答全体の制限時間、既定 3600）を出す。"
+      "CLI 3.10.0 の説明は「API request timeout」とだけ書く。ここでは kiro.dev の説明（応答全体の制限時間、既定 3600）を出す。"
     ]
   },
   {
@@ -7881,7 +8030,7 @@ const CLI_SETTINGS = [
       "min": 0
     },
     "notes": [
-      "`0` の意味は kiro.dev に記載がない。CLI 3.6.0 の説明では `0` で無効。"
+      "`0` の意味は kiro.dev に記載がない。CLI 3.10.0 の説明では `0` で無効。"
     ]
   },
   {
@@ -8018,7 +8167,7 @@ const CLI_SETTINGS = [
       ]
     },
     "notes": [
-      "kiro.dev の選択肢は `v3` / `v2` / `v1`、CLI 3.6.0 は `v2` / `v3`。CLI 3.6.0 では `v1` は v2 で動く。"
+      "kiro.dev の選択肢は `v3` / `v2` / `v1`、CLI 3.10.0 は `v2` / `v3`。CLI 3.10.0 では `v1` は v2 で動く。"
     ]
   },
   {
@@ -8038,7 +8187,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "OIDC scope prefix (string)",
     "type": {
       "kind": "string"
@@ -8050,9 +8199,9 @@ const CLI_SETTINGS = [
     "key": "api.codewhisperer.service",
     "group": "B-1",
     "source": "CLI のみ",
-    "summary": "CodeWhisperer サービスの接続先 URL",
+    "summary": "組み込みの KRS と CPS の接続先に使う、サービスのリージョン",
     "defaultText": "記載なし",
-    "valuesText": "文字列（URL）",
+    "valuesText": "JSON オブジェクト（前の版の説明は、文字列の URL）",
     "behavior": "同上",
     "globalOnly": false,
     "links": [
@@ -8062,12 +8211,14 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
-    "cliDescription": "CodeWhisperer service endpoint URL (string)",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
+    "cliDescription": "Service region for the built-in KRS and CPS endpoints (object)",
     "type": {
-      "kind": "string"
+      "kind": "stringOrObject"
     },
-    "notes": []
+    "notes": [
+      "CLI 3.10.0 の説明は object。前の基準の版（3.6.0）の説明は「CodeWhisperer service endpoint URL (string)」だった。このアプリは、オブジェクトと文字列の両方を受け付ける。"
+    ]
   },
   {
     "id": "S-082",
@@ -8086,7 +8237,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "KRS endpoint override (JSON object)",
     "type": {
       "kind": "object"
@@ -8110,7 +8261,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "CPS endpoint override (JSON object)",
     "type": {
       "kind": "object"
@@ -8134,7 +8285,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Q service endpoint URL (string)",
     "type": {
       "kind": "string"
@@ -8158,7 +8309,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Kiro auth service endpoint; a non-prod browser sign-in also needs auth.portalUrl or KIRO_AUTH_PORTAL_URL set to the matching portal (string)",
     "type": {
       "kind": "string"
@@ -8182,7 +8333,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Base URL that updates are downloaded from (string)",
     "type": {
       "kind": "string"
@@ -8193,25 +8344,31 @@ const CLI_SETTINGS = [
     "id": "S-087",
     "key": "codeWhisperer.shareCodeWhispererContentWithAWS",
     "group": "B-2",
-    "source": "CLI のみ",
-    "summary": "CodeWhisperer サービスと内容を共有するか",
+    "source": "両方",
+    "summary": "自分の内容を、サービスの改善に使ってよいか",
     "defaultText": "記載なし",
     "valuesText": "`true` / `false`",
-    "behavior": "CLI 出力以上の記載なし",
+    "behavior": "`false` で、内容をサービスの改善に使わせない（kiro.dev の Opt out of data sharing）",
     "globalOnly": false,
     "links": [
       {
-        "url": "https://kiro.dev/docs/privacy-and-security/data-protection/",
-        "note": "キー名の記載なし"
+        "url": "https://kiro.dev/docs/reference/settings/#telemetry-and-privacy",
+        "note": null
+      },
+      {
+        "url": "https://kiro.dev/docs/privacy-and-security/data-protection/#opt-out-of-data-sharing",
+        "note": null
       }
     ],
-    "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "documented": true,
+    "docNote": null,
     "cliDescription": "Share content with CodeWhisperer service (boolean)",
     "type": {
       "kind": "boolean"
     },
-    "notes": []
+    "notes": [
+      "kiro.dev: `kiro-cli settings` は、この項目に小文字の `true` か `false` だけを受け付ける。`False`、`off`、`no`、`0` などは拒否され、保存されない。"
+    ]
   },
   {
     "id": "S-088",
@@ -8230,7 +8387,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Skip the trust-all-tools confirmation gate on startup (boolean)",
     "type": {
       "kind": "boolean"
@@ -8254,7 +8411,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Run the permission classifier in shadow mode beside approval prompts on internal nightly builds (boolean, default true)",
     "type": {
       "kind": "boolean"
@@ -8278,7 +8435,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Append classifier shadow-mode records to this JSONL file (string path, default off)",
     "type": {
       "kind": "string"
@@ -8302,7 +8459,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Enable infrastructure safety monitoring (boolean)",
     "type": {
       "kind": "boolean"
@@ -8326,7 +8483,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Enable infrastructure safety enforcement (boolean)",
     "type": {
       "kind": "boolean"
@@ -8350,7 +8507,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Enable subagent feature (boolean)",
     "type": {
       "kind": "boolean"
@@ -8374,7 +8531,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Legacy setting with no effect: while workflows is enabled, chat delegates only through workflows (boolean)",
     "type": {
       "kind": "boolean"
@@ -8398,7 +8555,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Disable inheriting default resources — global/workspace steering, skills, and project marker files like AGENTS.md — in custom (user-defined) agents (boolean, default: false)",
     "type": {
       "kind": "boolean"
@@ -8422,7 +8579,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Kiro Code Analysis (Code-to-Spec) on the KAS engine where the rollout reaches, on by default; set false to turn it off (boolean)",
     "type": {
       "kind": "boolean"
@@ -8446,7 +8603,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Use progressive loading instead of semantic search for introspect (boolean)",
     "type": {
       "kind": "boolean"
@@ -8470,7 +8627,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Stream content updates at up to 120 Hz instead of the default 16 ms cadence; higher CPU while streaming (boolean)",
     "type": {
       "kind": "boolean"
@@ -8494,7 +8651,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Default follow-up delivery mode for new chat sessions: 'steer' or 'queue' (string)",
     "type": {
       "kind": "enum",
@@ -8522,7 +8679,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Key binding to toggle follow-up delivery mode (string, default: ctrl+s)",
     "type": {
       "kind": "keybinding"
@@ -8546,7 +8703,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show hook execution status messages (boolean, default: true)",
     "type": {
       "kind": "boolean"
@@ -8570,7 +8727,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Days after which old conversations and data are deleted (number)",
     "type": {
       "kind": "number",
@@ -8586,7 +8743,7 @@ const CLI_SETTINGS = [
     "summary": "新しいセッションでの Memory の使い方",
     "defaultText": "記載なし",
     "valuesText": "`read_write` / `read_only` / `disabled`",
-    "behavior": "`/memories` → config の「Memory access」と対応する（推定）。新しいセッションから効く",
+    "behavior": "`/memories` → config の選択と対応する（推定）。kiro.dev: 3.8.0 以降は「Use and create new memories」「Use but don’t create」「Off」の 3 つ。3.5.0 は「Memory access」の 3 つ。新しいセッションから効く",
     "globalOnly": false,
     "links": [
       {
@@ -8595,7 +8752,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Default memory access for new sessions: read_write, read_only, or disabled; requires the KAS engine (string)",
     "type": {
       "kind": "enum",
@@ -8615,7 +8772,7 @@ const CLI_SETTINGS = [
     "summary": "Memory の自動更新",
     "defaultText": "記載なし",
     "valuesText": "`true` / `false`",
-    "behavior": "`read_write` のときだけ効く。`/memories` → config の「Automatic memory updates」と対応する（推定）",
+    "behavior": "`read_write` のときだけ効く。3.5.0 の `/memories` → config の「Automatic memory updates」と対応する（推定）。kiro.dev は、3.8.0 以降の画面を 3 つの選択肢だけで説明している",
     "globalOnly": false,
     "links": [
       {
@@ -8624,7 +8781,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Automatic memory updates for new sessions; takes effect only with read_write access (boolean)",
     "type": {
       "kind": "boolean"
@@ -8648,7 +8805,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Voice server URL for remote transcription (string)",
     "type": {
       "kind": "string"
@@ -8672,7 +8829,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Continue interrupted workflows after reconnecting (boolean)",
     "type": {
       "kind": "boolean"
@@ -8696,7 +8853,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Rows the fullscreen TUI transcript moves per mouse wheel event: 1, 2, or 3 (number, default: 2)",
     "type": {
       "kind": "enum",
@@ -8725,7 +8882,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Copy dragged text in the fullscreen TUI; off leaves copying to the terminal (boolean, default: true)",
     "type": {
       "kind": "boolean"
@@ -8749,7 +8906,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "TUI status-line visibility overrides (object)",
     "type": {
       "kind": "object"
@@ -8773,7 +8930,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Lite status-line visibility overrides (object)",
     "type": {
       "kind": "object"
@@ -8797,7 +8954,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show this turn's credit usage in the turn summary line (boolean, default: true)",
     "type": {
       "kind": "boolean"
@@ -8821,7 +8978,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show the session's cumulative credit usage in the turn summary line (boolean, default: true)",
     "type": {
       "kind": "boolean"
@@ -8845,7 +9002,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show the turn duration in the turn summary line (boolean, default: true)",
     "type": {
       "kind": "boolean"
@@ -8869,7 +9026,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show a feature tip below the thinking indicator while waiting (boolean, default: true)",
     "type": {
       "kind": "boolean"
@@ -8893,7 +9050,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Whether the braille logo has been shown on first launch (boolean)",
     "type": {
       "kind": "boolean"
@@ -8917,7 +9074,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Enable workflow monitor mouse controls (boolean)",
     "type": {
       "kind": "boolean"
@@ -8941,7 +9098,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Enable spec review mouse controls (boolean)",
     "type": {
       "kind": "boolean"
@@ -8965,7 +9122,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "TUI verbosity configuration (object)",
     "type": {
       "kind": "object"
@@ -8989,7 +9146,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Lite UI verbosity configuration (object)",
     "type": {
       "kind": "object"
@@ -9013,7 +9170,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Legacy tool visibility filters (object)",
     "type": {
       "kind": "object"
@@ -9037,7 +9194,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show tool reasoning (boolean)",
     "type": {
       "kind": "boolean"
@@ -9061,7 +9218,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Tool argument display mode (string)",
     "type": {
       "kind": "string"
@@ -9085,7 +9242,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show elapsed tool time (boolean)",
     "type": {
       "kind": "boolean"
@@ -9109,7 +9266,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Maximum displayed tool argument lines (number)",
     "type": {
       "kind": "number",
@@ -9134,7 +9291,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Maximum displayed tool output lines (number)",
     "type": {
       "kind": "number",
@@ -9159,7 +9316,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Maximum displayed tool argument characters (number)",
     "type": {
       "kind": "number",
@@ -9184,7 +9341,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Maximum displayed tool output characters (number)",
     "type": {
       "kind": "number",
@@ -9209,7 +9366,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Keep completed tool output in scrollback (boolean)",
     "type": {
       "kind": "boolean"
@@ -9233,7 +9390,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show diffs for file writes (boolean)",
     "type": {
       "kind": "boolean"
@@ -9257,7 +9414,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show task progress (boolean)",
     "type": {
       "kind": "boolean"
@@ -9281,7 +9438,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show subagent pipeline (boolean)",
     "type": {
       "kind": "boolean"
@@ -9305,7 +9462,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show subagent prompts (boolean)",
     "type": {
       "kind": "boolean"
@@ -9329,7 +9486,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show subagent roles (boolean)",
     "type": {
       "kind": "boolean"
@@ -9353,7 +9510,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show subagent dependencies (boolean)",
     "type": {
       "kind": "boolean"
@@ -9377,7 +9534,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Show subagent responses (boolean)",
     "type": {
       "kind": "boolean"
@@ -9401,7 +9558,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Key binding to toggle the session dashboard (string)",
     "type": {
       "kind": "keybinding"
@@ -9425,7 +9582,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Key binding to move a running command to the background (string)",
     "type": {
       "kind": "keybinding"
@@ -9449,7 +9606,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Session dashboard grouping mode (string)",
     "type": {
       "kind": "string"
@@ -9473,7 +9630,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Session dashboard sorting mode (string)",
     "type": {
       "kind": "string"
@@ -9497,7 +9654,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Scopes the /memories list shows: 'global', 'repo', 'other' (array)",
     "type": {
       "kind": "array",
@@ -9527,7 +9684,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "/memories list sort key (string)",
     "type": {
       "kind": "string"
@@ -9551,7 +9708,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "/memories list sort direction: 'desc' or 'asc' (string)",
     "type": {
       "kind": "enum",
@@ -9579,7 +9736,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Model picker sort: 'last-used', 'cost' or 'company' (string)",
     "type": {
       "kind": "enum",
@@ -9608,7 +9765,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Model picker record of explicit picks, model id to epoch ms (object)",
     "type": {
       "kind": "object"
@@ -9632,7 +9789,7 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Model ids the /model picker leaves out (array of strings)",
     "type": {
       "kind": "array",
@@ -9657,10 +9814,166 @@ const CLI_SETTINGS = [
       }
     ],
     "documented": false,
-    "docNote": "kiro.dev に説明なし（CLI 3.6.0 の説明より）",
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
     "cliDescription": "Models whose fallback the user switched off, per profile (object of profile ARN → model IDs)",
     "type": {
       "kind": "object"
+    },
+    "notes": []
+  },
+  {
+    "id": "S-147",
+    "key": "chat.mouseCapture",
+    "group": "A-3",
+    "source": "両方",
+    "summary": "マウスの操作を Kiro が受け取るか（3.10.0 以降）",
+    "defaultText": "`on`",
+    "valuesText": "`on` / `off`",
+    "behavior": "`off` にすると、Kiro のどの画面でも、クリック、選択、ホイールをターミナルや tmux に任せる。キーでのスクロールは使える。新しいセッションから効く。環境変数 `KIRO_MOUSE_CAPTURE` が `on` か `off` のときは、そちらが決め、`/settings` → Display → Full Screen の Mouse は読み取り専用になる",
+    "globalOnly": true,
+    "links": [
+      {
+        "url": "https://kiro.dev/docs/reference/settings/#display-and-accessibility-terminal-ui",
+        "note": null
+      },
+      {
+        "url": "https://kiro.dev/docs/cli/fullscreen/#mouse-selection",
+        "note": null
+      }
+    ],
+    "documented": true,
+    "docNote": null,
+    "cliDescription": "Whether the TUI captures the mouse on every screen: on or off (string, default: on)",
+    "type": {
+      "kind": "enum",
+      "values": [
+        "on",
+        "off"
+      ]
+    },
+    "notes": []
+  },
+  {
+    "id": "S-148",
+    "key": "chat.enableAutoBackground",
+    "group": "B-4",
+    "source": "CLI のみ（キー名は別ページにあり）",
+    "summary": "長いシェルのコマンドを、決まった時間のあとに自動で裏（バックグラウンド）に回す",
+    "defaultText": "有効（CLI 出力と kiro.dev）",
+    "valuesText": "`true` / `false`",
+    "behavior": "3.9.0 以降。`/settings` → Features → Auto background。`false` にすると、長いコマンドは `Ctrl+B` で回すまで前面のまま。新しいセッションから効く。バックグラウンドの実行が使えて、つないだエージェントがこの設定を出すときだけ、メニューに出る",
+    "globalOnly": false,
+    "links": [
+      {
+        "url": "https://kiro.dev/docs/cli/chat/settings/#settings-features",
+        "note": null
+      }
+    ],
+    "documented": false,
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
+    "cliDescription": "Move a long shell command to the background on its own after a set time, where background execution reaches; on by default, set false to keep commands in the foreground until you move them; requires the KAS engine and an agent that reads it (boolean)",
+    "type": {
+      "kind": "boolean"
+    },
+    "notes": []
+  },
+  {
+    "id": "S-149",
+    "key": "chat.enableCodeReview",
+    "group": "B-4",
+    "source": "CLI のみ",
+    "summary": "Kiro reviewer と `/review`（プレビュー）",
+    "defaultText": "CLI 出力: 無効",
+    "valuesText": "`true` / `false`",
+    "behavior": "CLI 出力: `true` で有効にする。次に Kiro を起動したときから効く。提供が届いている所だけで動く。kiro.dev の `/settings` → Features → Kiro reviewer (Preview) と対応する（推定）",
+    "globalOnly": false,
+    "links": [
+      {
+        "url": "https://kiro.dev/docs/reference/slash-commands/#review",
+        "note": "キー名の記載なし"
+      }
+    ],
+    "documented": false,
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
+    "cliDescription": "Kiro reviewer and /review on the KAS engine where the rollout reaches; off by default, set true to turn it on; takes effect the next time Kiro starts (boolean)",
+    "type": {
+      "kind": "boolean"
+    },
+    "notes": []
+  },
+  {
+    "id": "S-150",
+    "key": "voice.language",
+    "group": "B-4",
+    "source": "CLI のみ（キー名は別ページにあり）",
+    "summary": "音声を文字にするときの言語",
+    "defaultText": "kiro.dev: `en`",
+    "valuesText": "文字列（例 `es`。`auto` は自動で見分ける）",
+    "behavior": "音声入力（`/voice`）が、この言語で文字にする",
+    "globalOnly": false,
+    "links": [
+      {
+        "url": "https://kiro.dev/docs/cli/voice/",
+        "note": null
+      }
+    ],
+    "documented": false,
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
+    "cliDescription": "Voice language for transcription (string)",
+    "type": {
+      "kind": "string"
+    },
+    "notes": []
+  },
+  {
+    "id": "S-151",
+    "key": "voice.modelSize",
+    "group": "B-4",
+    "source": "CLI のみ（キー名は別ページにあり）",
+    "summary": "音声を文字にするモデル（Whisper）の大きさ",
+    "defaultText": "kiro.dev: `base`",
+    "valuesText": "`base` / `small`",
+    "behavior": "kiro.dev の例: 速さを取るなら `base`、正確さを取るなら `small`",
+    "globalOnly": false,
+    "links": [
+      {
+        "url": "https://kiro.dev/docs/cli/voice/",
+        "note": null
+      }
+    ],
+    "documented": false,
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
+    "cliDescription": "Whisper model size for voice transcription (string)",
+    "type": {
+      "kind": "enum",
+      "values": [
+        "base",
+        "small"
+      ]
+    },
+    "notes": []
+  },
+  {
+    "id": "S-152",
+    "key": "voice.autoSubmit",
+    "group": "B-4",
+    "source": "CLI のみ（キー名は別ページにあり）",
+    "summary": "音声を文字にした結果を、そのまま送る",
+    "defaultText": "`true`（CLI 出力と kiro.dev）",
+    "valuesText": "`true` / `false`",
+    "behavior": "`false` にすると、結果を入力欄に置き、送る前に見直せる",
+    "globalOnly": false,
+    "links": [
+      {
+        "url": "https://kiro.dev/docs/cli/voice/",
+        "note": null
+      }
+    ],
+    "documented": false,
+    "docNote": "kiro.dev に説明なし（CLI 3.10.0 の説明より）",
+    "cliDescription": "Auto-submit voice transcription without review (boolean, default: true)",
+    "type": {
+      "kind": "boolean"
     },
     "notes": []
   }
@@ -9778,6 +10091,9 @@ function cliCheckType(type, value) {
     case 'object':
       if (!cliIsPlainObject(value)) errors.push(`JSON のオブジェクト（{ }）にしてください（${cliShow(value)} は${cliTypeName(value)}です）`);
       break;
+    case 'stringOrObject':
+      if (typeof value !== 'string' && !cliIsPlainObject(value)) errors.push(`JSON のオブジェクト（{ }）か文字列にしてください（${cliShow(value)} は${cliTypeName(value)}です）`);
+      break;
     case 'array':
       if (!Array.isArray(value)) {
         errors.push(`JSON の配列（[ ]）にしてください（${cliShow(value)} は${cliTypeName(value)}です）`);
@@ -9818,7 +10134,7 @@ function validateCliSetting(key, value, opts = {}) {
   const scope = opts.scope || 'global';
   const setting = findCliSetting(key);
   if (!setting) {
-    return { ok: true, errors: [], warnings: [`知らないキーです（Kiro CLI 3.6.0 の一覧にない）。つづりを確かめてください。保存しても消さずに残します`], known: false, setting: null };
+    return { ok: true, errors: [], warnings: [`知らないキーです（Kiro CLI 3.10.0 の一覧にない）。つづりを確かめてください。保存しても消さずに残します`], known: false, setting: null };
   }
   const { errors, warnings } = cliCheckType(setting.type, value);
   if (scope === 'workspace' && setting.globalOnly) errors.unshift('グローバルのみの項目です。ワークスペースの cli.json には書けません（~/.kiro/settings/cli.json に書いてください）');
@@ -10226,6 +10542,8 @@ const KIRO_FIXED_RULES = [
 // 信頼していないワークスペースで足される固定ルール
 const KIRO_UNTRUSTED_RULES = [
   { capability: 'fs_write', effect: 'ask', match: ['.kiro/{steering,skills,extensions}/**', '~/.kiro/{steering,skills,extensions}/**'], note: '信頼されるまで確認する' },
+  // kiro.dev の permissions: Kiro CLI 3.7.1 以降は、ワークスペースとホームの .agents/skills への書き込みも確認する
+  { capability: 'fs_write', effect: 'ask', match: ['.agents/skills/**', '~/.agents/skills/**'], note: '信頼されるまで確認する', since: 'Kiro CLI 3.7.1 以降' },
 ];
 
 // プリセットの中身（kiro.dev の Available presets からの近似。read-only-shell の細かい一覧は推定）
@@ -10569,7 +10887,7 @@ function evalSingle(action, scopes, opts) {
   } else {
     res.effect = best.rule.effect;
     res.decidedBy = { scope: best.scope, rule: best.rule };
-    res.reason = `${SCOPE_LABELS[best.scope]} のルールで ${EFFECT_LABELS[best.rule.effect]} になります`;
+    res.reason = `${SCOPE_LABELS[best.scope]} のルールで ${EFFECT_LABELS[best.rule.effect]} になります${best.rule.since ? `（${best.rule.since}）` : ''}`;
     if (best.rule.preset) res.reason += `（プリセット ${best.rule.preset} の分）`;
   }
   // $( ) などの中のコマンドは見分けないので、allow や evaluate のルールに当たっても確認にする
@@ -11040,7 +11358,7 @@ const PROPOSAL_SANDBOX = {
   json: { enabled: true, networkAccess: 'DEFAULT_BLOCKED' },
   points: [
     '置き場所は、グローバルの ~/.kiro/settings/sandbox.json をすすめます。グローバルで有効にすると、プロジェクトのファイル（.kiro/settings/sandbox.json）では無効にできません。1 つのプロジェクトだけで使うなら、プロジェクトのファイルに書きます。',
-    'sandbox.json に書けるのは enabled、networkAccess、mcpSandboxing の 3 つだけです。読める場所と書ける場所は、sandbox.json ではなく permissions.yaml の fs_read と fs_write のルールが決めます。',
+    'sandbox.json に書けるキーは enabled、networkAccess、fsMode、mcpSandboxing の 4 つです。ルールが当たるパスの読み書きは、permissions.yaml の fs_read と fs_write のルールが決めます。ルールが当たらないパスの扱いは、fsMode（Kiro CLI 3.7 以降のローカルの V3 のセッション。既定は allow）が決めます。この提案は fsMode を書きません。',
     '有効にすると、エージェントが動かすシェルのコマンドと、その子プロセスが OS の囲いの中で動きます。kiro.dev は、fs_read と fs_write のルールが、囲いの中のコマンドの見える場所と書ける場所も形づくる（shape）と書いています。そのため、提案の「秘密を読む」「秘密を書く」「Kiro が守る場所に書く」の deny は、cat や cp などのシェルのコマンドにも効くように作られています。ただし、パターンごとに囲いの中でどう効くかの詳しい説明はないので、下の「kiro.dev に書かれていないこと」の手順で確かめてください。',
     'ルールがなくても、サンドボックスは ~/.ssh、~/.aws/credentials と SSO・CLI のキャッシュ、~/.npmrc、~/.netrc、~/.git-credentials、~/.gnupg、GitHub CLI・Google Cloud・Azure・Kubernetes・Docker の資格情報を、シェルのコマンドから読めないようにします（正確な場所は OS で違います）。fs_read の allow でこれらを含む広い範囲（read-all のプリセットや、match のない allow）を許すと、この守りが外れます。',
     'networkAccess の DEFAULT_BLOCKED（既定）は、シェルからの外への通信を止め、sandbox_network の allow で許したホストだけを通します。npm install などで通信が要るときは COMMON_DEPENDENCIES にします。ただし COMMON_DEPENDENCIES は、パッケージのほかに、ソース、ビルド、コンテナのサービスにも届きます（どのホストかの一覧は kiro.dev にありません）。そのため git push や docker push が通ることがあり、「この提案で防げないこと」の守りが弱まります。要るときだけ切り替えるか、sandbox_network の allow で要るホストだけを許してください。',
@@ -11055,7 +11373,7 @@ const PROPOSAL_SANDBOX = {
   ],
   differences: [
     'macOS: 追加の準備は要りません（sandbox-exec の Seatbelt を使う）。',
-    'Linux（WSL を含む）: bwrap（Bubblewrap）が PATH に要ります。Kiro は入れません。IDE で COMMON_DEPENDENCIES か、許すホストつきの DEFAULT_BLOCKED を使うときは、socat も要ります。CLI 3.7 以降は、これらのモードでも socat は要りません。必要なものがないと Unavailable になり、組織の必須の設定がなければ、コマンドは OS の囲いなしで動きます。',
+    'Linux（WSL を含む）: bwrap（Bubblewrap）が PATH に要ります。Kiro は入れません。ないと Unavailable になり、組織の必須の設定がなければ、コマンドは OS の囲いなしで動きます。',
     'Windows: COMMON_DEPENDENCIES と DEFAULT_ALLOWED を使う前に、1 回だけ管理者の準備が要ります（IDE は案内が出ます。CLI は /sandbox setup）。DEFAULT_BLOCKED は準備の前でも使えます。',
     'IDE と CLI: どちらも同じ sandbox.json を読みます。IDE は 1.3 以降です。CLI は 2.31 以降のローカルの V3 セッションだけで、V2 のセッション（ハーネスを指定しない --no-interactive など）には囲いがありません。IDE で複数のフォルダを開いたときは、最初のフォルダのプロジェクトのファイルだけを読みます。',
     '対話のない実行（headless の V3）も sandbox.json を読みます。囲いが始まらないときは、警告して囲いなしで続けます。止めたいときは --sandbox を付けます（--no-interactive か --output-format stream-json と一緒に使う）。',
@@ -11429,7 +11747,7 @@ function layoutEntryCount(entry) {
 }
 
 /**
- * 1 行の状態。loaded: { scans: { global, project, crew }, single: { managed, ideUser }, managedAbsent }。
+ * 1 行の状態。loaded: { scans: { global, project, crew, agentsHome }, single: { managed, ideUser }, managedAbsent }。
  * 戻り値: { status, files, errors, warnings }。
  * status: unloaded（その読み込み元をまだ読んでいない）/ declared（管理者の設定が「無い」という利用者の申告）/ missing（読んだが、ない）/ present（ある）。
  */
@@ -11621,7 +11939,7 @@ function checkFiles(a) {
   const id = 'files';
   const title = 'ファイルのエラーと警告';
   const entries = [];
-  for (const s of [a.globalScan, a.projectScan, a.crewScan]) if (s) entries.push(...s.files);
+  for (const s of [a.globalScan, a.projectScan, a.crewScan, a.agentsHomeScan]) if (s) entries.push(...s.files);
   for (const e of [a.managedEntry, a.ideUserEntry]) if (e) entries.push(e);
   const present = entries.filter((e) => e.status !== 'missing');
   if (!present.length) return checkItem(id, title, 'unloaded', 'ファイルを読み込むと判定します。', 'overview', null, DOCS.configurationFilePaths);
@@ -11649,7 +11967,8 @@ function checkManaged(a) {
 
 /**
  * 8 つの優先チェックを決まった順で返す。
- * 引数: { globalScan, projectScan, crewScan, managedEntry, managedAbsent, ideUserEntry, wsHash, os }
+ * 引数: { globalScan, projectScan, crewScan, agentsHomeScan, managedEntry, managedAbsent, ideUserEntry, wsHash, os }
+ * agentsHomeScan はホームの ~/.agents の読み込み結果（省ける。「ファイルのエラーと警告」だけが数える）。
  * managedAbsent は「この端末にはファイルが無い」という利用者の申告（managedEntry があればファイルを優先）。
  * 戻り値: [{ id, title, status: 'ok'|'attention'|'unloaded'|'declared', detail, tab, section, link }]
  */
@@ -11658,6 +11977,7 @@ function buildPriorityChecks(args = {}) {
     globalScan: args.globalScan || null,
     projectScan: args.projectScan || null,
     crewScan: args.crewScan || null,
+    agentsHomeScan: args.agentsHomeScan || null,
     managedEntry: args.managedEntry || null,
     managedAbsent: !!args.managedAbsent,
     ideUserEntry: args.ideUserEntry || null,
@@ -11863,10 +12183,17 @@ function productCrewRows(a, risky) {
     const shown = spec.key === 'mcp.honour_auto_approve' && typeof r.effective === 'boolean' ? (r.effective ? '受け入れる' : '受け入れない') : productText(r.effective);
     const flagged = risky.some((x) => x.key === spec.key);
     const summary = CREW_SECURITY_KEYS.find((k) => k.key === spec.key).summary;
-    // 承認の段階が要確認になるのは yolo のときだけ（説明と出典は RISKY_CREW_YOLO）
-    const yolo = flagged && spec.key === 'agent.approval_mode';
-    const detail = yolo ? RISKY_CREW_YOLO.message : `${productText(r.effective)}（${r.from}）。${summary}`;
-    return productRow(spec.id, spec.name, spec.key, `${shown}${r.from === '既定値' ? '（既定値）' : ''}`, flagged ? 'attention' : 'plain', detail, 'crew', null, { gloss: productGloss(spec.key, r.effective), links: yolo ? RISKY_CREW_YOLO.sources : null });
+    if (spec.key !== 'agent.approval_mode') return productRow(spec.id, spec.name, spec.key, `${shown}${r.from === '既定値' ? '（既定値）' : ''}`, flagged ? 'attention' : 'plain', `${productText(r.effective)}（${r.from}）。${summary}`, 'crew', null, { gloss: productGloss(spec.key, r.effective) });
+    // 承認の段階が要確認になるのは、値が yolo のとき（RISKY_CREW_YOLO）と、すべての確認を飛ばす設定が有効なとき（RISKY_CREW_SKIP）
+    const skip = crewSkipPermissions(crew.base.data, crew.local.data);
+    const value = `${shown}${r.from === '既定値' ? '（既定値）' : ''}`;
+    let detail = `${productText(r.effective)}（${r.from}）。${summary}`;
+    if (flagged) detail = RISKY_CREW_YOLO.message;
+    // 説明は、飛ばす設定の文を先に出し、そのあとに承認の段階の値（yolo のときは yolo の文）を続ける
+    if (skip.enabled) detail = `${RISKY_CREW_SKIP.message(skip.key)}。${flagged ? RISKY_CREW_YOLO.message : `agent.approval_mode は ${productText(r.effective)}（${r.from}）です。`}`;
+    const links = [...(skip.enabled ? RISKY_CREW_SKIP.sources : []), ...(flagged ? RISKY_CREW_YOLO.sources : [])];
+    // 飛ばす設定が有効なときは、札の文字を変え、承認の段階の値は札の下の一言に残す
+    return productRow(spec.id, spec.name, spec.key, skip.enabled ? RISKY_CREW_SKIP.badge : value, flagged || skip.enabled ? 'attention' : 'plain', detail, 'crew', null, { gloss: skip.enabled ? RISKY_CREW_SKIP.gloss(value) : productGloss(spec.key, r.effective), links: links.length ? links : null });
   });
   rows.push(productCrewPolicyRow(a, need));
   return rows;
@@ -12273,7 +12600,7 @@ async function restoreFile(source, path, backupPath, opts = {}) {
 
 // ---- src/data/cli-menus.js ----
 // Kiro CLI の /settings のメニュー（settings-inventory.md の C. M-01〜M-10）。
-// メニューの中身は kiro.dev の説明だけによる（3.6.0 の実際の画面とは未照合）。
+// メニューの中身は kiro.dev の説明だけによる（3.10.0 の実際の画面とは未照合）。
 // name / items / storageText / handlingText は inventory の文をそのまま写す（npm run check:inventory で確かめる）。
 // handling: form（cli.json の項目をフォームで編集）/ raw（ファイルを直接編集）/ info（説明とリンクだけ。書き込まない）。
 
@@ -12339,12 +12666,12 @@ const CLI_MENUS = [
   {
     id: 'M-05',
     name: '`display`',
-    items: 'Output style / Animations / ASCII art / Icons / Show thinking（3.2.1 より前）/ Status line / Terminal title / Preserve scrollback / Screen reader / Full Screen（Start fullscreen、Scroll speed）',
-    storageText: 'S-029〜S-037、S-107〜S-110',
+    items: 'Output style / Animations / ASCII art / Icons / Show thinking（3.2.1 より前）/ Status line / Terminal title / Preserve scrollback / Screen reader / Full Screen（Start fullscreen、Scroll speed、Mouse（3.10.0 以降））',
+    storageText: 'S-029〜S-037、S-107〜S-110、S-147',
     handlingText: 'フォームで編集',
     handling: 'form',
     writable: true,
-    settingIds: ['S-029', 'S-030', 'S-031', 'S-032', 'S-033', 'S-034', 'S-035', 'S-036', 'S-037', 'S-107', 'S-108', 'S-109', 'S-110'],
+    settingIds: ['S-029', 'S-030', 'S-031', 'S-032', 'S-033', 'S-034', 'S-035', 'S-036', 'S-037', 'S-107', 'S-108', 'S-109', 'S-110', 'S-147'],
     storagePath: '~/.kiro/settings/cli.json',
     notes: [],
     link: `${DOCS.cliSessionSettings}#settings-display`,
@@ -12380,15 +12707,15 @@ const CLI_MENUS = [
   {
     id: 'M-08',
     name: '`features`',
-    items: 'Workflows / Workflow use / Session recap',
-    storageText: 'S-065〜S-067',
+    items: 'Auto background（3.9.0 以降）/ Workflows / Workflow use / Session recap / Kiro reviewer (Preview)（3.8.1 以降）',
+    storageText: 'S-148、S-065〜S-067、S-149（S-149 の対応は推定）',
     handlingText: 'フォームで編集',
     handling: 'form',
     writable: true,
-    settingIds: ['S-065', 'S-066', 'S-067'],
+    settingIds: ['S-148', 'S-065', 'S-066', 'S-067', 'S-149'],
     storagePath: '~/.kiro/settings/cli.json',
-    notes: ['Workflows（chat.enableWorkflows）を変えたら、Kiro CLI の再起動が必要です。アカウントで使えないときは、/settings に項目が出ません。'],
-    restartRequired: ['S-065'],
+    notes: ['Workflows（chat.enableWorkflows）を変えたら、Kiro CLI の再起動が必要です。アカウントで使えないときは、/settings に項目が出ません。', 'Auto background（chat.enableAutoBackground）は、バックグラウンドの実行が使えて、つないだエージェントがこの設定を出すときだけ、メニューに出ます。新しいセッションから効きます。', 'Kiro reviewer (Preview) は、kiro.dev の /review の説明にある行です（3.9.0 より前の名前は Kiro Review (Preview)）。変えたら、Kiro CLI の再起動が必要です。この行と chat.enableCodeReview の対応は推定です（kiro.dev にキー名が書かれていない）。'],
+    restartRequired: ['S-065', 'S-149'],
     link: `${DOCS.cliSessionSettings}#settings-features`,
   },
   {
@@ -12420,6 +12747,7 @@ const CLI_MENUS = [
 ];
 
 // /settings では変えられない環境変数（説明だけ。出典: https://kiro.dev/docs/reference/settings/#environment-variables）
+// KIRO_MOUSE_CAPTURE だけは、上の表になく、同じページの chat.mouseCapture の行にある。
 const CLI_ENV_VARS = [
   { name: 'KIRO_HOME', summary: '絶対パスを入れると、~/.kiro の代わりにそのフォルダを使う（V3 では設定、サインイン、セッション、エージェントの状態）。仕事用と個人用を分けるときに使う。相対パス、ルート、ホームやその上のフォルダは無視して ~/.kiro を使う', link: DOCS.cliSettingsEnv },
   { name: 'KIRO_DEFAULT_SETTINGS', summary: '既定の設定のファイル（3.1.0 以降、macOS と Linux）。root が持ち、グループとほかの人が書けない 1 MiB 以下の JSON。値はいちばん下の層になり、cli.json とワークスペースの設定が上書きする。kiro-cli settings では変えられない', link: DOCS.cliSettingsEnv },
@@ -12427,6 +12755,7 @@ const CLI_ENV_VARS = [
   { name: 'KIRO_LOG_NO_COLOR', summary: '1 にするとログの色を止める', link: DOCS.cliSettingsEnv },
   { name: 'NO_COLOR', summary: '何か値を入れると、画面（TUI）の色をすべて止める', link: DOCS.cliSettingsEnv },
   { name: 'KIRO_SCREEN_READER', summary: 'auto / on / off で、1 回の起動だけ chat.screenReader を上書きする', link: DOCS.cliSettingsEnv },
+  { name: 'KIRO_MOUSE_CAPTURE', summary: 'on / off で、1 回の起動だけ chat.mouseCapture を上書きする（3.10.0 以降）。入れている間は、/settings の Mouse の行が読み取り専用になる', link: DOCS.cliSettingsDisplay },
   { name: 'KIRO_CLI_TOOL_SEARCH_MATCHING_THRESHOLD', summary: 'V2 の Tool Search のキーワード検索で使う、関連の強さの下限（既定 1.5）', link: DOCS.cliSettingsEnv },
 ];
 
@@ -12673,6 +13002,7 @@ const GUIDE_ITEMS = {
   'sandbox:enabled': guideItem('safety', 'high', GUIDE_LOCAL, ['approval'], 'true にすると、エージェントが動かすシェルのコマンドとその子プロセスを OS の囲いに入れます。'),
   'sandbox:networkAccess': guideItem('safety', 'high', GUIDE_LOCAL, [], '囲いの中のコマンドの外への通信が変わります。DEFAULT_BLOCKED（既定）は止め、DEFAULT_ALLOWED は開けます。'),
   'sandbox:mcpSandboxing': guideItem('safety', 'mid', GUIDE_LOCAL, ['mcp'], 'true にすると、手元で動く stdio の MCP サーバーも同じ囲いに入ります。外への通信が要るサーバーは動かなくなることがあります。'),
+  'sandbox:fsMode': guideItem('safety', 'mid', GUIDE_LOCAL, ['approval'], '権限のルールが当たらないパスの扱いが変わります。allow（既定）は読み書きでき、block は読める場所と書ける場所を絞ります（Kiro CLI 3.7 以降のローカルの V3 のセッション）。'),
   // MCP（mcp.json）
   'mcp:command': guideItem('behavior', 'mid', GUIDE_LOCAL, [], 'command を書くと、手元でプロセスを起動します（ローカル）。'),
   'mcp:url': guideItem('behavior', 'mid', GUIDE_LOCAL, [], 'url を書くと、HTTP でつなぎます（リモート）。URL は https にします（localhost は除く）。'),
@@ -12782,8 +13112,8 @@ const IDE_SETTINGS_FILES = {
 };
 
 // ---- src/data/layout-map.js ----
-// 「しくみと置き場所」の地図のデータ（DOM なし）。場所の箱 3 つ、その中の行 29 個、アプリが読まないフォルダ、重なったときの勝ち方。
-// 行は、アプリが読むファイルだけ（core/filesource.js の許可リスト 41 件と、1 ファイル読み込みの 2 件。patterns で全部を受け持つ）。
+// 「しくみと置き場所」の地図のデータ（DOM なし）。場所の箱 3 つ、その中の行 31 個、アプリが読まないフォルダ、重なったときの勝ち方。
+// 行は、アプリが読むファイルだけ（core/filesource.js の許可リスト 43 件と、1 ファイル読み込みの 2 件。patterns で全部を受け持つ）。
 // 行の文（point、more、rule）は、tabs.js の既存の説明と kiro.dev に書いてあることだけ。勝ち方の文は tabs.js の既存の説明から。
 // 各行の tab は、そのファイルを扱うページの id。
 
@@ -12827,6 +13157,7 @@ const LAYOUT_PLACES = [
       { text: 'hooks/', rows: ['p-hooks'] },
       { text: 'workflows/', rows: ['p-workflows'] },
       { plain: '）' },
+      { text: '.agents/skills/', rows: ['p-agents-skills'] },
       { text: 'AGENTS.md', rows: ['p-agentsmd'] },
       { text: '.kiroignore', rows: ['p-ignore'] },
       { text: '.vscode/settings.json', rows: ['p-vscode'] },
@@ -12835,11 +13166,12 @@ const LAYOUT_PLACES = [
   {
     id: 'outside',
     title: '~/.kiro/ の外',
-    what: '管理者と IDE のファイルです。場所は OS で決まります。',
+    what: '管理者と IDE のファイル、ホームの ~/.agents/ です。',
     note: null,
     names: [
       { text: 'managed-settings.json', rows: ['o-managed'] },
       { text: 'IDE の settings.json', rows: ['o-ide'] },
+      { text: '~/.agents/skills/', rows: ['o-agents-skills'] },
     ],
   },
 ];
@@ -12851,11 +13183,12 @@ const LAYOUT_RULE_CLI = 'ワークスペースの値が優先されます。範�
 const LAYOUT_RULE_SANDBOX = 'グローバルで有効なら、それが下限です。プロジェクトは強めることはできても、弱められません。';
 const LAYOUT_RULE_MERGE = 'すべての範囲を合わせて使います。';
 const LAYOUT_RULE_AGENTS = '同じ名前のエージェントがあると、プロジェクトのものが使われます（警告が出ます）。';
+const LAYOUT_RULE_AGENTS_SKILLS = '同じ範囲に同じ名前のスキルが .kiro/skills/ にあると、.kiro/skills/ のものが勝ちます。';
 const LAYOUT_RULE_WORKFLOWS = '同じ名前のレシピは、プロジェクト、グローバル、アカウントのレシピ、組み込みの順に、上のものが使われます。';
 
 /**
- * 地図の行（29 個）。
- * place: 場所の箱の id。zone: e2e の目印（user / project / managed / ide）。dir: 木の中の親フォルダ（なければ null）。
+ * 地図の行（31 個）。
+ * place: 場所の箱の id。zone: e2e の目印（user / project / managed / ide / home。home はホームの ~/.agents/）。dir: 木の中の親フォルダ（なければ null）。
  * label: 行の名前。path: もとのパス（「くわしく」に出す。managed と ide は OS で変わるので layoutRowPath で作る）。
  * role: 行の右に出す役割の言葉。tab: 開くページ。point: ポイント 1 文。more: 「くわしく」の文。
  * rule: 「重なったら」（なければ null）。link: kiro.dev の説明。patterns: 受け持つ許可リスト（<ルート>:<パターン>）。
@@ -12876,7 +13209,7 @@ const LAYOUT_ROWS = [
   { id: 'g-workflows', place: 'user', zone: 'user', dir: null, label: 'workflows/', path: '~/.kiro/workflows/', role: '手順のレシピ', tab: 'workflows', point: 'いくつものエージェントの手順を動かす計画（レシピ）です。', more: ['このアプリでは、表示と書式の検査だけをします。'], rule: LAYOUT_RULE_WORKFLOWS, link: DOCS.workflows, patterns: ['global:workflows/*.workflow.json', 'global:workflows/*.workflow.yaml', 'global:workflows/*.workflow.yml'] },
   { id: 'g-powers', place: 'user', zone: 'user', dir: null, label: 'powers/', path: '~/.kiro/powers/', role: '入れた Power', tab: 'powers', point: 'インストールした Power が入るフォルダです。', more: ['置き場所は、グローバルだけです。', 'Power の入れ替えは、Kiro の画面で行います。', 'このアプリでは、表示だけです。'], rule: null, link: DOCS.powers, patterns: ['global:powers/installed.json', 'global:powers/installed/*/POWER.md', 'global:powers/installed/*/plugin.json', 'global:powers/installed/*/mcp.json'] },
   { id: 'g-crew', place: 'user', zone: 'user', dir: null, label: 'crew/', path: '~/.kiro/crew/', role: 'Kiro Crew の設定', tab: 'crew', point: 'Kiro Crew の設定が入るフォルダです。', more: ['config.json と config.local.json が、Crew の設定です。', 'security_policy.json は、組織の上限です（任意・表示のみ）。'], rule: 'security_policy.json があると、それが上限です。config.local.json の値が、config.json より優先されます。', link: DOCS.crewSecurity, patterns: ['global:crew/config.json', 'global:crew/config.local.json', 'global:crew/security_policy.json', 'crew:config.json', 'crew:config.local.json', 'crew:security_policy.json'] },
-  { id: 'g-orgsteering', place: 'user', zone: 'user', dir: null, label: 'cloud-cache/', path: '~/.kiro/cloud-cache/resolved/config/organization/steering/', role: '組織の指示', tab: 'steering', point: '組織から届く Steering が入ります。', more: ['組織の Steering（読み取り専用）です。'], rule: null, link: DOCS.steering, patterns: ['global:cloud-cache/resolved/config/organization/steering/**/*.md'] },
+  { id: 'g-orgsteering', place: 'user', zone: 'user', dir: null, label: 'cloud-cache/', path: '~/.kiro/cloud-cache/resolved/config/organization/steering/', role: '組織の指示', tab: 'steering', point: '組織から届く Steering が入ります。', more: ['組織の Steering（読み取り専用）です。', 'CLI では、V3 のセッションにだけ届きます。'], rule: null, link: DOCS.steering, patterns: ['global:cloud-cache/resolved/config/organization/steering/**/*.md'] },
   { id: 'g-em', place: 'user', zone: 'user', dir: null, label: 'enterprise-management/', path: '~/.kiro/enterprise-management/*/entry.json', role: '組織の管理', tab: 'admin', point: 'このアプリが、Enterprise Management の製品と状態を読むフォルダです。', more: ['読み取り専用です。'], rule: 'managed-settings.json とは別の仕組みです。両方あれば両方が効き、どちらかの deny が勝ちます。', link: DOCS.enterpriseManagement, patterns: ['global:enterprise-management/*/entry.json'] },
   // ---- プロジェクトのフォルダ ----
   { id: 'p-mcp', place: 'project', zone: 'project', dir: '.kiro/settings/', label: 'mcp.json', path: '<プロジェクト>/.kiro/settings/mcp.json', role: 'MCP サーバー', tab: 'mcp', point: 'このプロジェクトで使う MCP サーバーを書くファイルです。', more: ['サーバーごとに、起動のしかたか URL を書きます。'], rule: LAYOUT_RULE_MCP, link: DOCS.mcpLoadingPriority, patterns: ['project:.kiro/settings/mcp.json'] },
@@ -12887,12 +13220,14 @@ const LAYOUT_ROWS = [
   { id: 'p-agents', place: 'project', zone: 'project', dir: '.kiro/', label: 'agents/', path: '<プロジェクト>/.kiro/agents/', role: 'カスタムエージェント', tab: 'agents', point: 'このプロジェクトの、カスタムエージェントの設定です。', more: ['JSON か、front matter つきの Markdown で書きます。', '信頼していないワークスペースでは、読み込まれません。'], rule: LAYOUT_RULE_AGENTS, link: DOCS.customAgents, patterns: ['project:.kiro/agents/*.json', 'project:.kiro/agents/*.md'] },
   { id: 'p-hooks', place: 'project', zone: 'project', dir: '.kiro/', label: 'hooks/', path: '<プロジェクト>/.kiro/hooks/', role: '自動で動く処理', tab: 'hooks', point: 'このプロジェクトで、決まったきっかけで動く処理です。', more: ['形式は、IDE と CLI で同じ JSON です。'], rule: LAYOUT_RULE_MERGE, link: DOCS.hooks, patterns: ['project:.kiro/hooks/*.json'] },
   { id: 'p-workflows', place: 'project', zone: 'project', dir: '.kiro/', label: 'workflows/', path: '<プロジェクト>/.kiro/workflows/', role: '手順のレシピ', tab: 'workflows', point: 'このプロジェクトのレシピです。', more: ['このアプリでは、表示と書式の検査だけをします。'], rule: LAYOUT_RULE_WORKFLOWS, link: DOCS.workflows, patterns: ['project:.kiro/workflows/*.workflow.json', 'project:.kiro/workflows/*.workflow.yaml', 'project:.kiro/workflows/*.workflow.yml'] },
+  { id: 'p-agents-skills', place: 'project', zone: 'project', dir: null, label: '.agents/skills/', path: '<プロジェクト>/.agents/skills/<名前>/SKILL.md', role: '作業の手順書（Kiro CLI 3.7.1 以降）', tab: 'skills', point: 'Kiro CLI 3.7.1 以降が読む、もう 1 つのスキルの置き場所です。', more: ['スキルは、SKILL.md を持つフォルダです。', 'IDE と Web が読むかは、kiro.dev に書かれていません。'], rule: LAYOUT_RULE_AGENTS_SKILLS, link: DOCS.skillsScope, patterns: ['project:.agents/skills/*/SKILL.md'] },
   { id: 'p-agentsmd', place: 'project', zone: 'project', dir: null, label: 'AGENTS.md', path: '<プロジェクト>/AGENTS.md', role: 'いつも読む指示', tab: 'steering', point: 'いつも読み込まれる、指示のファイルです。', more: ['読み込む範囲をしぼる設定（inclusion）は、ありません。'], rule: LAYOUT_RULE_MERGE, link: DOCS.steeringAgentsMd, patterns: ['project:AGENTS.md'] },
   { id: 'p-ignore', place: 'project', zone: 'project', dir: null, label: '.kiroignore', path: '<プロジェクト>/.kiroignore', role: '読ませないファイル', tab: 'security', point: 'エージェントに読ませないファイルを決めます。', more: ['gitignore と同じ書き方です。', 'IDE では、kiroAgent.agentIgnoreFiles に .kiroignore を入れないと効きません。'], rule: null, link: DOCS.kiroignore, patterns: ['project:.kiroignore'] },
   { id: 'p-vscode', place: 'project', zone: 'project', dir: null, label: '.vscode/settings.json', path: '<プロジェクト>/.vscode/settings.json', role: 'IDE の設定', tab: 'ide', point: 'このプロジェクトの、Kiro IDE の settings.json です。', more: ['このアプリは、kiroAgent で始まるキーを見ます。', 'コメントつきの JSON です。'], rule: null, link: DOCS.ide, patterns: ['project:.vscode/settings.json'] },
   // ---- ~/.kiro/ の外 ----
   { id: 'o-managed', place: 'outside', zone: 'managed', dir: null, label: 'managed-settings.json', path: null, role: '管理者の設定', tab: 'admin', point: '管理者が、OS の守られた場所に置くファイルです。', more: ['管理者のルール（deny と ask だけ）です。', '管理者の権限がないと変えられません。', 'IDE と CLI が同じファイルを読みます。'], rule: '管理者の deny と ask は、利用者の allow があっても効きます。', link: DOCS.managedPermissions, patterns: ['single:managed-settings.json'] },
   { id: 'o-ide', place: 'outside', zone: 'ide', dir: null, label: 'IDE の settings.json', path: null, role: 'IDE のユーザー設定', tab: 'ide', point: 'Kiro IDE の、利用者ごとの settings.json です。', more: ['このアプリは、kiroAgent で始まるキーを見ます。'], rule: null, link: DOCS.ide, patterns: ['single:IDE user settings.json'] },
+  { id: 'o-agents-skills', place: 'outside', zone: 'home', dir: null, label: '~/.agents/skills/', path: '~/.agents/skills/<名前>/SKILL.md', role: '作業の手順書（Kiro CLI 3.7.1 以降）', tab: 'skills', point: 'Kiro CLI 3.7.1 以降が読む、ホームのスキルの置き場所です。', more: ['スキルは、SKILL.md を持つフォルダです。', '「読み込み」の 6 行目で、~/.agents フォルダーを選ぶと読みます。', 'IDE と Web が読むかは、kiro.dev に書かれていません。'], rule: LAYOUT_RULE_AGENTS_SKILLS, link: DOCS.skillsScope, patterns: ['agentsHome:skills/*/SKILL.md'] },
 ];
 
 /**
@@ -12901,7 +13236,7 @@ const LAYOUT_ROWS = [
  */
 const LAYOUT_UNREAD = [{ place: 'project', dir: '.kiro/', label: 'specs/', role: 'Specs（このアプリは読みません）' }];
 
-/** 場所（OS で変わる）。zoneId: managed / user / project / ide。戻り値: { path, verified, note } */
+/** 場所（OS で変わる）。zoneId: managed / user / project / ide（home の行は OS で変わらないので、ここは通らない）。戻り値: { path, verified, note } */
 function layoutZoneRoot(zoneId, os) {
   const loc = defaultLocations(os);
   if (zoneId === 'managed') return { path: MANAGED_PATHS[os] || MANAGED_PATHS.linux, verified: loc.managedSettings.verified, note: loc.managedSettings.note || null };
@@ -12930,7 +13265,7 @@ const LAYOUT_PRECEDENCE = [
   { id: 'permissions', what: '権限のルール', kind: 'order', steps: ['deny', 'ask', 'allow', 'evaluate'], note: '範囲（管理者、ユーザー、ワークスペース、エージェント、セッション）の間に優先はなく、当たったルールのうちいちばん厳しいものが勝ちます。', link: DOCS.permissionsScopes },
   { id: 'managed', what: '管理者の設定', kind: 'order', steps: ['管理者の deny と ask', '利用者の allow'], note: '管理者の deny は利用者の allow があっても止め、管理者の ask は利用者の allow があっても確認を出します。Enterprise Management のルールとは、両方あれば両方が効き、どちらかの deny が勝ちます。', link: DOCS.managedPermissions },
   { id: 'mcp', what: 'MCP サーバー（同じ名前）', kind: 'order', steps: ['エージェント', 'プロジェクト', 'グローバル'], note: '同じ名前のサーバーがいくつもあるときは、上のものが使われます。', link: DOCS.mcpLoadingPriority },
-  { id: 'sandbox', what: 'サンドボックス', kind: 'order', steps: ['グローバル（有効なら下限）', 'プロジェクト（強めるだけ）'], note: 'グローバルで有効なら、それが下限で、プロジェクトは強めることはできても弱められません。組織が Enterprise Management で決めた値は、これらより優先されます（CLI 3.7.0 以降、IDE 1.6.2 以降）。', link: DOCS.sandboxCombine },
+  { id: 'sandbox', what: 'サンドボックス', kind: 'order', steps: ['グローバル（有効なら下限）', 'プロジェクト（強めるだけ）'], note: 'グローバルで有効なら、それが下限で、プロジェクトは強めることはできても弱められません。組織が Enterprise Management で決めた値は、これらより優先されます（CLI 3.7.0 以降の V3 のセッション、IDE 1.6.2 以降）。', link: DOCS.sandboxCombine },
   { id: 'cli', what: 'CLI の設定（cli.json）', kind: 'order', steps: ['ワークスペース', 'グローバル'], note: '範囲が「グローバルのみ」の項目は、ワークスペースでは上書きできません。', link: DOCS.cliSettingsScopes },
   { id: 'agents', what: 'カスタムエージェント（同じ名前）', kind: 'order', steps: ['プロジェクト', 'グローバル'], note: '同じ名前のエージェントがあると、プロジェクトのものが使われます（警告が出ます）。', link: DOCS.customAgents },
   { id: 'merge', what: 'Steering・Skills・Hooks', kind: 'merge', steps: ['グローバル', 'プロジェクト'], note: 'すべての範囲を合わせて使います。', link: DOCS.configurationConflicts },
@@ -13047,6 +13382,8 @@ function buildSampleFiles(wsHash) {
     '.kiro/steering/japanese-writing-rules-with-a-very-long-file-name-for-wrapping.md': `---\ninclusion: always\n---\n# 日本語の決まり\n\n${SAMPLE_LONG_JA}\n`,
     'AGENTS.md': '# AGENTS.md（プロジェクト）\n\nルートの AGENTS.md のサンプル。\n',
     '.kiro/skills/proj-skill/SKILL.md': '---\nname: proj-skill\ndescription: プロジェクトのスキル（サンプル）\n---\n本文。\n',
+    // .kiro/skills/proj-skill と同じ名前（同じ範囲の同じ名前は .kiro/skills/ が勝つ、の見せ方を試す）
+    '.agents/skills/proj-skill/SKILL.md': '---\nname: proj-skill\ndescription: .agents/skills/ に置いた同じ名前のスキル（サンプル）\n---\n本文。\n',
     '.kiro/agents/proj-agent.json': `${JSON.stringify({ name: 'proj-agent', description: 'プロジェクトのエージェント（サンプル）', mcpServers: { shared: { command: 'proj-agent-shared' } } }, null, 2)}\n`,
     '.kiro/hooks/format.json': `${JSON.stringify(
       {
@@ -13074,7 +13411,11 @@ function buildSampleFiles(wsHash) {
     2,
   )}\n`;
   const ideUser = '{\n  // ユーザーの IDE の設定（サンプル）\n  "kiroAgent.agentAutonomy": "Autopilot"\n}\n';
-  return { global, project, managed, ideUser };
+  // ホームの ~/.agents（Kiro CLI 3.7.1 以降が読む skills/ だけ）
+  const agentsHome = {
+    'skills/notes/SKILL.md': '---\nname: notes\ndescription: メモを整理する（サンプル）。~/.agents/skills/ に置いたスキル。\n---\n本文。\n',
+  };
+  return { global, project, managed, ideUser, agentsHome };
 }
 
 // ---- src/data/tabs.js ----
@@ -13258,9 +13599,9 @@ const APP_TABS = [
     },
     howItWorks: [
       { title: 'ローカルのサンドボックス（sandbox.json）', body: 'エージェントが動かすシェルのコマンドと、その子プロセスを OS の囲いに入れ、届く範囲と通信を絞ります。エージェント本体、組み込みのファイルのツール、リモートの MCP サーバーは囲いの外です。既定はオフです。囲いは完全な隔離の保証ではないので、deny のルールは残してください。' },
-      { title: '動く条件', body: 'macOS は追加なし（sandbox-exec の Seatbelt）。Linux は bwrap（Bubblewrap）が PATH に必要です。Linux の IDE では、COMMON_DEPENDENCIES か、許すホストつきの DEFAULT_BLOCKED を使うときに socat も要ります。CLI 3.7 以降は、これらのモードでも socat は要りません。Windows は COMMON_DEPENDENCIES と DEFAULT_ALLOWED の前に 1 回だけ管理者の準備が要ります（CLI は /sandbox setup）。' },
-      { title: 'サンドボックスと permissions.yaml', body: 'sandbox.json に書けるのは enabled、networkAccess、mcpSandboxing の 3 つだけです。kiro.dev は、permissions.yaml の fs_read と fs_write のルールが、囲いの中のコマンドの見える場所と書ける場所も形づくる（shape）と書いています。そのため、fs_read と fs_write の deny（秘密のファイルなど）は、サンドボックスが有効なときだけ、シェルのコマンドにも効くように作られています。パターンごとの細かい効き方は書かれていないので、承認タブの「kiro.dev に書かれていないこと」の手順で確かめてください。ルールがなくても、~/.ssh や ~/.aws/credentials などの資格情報は、囲いの中のコマンドから読めないように守られます（広い fs_read の allow を入れると、この守りが外れます）。' },
-      { title: 'グローバルとプロジェクト', body: 'グローバルで有効にしたサンドボックスが下限です。プロジェクトはオンにしたり強めたりできますが、弱めることはできません。組織が Enterprise Management で sandbox.required などを決めている場合は、それが利用者の設定より優先されます（CLI 3.7.0 以降、IDE 1.6.2 以降）。' },
+      { title: '動く条件', body: 'macOS は追加なし（sandbox-exec の Seatbelt）。Linux は bwrap（Bubblewrap）を入れ、PATH に通します。Kiro は入れません。Windows は COMMON_DEPENDENCIES と DEFAULT_ALLOWED の前に 1 回だけ管理者の準備が要ります（CLI は /sandbox setup）。' },
+      { title: 'サンドボックスと permissions.yaml', body: 'sandbox.json に書けるキーは enabled、networkAccess、fsMode、mcpSandboxing の 4 つです。fsMode（allow か block。既定は allow）は、Kiro CLI 3.7 以降のローカルの V3 のセッションで、権限のルールが当たらないパスの扱いを決めます。allow では、囲いの中のコマンドは、守られた場所と deny のルールが閉じた所を除いて読み書きできます。block では、Kiro を始めたフォルダ、道具のフォルダ、Git の設定、囲いの書き込み用のフォルダ、allow のルールが名指ししたパスだけを読めます。書けるのは、書き込み用のフォルダと、allow のルールが名指ししたパスだけです。IDE が、囲いの中のコマンドに fsMode をいつから当てるかは、kiro.dev に書かれていません。IDE について kiro.dev が fsMode に触れるのは、囲いに入れた stdio の MCP サーバーの文だけです（Kiro IDE 1.7.2 以降と Kiro CLI 3.10.0 以降、macOS と Linux、fsMode が block のとき）。kiro.dev は、permissions.yaml の fs_read と fs_write のルールが、囲いの中のコマンドの見える場所と書ける場所も形づくる（shape）と書いています。そのため、fs_read と fs_write の deny（秘密のファイルなど）は、サンドボックスが有効なときだけ、シェルのコマンドにも効くように作られています。パターンごとの細かい効き方は書かれていないので、承認タブの「kiro.dev に書かれていないこと」の手順で確かめてください。ルールがなくても、~/.ssh や ~/.aws/credentials などの資格情報は、囲いの中のコマンドから読めないように守られます（広い fs_read の allow を入れると、この守りが外れます）。' },
+      { title: 'グローバルとプロジェクト', body: 'グローバルで有効にしたサンドボックスが下限です。プロジェクトはオンにしたり強めたりできますが、弱めることはできません。組織が Enterprise Management で sandbox.required などを決めている場合は、それが利用者の設定より優先されます（CLI 3.7.0 以降の V3 のセッション、IDE 1.6.2 以降）。' },
       { title: '.kiroignore', body: 'gitignore と同じ書き方で、エージェントに読ませないファイルを決めます。プロジェクトの .kiroignore と、グローバルの ~/.kiro/settings/kiroignore があります。CLI V3 では、当たるファイルを直接読めなくし、検索の結果からも外します。IDE は kiroAgent.agentIgnoreFiles に .kiroignore を入れないと効きません。Web はまだ使えません。' },
       { title: 'ワークスペースの信頼', body: '信頼するまで、Kiro はそのワークスペースのカスタムエージェント、Steering、MCP サーバー、Skills、Workflows を読み込みません。シェルのコマンドと MCP のツールは、allow のルールがあっても毎回聞きます（deny は止めたまま）。信頼すると ~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml に workspaceTrusted が入ります。' },
       { title: 'Kiro の固定のルール', body: 'いつも拒否: ~/.kiro/settings/、.kiro/settings/、~/.kiro/workspace-roots/、どこの .kiroignore、入れた Power の mcp.json、Kiro の状態の場所への書き込み。いつも確認: .git/**、.vscode/**、**/*.code-workspace、.kiro と ~/.kiro の agents、hooks、workflows、powers への書き込み。どの範囲の allow でも外せません。' },
@@ -13343,7 +13684,7 @@ const APP_TABS = [
     howItWorks: [
       { title: 'inclusion の 4 つ', body: 'always（既定。front matter がないときも同じ）は、いつも読み込みます。fileMatch は fileMatchPattern（文字列か配列）に当たるファイルを扱うときだけ読み込みます。manual は、チャットで #ファイル名 と書いたときだけ読み込み、スラッシュコマンドにもなります。auto は、description が頼みごとに合うと自動で読み込みます。' },
       { title: 'front matter は先頭に', body: 'inclusion の front matter（--- で囲んだ YAML）は、ファイルのいちばん最初に置きます。前に空行があると効きません。' },
-      { title: '出どころ', body: 'グローバル（~/.kiro/steering/）はすべてのプロジェクトに、ワークスペース（.kiro/steering/）はそのプロジェクトに効き、すべて合わせて使います。組織から届く Steering（~/.kiro/cloud-cache/resolved/config/organization/steering/）は読み取り専用です。' },
+      { title: '出どころ', body: 'グローバル（~/.kiro/steering/）はすべてのプロジェクトに、ワークスペース（.kiro/steering/）はそのプロジェクトに効き、すべて合わせて使います。組織から届く Steering（~/.kiro/cloud-cache/resolved/config/organization/steering/）は読み取り専用です。CLI では、V3 のセッションにだけ届きます。' },
       { title: 'AGENTS.md', body: 'AGENTS.md は inclusion を持たず、いつも読み込まれます。' },
     ],
     files: ['~/.kiro/steering/*.md', '.kiro/steering/*.md', 'AGENTS.md'],
@@ -13373,18 +13714,20 @@ const APP_TABS = [
     heading: 'Skills: 必要なときに読み込む手順書',
     lead: 'スキルは SKILL.md を持つフォルダです。ふだんは名前と説明だけを読み、頼みごとが説明に合うと中身を読み込みます。',
     products: {
-      cli: { level: 'yes', text: 'グローバル（~/.kiro/skills/）とワークスペース（.kiro/skills/）のスキル。' },
-      ide: { level: 'yes', text: 'CLI と同じ。' },
-      web: { level: 'partial', text: 'リポジトリの .kiro/skills/ だけを読みます。' },
+      cli: { level: 'yes', text: 'グローバル（~/.kiro/skills/）とワークスペース（.kiro/skills/）のスキル。Kiro CLI 3.7.1 以降は、~/.agents/skills/ と .agents/skills/ も読みます。' },
+      ide: { level: 'yes', text: '~/.kiro/skills/ と .kiro/skills/ のスキル。.agents/skills/ を読むかは、kiro.dev に書かれていません。' },
+      web: { level: 'partial', text: 'リポジトリの .kiro/skills/ だけを読みます。.agents/skills/ を読むかは、kiro.dev に書かれていません。' },
       crew: { level: 'partial', text: 'Crew は ~/.kiro/crew/skills/ に自分のスキルを持ちます（Always-on / On-demand / Triggered）。' },
     },
     howItWorks: [
       { title: '3 つの段階', body: '起動のときは各スキルの name と description だけを読みます（Discovery）。頼みごとが description に合うと、手順の全文を読みます（Activation）。手順に沿って、必要なときだけスクリプトや参考のファイルを読みます（Execution）。' },
       { title: 'SKILL.md の front matter', body: 'name と description を front matter に書きます。front matter のない SKILL.md や、SKILL.md のないフォルダは、スキルとして読み込まれません。スラッシュコマンドはフォルダ名で呼ぶので、name はフォルダ名と同じにします。' },
+      { title: '置き場所と、同じ名前のとき', body: 'Kiro CLI 3.7.1 以降は、.kiro/skills/ のほかに、ワークスペースの .agents/skills/ と、ホームの ~/.agents/skills/ も読みます。同じ範囲の中に同じ名前のスキルがあると、.kiro/skills/ のものが勝ちます。範囲の間では、ワークスペースのスキルがグローバルのスキルに勝ちます。' },
     ],
-    files: ['~/.kiro/skills/<名前>/SKILL.md', '.kiro/skills/<名前>/SKILL.md'],
+    files: ['~/.kiro/skills/<名前>/SKILL.md', '.kiro/skills/<名前>/SKILL.md', '.agents/skills/<名前>/SKILL.md（Kiro CLI 3.7.1 以降）', '~/.agents/skills/<名前>/SKILL.md（Kiro CLI 3.7.1 以降）'],
     links: [
       { label: 'Agent Skills', url: DOCS.skills },
+      { label: 'スキルの置き場所と、同じ名前のとき（Skill scope）', url: DOCS.skillsScope },
       { label: 'SKILL.md の形', url: DOCS.skillsFormat },
       { label: 'Crew の Skills', url: DOCS.crewSkills },
     ],
@@ -13399,7 +13742,7 @@ const APP_TABS = [
         'front matter のない SKILL.md は読み込まれません。name はフォルダ名と同じにします。',
       ],
       effect: '頼みごとが description に合うと、エージェントがそのスキルの手順を読み込んで使います。',
-      needs: ['global', 'project'],
+      needs: ['global', 'project', 'agentsHome'],
     },
   },
   {
@@ -13481,7 +13824,7 @@ const APP_TABS = [
     id: 'cli-settings',
     title: 'CLI の設定（/settings）',
     heading: 'Kiro CLI の設定（/settings と cli.json）',
-    lead: 'Kiro CLI 3.6.0 の設定 146 項目と、/settings のメニュー 10 件を、説明、既定値、取りうる値、実際の動きつきで並べます。',
+    lead: 'Kiro CLI 3.10.0 の設定 152 項目と、/settings のメニュー 10 件を、説明、既定値、取りうる値、実際の動きつきで並べます。',
     products: {
       cli: { level: 'yes', text: '~/.kiro/settings/cli.json（グローバル）と、プロジェクトの .kiro/settings/cli.json（ワークスペース。--workspace で書く）。' },
       ide: { level: 'no', text: 'IDE は cli.json を使いません（IDE の設定タブを見てください）。' },
@@ -13491,7 +13834,7 @@ const APP_TABS = [
     howItWorks: [
       { title: 'グローバルとワークスペース', body: '/settings と kiro-cli settings は ~/.kiro/settings/cli.json に書きます。--workspace を付けるとプロジェクトの .kiro/settings/cli.json に書き、ワークスペースの値が優先されます。範囲が「グローバルのみ」の項目は、ワークスペースでは上書きできません。' },
       { title: 'ファイルの形', body: 'cli.json は平らな JSON で、キーは chat.defaultModel のような点区切りの文字列のまま入ります。テーマだけは ~/.kiro/settings/kiro_cli_theme.json に入ります。' },
-      { title: '説明のない項目', body: 'CLI 3.6.0 の一覧にあって kiro.dev の設定のページにない 67 項目には「kiro.dev に説明なし（CLI 3.6.0 の説明より）」と出します。' },
+      { title: '説明のない項目', body: 'CLI 3.10.0 の一覧にあって kiro.dev の設定のページにない 71 項目には「kiro.dev に説明なし（CLI 3.10.0 の説明より）」と出します。' },
       { title: '値の検査', body: '型や選択肢に合わない値は保存できません。キー割り当ての正しくない値は、Kiro が既定に戻すだけなので警告にします。知らないキーは警告を出し、保存しても消しません（このアプリの決め事）。' },
     ],
     files: ['~/.kiro/settings/cli.json', '.kiro/settings/cli.json', '~/.kiro/settings/kiro_cli_theme.json'],
@@ -13714,7 +14057,7 @@ const APP_TABS = [
     heading: '管理者の設定（読み取り専用）',
     lead: '組織の管理者が配る設定です。managed-settings.json と Enterprise Management の状態を、読み取り専用で表示します。',
     products: {
-      cli: { level: 'yes', text: 'managed-settings.json を読みます。Enterprise Management は CLI 3.1.0 以降。' },
+      cli: { level: 'yes', text: 'managed-settings.json を読みます。Enterprise Management は CLI 3.1.0 以降。ファイル、シェル、MCP の組織のルールは、V3 のセッションだけで効きます。' },
       ide: { level: 'yes', text: 'CLI と同じ managed-settings.json を読みます。Enterprise Management は IDE 1.4.154 以降。' },
       web: { level: 'partial', text: 'Enterprise Management のうち、model_use、apikey_create、web_search など Kiro のサービスが決めるルールは Web にも効きます。ファイル、シェル、MCP のクライアント側のルールが Web に効くかは、公式の文書に載っていません。managed-settings.json は端末に置くファイルなので、Web は読みません（推定）。' },
       crew: { level: 'partial', text: 'Crew は自分の組織の上限（Governance ceiling）を持ちます。Kiro Crew LTS は、さらに Enterprise Management のルールと設定を起動時に取得して適用します。通常版の Crew が Enterprise Management を適用するかと、Crew と managed-settings.json の関係は、公式の文書に載っていません。' },
@@ -13722,10 +14065,10 @@ const APP_TABS = [
     howItWorks: [
       { title: 'managed-settings.json', body: '端末の OS で守られた場所（macOS は /Library/Application Support/Kiro/、Windows は C:\\ProgramData\\Kiro\\、Linux は /etc/kiro/）に、管理者が置く JSON です。IDE と CLI が同じファイルを読みます。ファイルが無い端末は、管理者のルールが置かれていないだけで、普通です。C:\\ProgramData\\Kiro\\ に pool フォルダーだけがあるときは、Kiro 自身が作る内部フォルダーで、管理者のファイルではないと思われます（用途は公式に記載なし）。WSL の Kiro は WSL の中の /etc/kiro/ を読み、Windows の ProgramData は WSL に効きません。' },
       { title: '利用者の設定より優先', body: '管理者のルールは deny と ask だけで、allow は書けません。管理者の deny は利用者の allow があっても止め、管理者の ask は利用者の allow があっても確認を出します。allow を含むファイル、知らないフィールド、壊れた JSON は、ファイル全体が拒否され、Kiro はすべてのツールを止めます。' },
-      { title: 'Enterprise Management', body: 'AWS のコンソールで決めたルール、設定、ファイルが、Kiro のサービスから IDE、CLI、Web に届きます。ルールと設定は約 5 分ごと（クライアントを再起動すると、すぐ）に、ファイル（Steering、Skills、Powers）は次にセッションが始まるときに 1 回届きます。managed-settings.json と Enterprise Management は別の仕組みで、両方あれば両方が効き、どちらかの deny が勝ちます（公式 FAQ）。このアプリは ~/.kiro/enterprise-management の製品と状態だけを出し、プロファイルの ARN は出しません。' },
-      { title: 'Enterprise Management の強制（サービス側とクライアント側）', body: '強制のしかたは大きく 2 種類あります。サービス側（model_use、apikey_create、web_search。web_fetch は検索結果に対してだけ）は、Kiro のサービスが決めるので、どのクライアントでも守られます。クライアント側（mcp、fs_read、fs_write、shell）は、CLI 3.1.0 以降、IDE 1.4.154 以降、Crew LTS が守ります。端末の管理者権限を持つ人は、クライアント側のルールを回避できます。ローカルのサンドボックスの sandbox.* も端末で守る仕組みなので、同じです。' },
+      { title: 'Enterprise Management', body: 'AWS のコンソールで決めたルール、設定、ファイルが、Kiro のサービスから IDE、CLI、Web に届きます。ルールと設定は約 5 分ごと（クライアントを再起動すると、すぐ）に、ファイル（Steering、Skills、Powers）は次にセッションが始まるときに 1 回届きます。CLI では、ファイルは V3 のセッションにだけ届きます。V2 のセッションは、組織の設定を Kiro CLI の起動のときにだけ読みます。managed-settings.json と Enterprise Management は別の仕組みで、両方あれば両方が効き、どちらかの deny が勝ちます（公式 FAQ）。このアプリは ~/.kiro/enterprise-management の製品と状態だけを出し、プロファイルの ARN は出しません。' },
+      { title: 'Enterprise Management の強制（サービス側とクライアント側）', body: '強制のしかたは大きく 2 種類あります。サービス側（model_use、apikey_create、web_search、検索結果に対する web_fetch）は、Kiro のサービスが決めるので、どのクライアントでも守られます。サービスは、許すか拒否するかだけを決め、確認は出しません。ask の確認を出すのは、クライアント側のルールを守るクライアントです。CLI の V2 のセッションでは、ask のルールが当たる操作は、確認なしで動きます。クライアント側（mcp、fs_read、fs_write、shell、ページを取るツールに対する web_fetch）は、CLI 3.1.0 以降、IDE 1.4.154 以降、Crew LTS が守ります。CLI では、V3 のセッションだけが守ります。手元の対話なしの実行（--no-interactive）は、何も指定しなければ V2 で始まるので、守られません。V2 を止めるには、端末の managed-settings.json で cli_v2.enabled を false にします。端末の管理者権限を持つ人は、クライアント側のルールを回避できます。ローカルのサンドボックスの sandbox.* と sandbox_network も端末で守る仕組みなので、同じです。CLI 3.7.0 以降の V3 のセッション、IDE 1.6.2 以降が要ります。' },
       { title: 'Enterprise Management を使える範囲', body: 'us-east-1 と eu-central-1 の Kiro プロファイルで使えます。新しく作ったプロファイルでは有効で、既存のプロファイルは、Kiro の Settings ページの Migrate to the new experience で移行すると有効になります。ID ソースは IAM Identity Center、Okta、Microsoft Entra ID です。~/.kiro/enterprise-management が無いことと、組織が使っていないことの関係は、公式の文書に載っていません。' },
-      { title: '組織の Steering', body: '組織から届く Steering（~/.kiro/cloud-cache/resolved/config/organization/steering/）は読み取り専用です。' },
+      { title: '組織の Steering', body: '組織から届く Steering（~/.kiro/cloud-cache/resolved/config/organization/steering/）は読み取り専用です。CLI では、V3 のセッションにだけ届きます。' },
     ],
     files: ['macOS: /Library/Application Support/Kiro/managed-settings.json', 'Windows: C:\\ProgramData\\Kiro\\managed-settings.json', 'Linux: /etc/kiro/managed-settings.json', '~/.kiro/enterprise-management/*/entry.json'],
     links: [
@@ -13733,6 +14076,7 @@ const APP_TABS = [
       { label: 'サインインの制御', url: DOCS.managedSignIn },
       { label: 'Enterprise Management', url: DOCS.enterpriseManagement },
       { label: 'Enterprise Management の強制の状態', url: DOCS.emEnforcement },
+      { label: '組織の統制とハーネス（V3 と V2）', url: DOCS.cliAgentHarnessOrg },
       { label: '範囲（administration）', url: DOCS.permissionsScopes },
     ],
     group: 'reference',
@@ -14260,8 +14604,8 @@ function secretToggle(onChange) {
 
 const APP_STATE = {
   os: 'wsl',
-  sources: { global: null, project: null, crew: null },
-  scans: { global: null, project: null, crew: null },
+  sources: { global: null, project: null, crew: null, agentsHome: null },
+  scans: { global: null, project: null, crew: null, agentsHome: null },
   single: { managed: null, ideUser: null },
   // 「この端末には managed-settings.json が無い」という利用者の申告（画面の中だけの状態。ファイルは書かない）
   managedAbsent: false,
@@ -14326,7 +14670,7 @@ function hasUnsavedEdits() {
   return false;
 }
 
-/** ルート（global / project / crew / single）の読み込み結果。 */
+/** ルート（global / project / crew / agentsHome / single）の読み込み結果。 */
 function rootScan(root) {
   return APP_STATE.scans[root] || null;
 }
@@ -14339,7 +14683,7 @@ function canPickDirectory() {
 /** 読み込んだファイルをすべて並べる（バックアップの一覧と概要で使う）。 */
 function allEntries() {
   const out = [];
-  for (const root of ['global', 'project', 'crew']) {
+  for (const root of ['global', 'project', 'crew', 'agentsHome']) {
     const s = APP_STATE.scans[root];
     if (s) for (const f of s.files) out.push(f);
   }
@@ -14546,6 +14890,7 @@ function entryDisplayPath(entry) {
   if (!entry) return '';
   if (entry.root === 'global') return `~/.kiro/${entry.path}`;
   if (entry.root === 'crew') return `~/.kiro/crew/${entry.path}`;
+  if (entry.root === 'agentsHome') return `~/.agents/${entry.path}`;
   if (entry.root === 'project') return `<プロジェクト>/${entry.path}`;
   return entry.path;
 }
@@ -14734,7 +15079,7 @@ function guideMeter(relevance) {
  * 関係するタブの札は押すとそのタブに移る（actions.goTo）。
  * opts なし（ページの帯の中）: 優先度、影響、関連度、製品、関係するページをすべて出す。
  * opts.short（見出しの横）: 優先度と影響の札だけ。
- * opts.compact（項目の行）: 影響の札だけを出し、残りは「関連」を押すと出る（開閉は覚えない）。
+ * opts.compact（項目の行）: 影響の札だけを出し、残りは「関連を見る」を押すと出る（開閉は覚えない）。
  */
 function guideBadges(guide, actions, opts = {}) {
   const impact = GUIDE_IMPACTS[guide.impact] || GUIDE_IMPACTS.display;
@@ -14759,7 +15104,7 @@ function guideBadges(guide, actions, opts = {}) {
   ];
   if (!opts.compact) return el('span', { ...data, class: 'guide-badges' }, priorityBadge, impactBadge, rest);
   const more = el('span', { class: 'guide-more-body', hidden: true }, priorityBadge, rest);
-  const toggle = el('button', { type: 'button', class: 'link-button guide-more-toggle', 'data-guide-more': '1', 'aria-expanded': 'false' }, '関連');
+  const toggle = el('button', { type: 'button', class: 'link-button guide-more-toggle', 'data-guide-more': '1', 'aria-expanded': 'false' }, '関連を見る');
   toggle.addEventListener('click', () => {
     more.hidden = !more.hidden;
     toggle.setAttribute('aria-expanded', String(!more.hidden));
@@ -14873,6 +15218,7 @@ const FRAME_NEED_LABELS = {
   crew: 'Crew（~/.kiro/crew）',
   managed: '管理者の設定（managed-settings.json）',
   ideUser: 'IDE のユーザー設定（settings.json）',
+  agentsHome: 'ホームの ~/.agents',
 };
 
 /** 対応製品の表。 */
@@ -15124,7 +15470,8 @@ function layoutPlaceBox(place, rows, states, anyLoaded, onPick) {
   const open = LAYOUT_UI.place === place.id;
   const names = [];
   place.names.forEach((n, i) => {
-    if (i) names.push(' ');
+    // かっこ（plain）の前後は、広げない空白にする
+    if (i) names.push(n.plain || place.names[i - 1].plain ? el('span', { class: 'layout-name-tight' }, ' ') : ' ');
     if (n.plain) names.push(n.plain);
     else names.push(el('code', { class: `layout-name${n.rows.every((id) => layoutIsGone(states[id])) ? ' is-missing' : ''}` }, n.text));
   });
@@ -15395,7 +15742,7 @@ const SWITCH_STATE = new Map();
 /**
  * 切り替えを作る。
  * items: [{ id, label, section, body }]。section は中身の data-section（欄へ飛ぶ先の名前）。body は要素か要素の配列。
- * opts: { label: ボタンの列の名前（aria-label）, initial: 初めに出す id }。
+ * opts: { label: ボタンの列の名前（aria-label）, initial: 初めに出す id, pinned: ボタンの列のすぐ下に置き、どの切り替えでも出したままにする要素 }。
  */
 function switcher(key, items, opts = {}) {
   const ids = items.map((it) => it.id);
@@ -15409,6 +15756,7 @@ function switcher(key, items, opts = {}) {
       items.map((it) => el('button', { type: 'button', class: 'switch-btn', 'data-switch': it.id, 'aria-pressed': String(it.id === current), on: { click: () => switchShow(root, it.id) } }, it.label)),
     ),
   );
+  if (opts.pinned) root.appendChild(opts.pinned);
   for (const it of items) root.appendChild(el('section', { class: 'switch-pane', 'data-pane': it.id, 'data-section': it.section, hidden: it.id !== current }, it.body));
   return root;
 }
@@ -15711,7 +16059,7 @@ function renderAgentsView(actions) {
 }
 
 // ---- src/ui/views/approval.js ----
-// 「承認を減らす」: 上に今の状態、その下に 5 つの切り替え（選んで減らす = 逆引き / 段階で選ぶ = 3 段階の提案 / 試す = 試し判定 / 今のルール = 範囲ごとのルールの表 / しくみ = 効果ごとの影響・図・製品ごとの権限モード）。
+// 「承認を減らす」: 上に 5 つの切り替えのボタン、そのすぐ下に今の状態（どの切り替えでも見える）、その下に切り替えた中身（選んで減らす = 逆引き / 段階で選ぶ = 3 段階の提案 / 試す = 試し判定 / 今のルール = 範囲ごとのルールの表 / しくみ = 効果ごとの影響・図・製品ごとの権限モード）。
 
 
 
@@ -16292,7 +16640,7 @@ function renderApprovalView(actions) {
   return el(
     'div',
     { class: 'approval-view' },
-    aprStatus(actions),
+    // 切り替えのボタンの列を先頭に置き、そのすぐ下に「今の状態」を出したままにする。切り替えた中身は「今の状態」の下から始まる
     switcher(
       'approval',
       [
@@ -16302,7 +16650,7 @@ function renderApprovalView(actions) {
         { id: 'rules', label: '今のルール', section: 'approval-rules', body: aprRules() },
         { id: 'how', label: 'しくみ', section: 'approval-how', body: [aprItemGuide(actions), aprFlowDiagram(), aprModes()] },
       ],
-      { label: '承認を減らすの切り替え', initial: 'select' },
+      { label: '承認を減らすの切り替え', initial: 'select', pinned: aprStatus(actions) },
     ),
   );
 }
@@ -16323,7 +16671,7 @@ function renderApprovalView(actions) {
 function renderBackupView(actions) {
   const statusEl = el('div', { class: 'save-status', 'aria-live': 'polite' });
   const rows = [];
-  for (const root of ['global', 'project', 'crew']) {
+  for (const root of ['global', 'project', 'crew', 'agentsHome']) {
     const scan = APP_STATE.scans[root];
     if (!scan) continue;
     for (const f of scan.files) {
@@ -16342,7 +16690,7 @@ function renderBackupView(actions) {
       }
     }
   }
-  const any = APP_STATE.scans.global || APP_STATE.scans.project || APP_STATE.scans.crew;
+  const any = APP_STATE.scans.global || APP_STATE.scans.project || APP_STATE.scans.crew || APP_STATE.scans.agentsHome;
   return el(
     'div',
     { class: 'backup-view' },
@@ -16450,6 +16798,7 @@ function secFixed() {
     ruleTableView(KIRO_FIXED_RULES),
     el('h4', null, '信頼していないワークスペースで足されるもの'),
     ruleTableView(KIRO_UNTRUSTED_RULES),
+    el('p', null, el('code', null, '.agents/skills'), ' への書き込みを確認するのは、Kiro CLI 3.7.1 以降です。'),
   );
 }
 
@@ -16637,6 +16986,7 @@ function checksArgs() {
     globalScan: APP_STATE.scans.global,
     projectScan: APP_STATE.scans.project,
     crewScan: APP_STATE.scans.crew,
+    agentsHomeScan: APP_STATE.scans.agentsHome,
     managedEntry: APP_STATE.single.managed ? APP_STATE.single.managed.entry : null,
     managedAbsent: APP_STATE.managedAbsent,
     ideUserEntry: APP_STATE.single.ideUser ? APP_STATE.single.ideUser.entry : null,
@@ -16713,7 +17063,7 @@ function renderChecksView(actions) {
 }
 
 // ---- src/ui/views/cli-settings.js ----
-// 「CLI の設定（/settings）」: 146 項目を分類ごとに出し、cli.json をフォームで直す。メニュー 10 件の説明。
+// 「CLI の設定（/settings）」: 152 項目を分類ごとに出し、cli.json をフォームで直す。メニュー 10 件の説明。
 // 書き込み先はグローバル（~/.kiro/settings/cli.json）かワークスペース（.kiro/settings/cli.json）。
 
 
@@ -16760,6 +17110,7 @@ function cliHint(setting) {
   if (t.kind === 'number') return `数（${t.min !== undefined ? `${t.min} 以上` : ''}${t.max !== undefined ? ` ${t.max} 以下` : ''}${t.decimals !== undefined ? `、小数は ${t.decimals} 桁まで` : ''}）`;
   if (t.kind === 'enum') return `次のどれか: ${(t.values || []).map((v) => JSON.stringify(v)).join(' / ')}`;
   if (t.kind === 'array' || t.kind === 'object' || t.kind === 'spinnerVerbs') return 'JSON で書く';
+  if (t.kind === 'stringOrObject') return 'JSON のオブジェクトか文字';
   return '文字';
 }
 
@@ -16925,7 +17276,7 @@ function renderCliSettingsView(actions) {
       el('div', { class: 'toolbar save-bar' }, saveBtn, saveNote, writeStopNote('cli-settings')),
       statusEl,
     ),
-    unknown.length ? el('section', { class: 'card', 'data-section': 'cli-unknown' }, el('h3', null, '一覧にないキー'), el('p', null, 'Kiro CLI 3.6.0 の一覧にないキーです。つづりを確かめてください。保存しても消さずに残します。'), table(['キー', '値'], unknown.map((k) => [el('code', null, k), el('code', null, showValue(st.data[k]))]))) : null,
+    unknown.length ? el('section', { class: 'card', 'data-section': 'cli-unknown' }, el('h3', null, '一覧にないキー'), el('p', null, 'Kiro CLI 3.10.0 の一覧にないキーです。つづりを確かめてください。保存しても消さずに残します。'), table(['キー', '値'], unknown.map((k) => [el('code', null, k), el('code', null, showValue(st.data[k]))]))) : null,
     el('section', { class: 'card', 'data-section': 'cli-settings' }, el('h3', null, `項目の一覧（${CLI_SETTINGS.length} 項目）`), groups),
     ladderDiagram(
       'cli-scopes',
@@ -17259,7 +17610,7 @@ function renderIdeView(actions) {
 }
 
 // ---- src/ui/views/load.js ----
-// 「読み込み」: 上から OS の選択と「サンプルで試す」 → 5 行（グローバル、プロジェクト、Crew、IDE のユーザー設定、管理者の設定）
+// 「読み込み」: 上から OS の選択と「サンプルで試す」 → 6 行（グローバル、プロジェクト、Crew、IDE のユーザー設定、管理者の設定、ホームの ~/.agents）
 // → 「場所が分からないとき」「このブラウザでできること」（たたむ） → 読み込み元の表。
 // 行は 名前 | 状態の札 | 1 文の注意とボタン。フォルダを選ぶ、フォルダを読む、ファイルを選ぶ、の入口はすべて行の中にある。
 // フォルダを選べるブラウザでは、「フォルダを読む」欄と絶対パスの説明を、行ごとの折りたたみ（load:more-<行の id>）に入れる。
@@ -17304,6 +17655,7 @@ function loadBrowserInfo() {
       { class: 'browser-notes' },
       el('li', null, 'Chrome と Edge: フォルダを選ぶと、ブラウザが読み書きの許可を聞きます。「許可する」を押してください。'),
       el('li', { 'data-note': 'home-folder' }, 'Chrome と Edge は、安全のための仕組みで、ホームフォルダー（例 /home/<名前>、C:\\Users\\<名前>）そのものを選ばせません。グローバルは、その中の .kiro フォルダーを選んでください。'),
+      el('li', { 'data-note': 'agents-home' }, 'ホームの ~/.agents（Skills）も、ホームフォルダーの中の .agents フォルダーを選びます。このフォルダーを「フォルダを選ぶ」で選べるかは、確認できていません。選べないときは、その行の「フォルダを読む（読み取り専用）」欄を使ってください。'),
       el('li', null, 'Safari: 読み取り専用モードになります（フォルダの読み書きの機能がないため）。'),
       el('li', null, 'Windows の Edge から WSL の ~/.kiro（\\\\wsl$ のホーム直下のドットフォルダ）は開けません。WSL の中の Chrome でこのファイルを開いてください。'),
       el('li', null, 'ブラウザは ~/.config、%APPDATA%、~/Library、/etc などのフォルダを選ばせません。その中のファイル（IDE のユーザー設定、管理者の設定）は、上の行の「ファイルを選ぶ」で読んでください（読み取り専用）。'),
@@ -17312,11 +17664,12 @@ function loadBrowserInfo() {
 }
 
 // 未読み込みの札の文（状況が分かるように）
-const LOAD_NOT_LOADED_LABEL = { ideUser: 'まだ（ファイルを選んでください）', managed: 'まだ（任意・無い端末もあります）' };
+const LOAD_NOT_LOADED_LABEL = { ideUser: 'まだ（ファイルを選んでください）', managed: 'まだ（任意・無い端末もあります）', agentsHome: 'まだ（任意）' };
 
 /**
- * 5 つの読み込み元が読み込み済みか（上の帯の「読み込み N / 5」と、読み込みの 5 行で使う。並びは行の順）。
+ * 6 つの読み込み元が読み込み済みか（上の帯の「読み込み N / 6」と、読み込みの 6 行で使う。並びは行の順）。
  * 戻り値: [{ id, label, loaded, sub }]。Crew は ~/.kiro の crew/ から読めた分も読み込み済みに数える。
+ * 6 行目（ホームの ~/.agents）は、Kiro CLI 3.7.1 以降が読む ~/.agents/skills/ の入口（読むだけ）。
  */
 function loadSourceStates() {
   const g = APP_STATE.scans.global;
@@ -17327,6 +17680,7 @@ function loadSourceStates() {
     { id: 'crew', label: 'Crew', loaded: !!APP_STATE.scans.crew || crewInGlobal, sub: !APP_STATE.scans.crew && crewInGlobal ? '~/.kiro の crew/ から' : null },
     { id: 'ideUser', label: 'IDE のユーザー設定', loaded: !!APP_STATE.single.ideUser, sub: null },
     { id: 'managed', label: '管理者の設定', loaded: !!APP_STATE.single.managed, sub: null },
+    { id: 'agentsHome', label: 'ホームの ~/.agents（Skills）', loaded: !!APP_STATE.scans.agentsHome, sub: null },
   ];
 }
 
@@ -17361,7 +17715,7 @@ function loadRowInfo(id) {
   return scan ? `読み込み済み: ${scan.label || '(名前なし)'}（ファイル ${scan.files.filter((f) => f.status !== 'missing').length} 個${scan.writable ? '、書き込みできる' : '、読み取り専用'}）` : null;
 }
 
-// 5 行の 1 行: 名前 | 状態の札 | 1 文の注意とボタン
+// 6 行の 1 行: 名前 | 状態の札 | 1 文の注意とボタン
 function loadRow(s, attrs, main) {
   const info = loadRowInfo(s.id);
   return el(
@@ -17381,6 +17735,7 @@ function loadRow(s, attrs, main) {
 
 // フォルダの行のボタン: 「フォルダを選ぶ」（選べるブラウザだけ）と「フォルダを読む」欄（読み取り専用）。
 // フォルダを選べるブラウザでは、「フォルダを読む」欄と opts.more（行ごとの長い説明）を、閉じた折りたたみに入れる。
+// 折りたたみの見出しは、opts.moreSummary があればその文字（6 行目）。なければ、opts.more があるとき「ほかの読み方と、絶対パスの説明」。
 // 選べないブラウザでは「フォルダを読む」欄が唯一の入口なので、たたまずに出す。
 function loadFolderButtons(s, actions, sdp, opts = {}) {
   const pick = sdp
@@ -17398,7 +17753,7 @@ function loadFolderButtons(s, actions, sdp, opts = {}) {
     'div',
     { class: 'load-row-buttons' },
     pick,
-    fold(`load:more-${s.id}`, { summary: opts.more ? 'ほかの読み方と、絶対パスの説明' : 'ほかの読み方', class: 'load-more', attrs: { 'data-load-more': s.id } }, dir, opts.more || null),
+    fold(`load:more-${s.id}`, { summary: opts.moreSummary || (opts.more ? 'ほかの読み方と、絶対パスの説明' : 'ほかの読み方'), class: 'load-more', attrs: { 'data-load-more': s.id } }, dir, opts.more || null),
   );
 }
 
@@ -17460,7 +17815,7 @@ function loadProjectPath(actions) {
   ];
 }
 
-// 5 行（グローバル、プロジェクト、Crew、IDE のユーザー設定、管理者の設定）
+// 6 行（グローバル、プロジェクト、Crew、IDE のユーザー設定、管理者の設定、ホームの ~/.agents）
 function loadRows(actions, sdp) {
   const hint = (attrs, ...text) => el('p', { ...attrs, class: 'load-row-hint muted small' }, ...text);
   const main = {
@@ -17473,6 +17828,8 @@ function loadRows(actions, sdp) {
     crew: (s) => [hint(null, 'Kiro Crew を使うときだけ選びます（グローバルを読むと、中の crew/ も読みます）。'), loadFolderButtons(s, actions, sdp)],
     ideUser: (s) => [hint({ 'data-load-hint': 'single-file' }, 'フォルダではなく、ファイル（settings.json）を選びます。'), loadSingleExtra('ideUser', actions, s.loaded)],
     managed: (s) => [hint({ 'data-load-hint': 'single-file' }, 'ファイル（managed-settings.json）を選びます。ファイルが無い端末では飛ばして構いません。'), loadSingleExtra('managed', actions, s.loaded)],
+    // 6 行目は 1 行の形（札とボタンだけ）。文は、行の折りたたみの中に入れる（1280×900 の最初の画面に、できるだけ収めるため）
+    agentsHome: (s) => [loadFolderButtons(s, actions, sdp, { more: hint({ 'data-load-hint': 'agents-folder' }, 'Kiro CLI 3.7.1 以降が読む ~/.agents/skills/ を使うときだけ選びます。ホームフォルダーでなく、中の .agents フォルダーを選びます。'), moreSummary: 'ほかの読み方と、選ぶフォルダの説明' })],
   };
   const sections = { project: 'project-path', ideUser: 'load-ideUser', managed: 'load-managed' };
   return el(
@@ -17484,9 +17841,9 @@ function loadRows(actions, sdp) {
 
 // 読み込み元の表（読み込み元、名前、書き込み）
 function loadRootsCard() {
-  const rows = ['global', 'project', 'crew'].map((r) => {
+  const rows = ['global', 'project', 'crew', 'agentsHome'].map((r) => {
     const s = APP_STATE.scans[r];
-    const label = { global: 'グローバル（~/.kiro）', project: 'プロジェクト', crew: 'Crew（~/.kiro/crew）' }[r];
+    const label = { global: 'グローバル（~/.kiro）', project: 'プロジェクト', crew: 'Crew（~/.kiro/crew）', agentsHome: 'ホームの ~/.agents' }[r];
     return [label, s ? s.label || '(名前なし)' : '未読み込み', s ? (s.writable ? '書き込みできる' : '読み取り専用（保存はダウンロード）') : '—'];
   });
   return el('section', { class: 'card', 'data-section': 'load-roots' }, el('h3', null, '読み込み元'), table(['読み込み元', '名前', '書き込み'], rows));
@@ -17655,7 +18012,7 @@ function renderPowersView(actions) {
 }
 
 // ---- src/ui/views/skills.js ----
-// 「Skills」: スキルの一覧（名前、説明、読み込まれるか）と、SKILL.md の直接編集。
+// 「Skills」: スキルの一覧（名前、場所（4 つ: ~/.kiro/skills/、~/.agents/skills/、.kiro/skills/、.agents/skills/）、説明、読み込まれるか）と、SKILL.md の直接編集。
 
 
 
@@ -17663,22 +18020,31 @@ function renderPowersView(actions) {
 
 
 
+
+// 「場所」の列の文（範囲と、置き場所のフォルダ）
+// [範囲, （フォルダ）]。画面では、この 2 つの間でだけ折り返す
+const SKILL_PLACE_LABELS = {
+  'global:kiro': ['グローバル', '（~/.kiro/skills/）'],
+  'global:agents': ['グローバル', '（~/.agents/skills/）'],
+  'project:kiro': ['プロジェクト', '（.kiro/skills/）'],
+  'project:agents': ['プロジェクト', '（.agents/skills/）'],
+};
 
 function renderSkillsView(actions) {
-  const sk = loadSkills(APP_STATE.scans.global, APP_STATE.scans.project);
+  const sk = loadSkills(APP_STATE.scans.global, APP_STATE.scans.project, APP_STATE.scans.agentsHome);
   const rows = sk.items.map((s) => [
-    el('code', null, s.folder),
+    el('code', { class: 'code-word' }, s.folder),
     s.name,
-    s.source === 'project' ? 'プロジェクト' : 'グローバル',
+    [el('span', { 'data-skill-place': `${s.source}:${s.dir}` }, SKILL_PLACE_LABELS[`${s.source}:${s.dir}`][0], el('span', { class: 'skill-place-dir' }, SKILL_PLACE_LABELS[`${s.source}:${s.dir}`][1])), s.shadowedBy ? el('div', { 'data-skill-shadowed': s.shadowedBy }, badge('同じ名前は .kiro/skills/ が勝つ', 'info')) : null],
     s.description || el('span', { class: 'muted' }, '（なし）'),
-    el('code', null, s.slashCommand),
+    el('code', { class: 'code-word' }, s.slashCommand),
     [s.loaded ? badge('読み込まれる', 'ok') : badge('読み込まれない', 'error'), s.errors.map((e) => note('error', e.message)), s.warnings.map((e) => note('warn', e.message)), s.notes.map((e) => note('info', e.message))],
   ]);
-  const files = [APP_STATE.scans.global, APP_STATE.scans.project].flatMap((scan) => (scan ? scan.files.filter((f) => f.category === 'skills' && f.status !== 'missing') : []));
+  const files = [APP_STATE.scans.global, APP_STATE.scans.agentsHome, APP_STATE.scans.project].flatMap((scan) => (scan ? scan.files.filter((f) => f.category === 'skills' && f.status !== 'missing') : []));
   return el(
     'div',
     { class: 'skills-view' },
-    el('section', { class: 'card', 'data-section': 'skills' }, el('h3', null, `スキルの一覧（${sk.items.length} 個）`), sk.items.length ? table(['フォルダ', 'name', '場所', 'description（使う場面）', '呼び方', '状態'], rows) : el('p', { class: 'muted' }, 'スキルはありません（ファイルを読み込むと出ます）。')),
+    el('section', { class: 'card', 'data-section': 'skills' }, el('h3', null, `スキルの一覧（${sk.items.length} 個）`), sk.items.length ? table(['フォルダ', 'name', '場所', 'description（使う場面）', '呼び方', '状態'], rows, { class: 'skills-table' }) : el('p', { class: 'muted' }, 'スキルはありません（ファイルを読み込むと出ます）。')),
     itemGuideSection(['name', 'description'].map((k) => ({ label: el('code', null, k), guide: itemGuide('skills', k) })), actions),
     el('section', { class: 'card' }, el('h3', null, 'SKILL.md'), files.length ? files.map((f) => fileCard(f)) : el('p', { class: 'muted' }, 'ありません。')),
     flowDiagram(
@@ -17709,8 +18075,11 @@ function renderSkillsView(actions) {
 // 行の状態 → 札の色（plain は色なし）
 const STATUS_BADGE_KINDS = { ok: 'ok', attention: 'warn', unloaded: 'info', declared: 'info', plain: 'plain' };
 
+// 値の札。長い値は CSS が右の端を「…」で省くので、全部の字を title に入れておく
 function statusRowBadge(text, state) {
-  return badge(text, STATUS_BADGE_KINDS[state] || 'plain');
+  const b = badge(text, STATUS_BADGE_KINDS[state] || 'plain');
+  b.title = text;
+  return b;
 }
 
 // 読み込む前の案内
@@ -17766,17 +18135,20 @@ function statusRow(productId, row, actions) {
   );
 }
 
-// 次にやること: 要確認があれば「気を付ける点」へ、要確認がなく未読み込みがあれば「読み込み」へ、どちらもなければ「承認を減らす」の逆引きへ
+// 次にやること: 要確認があれば「気を付ける点」へ、要確認がなく未読み込みがあれば「読み込み」へ（青い箱。未読み込みの項目の名前をリンクで並べる）、どちらもなければ「承認を減らす」の逆引きへ
 function statusNextStep(actions) {
   const checks = checksCurrent();
   const step = productNextStep(checks);
   const attention = checks.filter((c) => c.status === 'attention');
   if (step.kind === 'load') {
+    // 未読み込みの項目の名前をリンクで並べる（押すと、気を付ける点のその行が開く。要確認のときのリンクと同じ動き）
+    const unloaded = checks.filter((c) => c.status === 'unloaded');
     return el(
       'section',
       { class: 'next-step next-step-load', 'data-section': 'next-step', 'data-attention': '0', 'data-unloaded': String(step.unloaded) },
       el('strong', { class: 'next-step-title' }, '次にやること'),
       el('span', null, `要確認はありません（読み込んだ範囲）。未読み込みが ${step.unloaded} 件あります。先に読み込みます。`),
+      unloaded.map((c) => el('button', { type: 'button', class: 'link-button', 'data-goto-check': c.id, on: { click: () => actions.goTo('checks', `check-${c.id}`, { open: true }) } }, `${checks.indexOf(c) + 1}. ${c.title}`)),
       el('span', { class: 'next-step-spacer' }),
       el('button', { type: 'button', class: 'primary', 'data-goto': 'load', on: { click: () => actions.goTo('load') } }, '読み込みを開く'),
     );
@@ -18114,7 +18486,7 @@ function appCloseLoadMessages() {
   appRenderPanel(APP_UI.current);
 }
 
-// 上の帯の「読み込み N / 5」と、メニューの「気を付ける点」の札（要確認の数。0 なら出さない）
+// 上の帯の「読み込み N / 6」と、メニューの「気を付ける点」の札（要確認の数。0 なら出さない）
 function appUpdateChrome() {
   const states = loadSourceStates();
   if (APP_UI.loadPill) APP_UI.loadPill.textContent = `読み込み ${states.filter((x) => x.loaded).length} / ${states.length}`;
@@ -18250,7 +18622,7 @@ async function appLoadSource(root, source) {
   APP_STATE.sources[root] = source;
   APP_STATE.scans[root] = scan;
   APP_STATE.loadedSample = false;
-  appMessage('ok', `${{ global: 'グローバル（~/.kiro）', project: 'プロジェクト', crew: 'Crew' }[root]}を読み込みました: ${scan.label || '(名前なし)'}（ファイル ${scan.files.filter((f) => f.status !== 'missing').length} 個${source.writable ? '' : '、読み取り専用'}）`);
+  appMessage('ok', `${{ global: 'グローバル（~/.kiro）', project: 'プロジェクト', crew: 'Crew', agentsHome: 'ホームの ~/.agents' }[root]}を読み込みました: ${scan.label || '(名前なし)'}（ファイル ${scan.files.filter((f) => f.status !== 'missing').length} 個${source.writable ? '' : '、読み取り専用'}）`);
   stateChanged();
   return { files: scan.files.filter((f) => f.status !== 'missing').length, writable: !!source.writable };
 }
@@ -18318,8 +18690,8 @@ async function appLoadSample() {
   APP_STATE.projectPath = SAMPLE_PROJECT_PATH;
   await appComputeHash();
   const files = buildSampleFiles(APP_STATE.wsHashComputed);
-  APP_STATE.sources = { global: new MemorySource(files.global, { label: '.kiro' }), project: new MemorySource(files.project, { label: 'sample-app' }), crew: null };
-  APP_STATE.scans = { global: await scanRoot(APP_STATE.sources.global, 'global'), project: await scanRoot(APP_STATE.sources.project, 'project'), crew: null };
+  APP_STATE.sources = { global: new MemorySource(files.global, { label: '.kiro' }), project: new MemorySource(files.project, { label: 'sample-app' }), crew: null, agentsHome: new MemorySource(files.agentsHome, { label: '.agents' }) };
+  APP_STATE.scans = { global: await scanRoot(APP_STATE.sources.global, 'global'), project: await scanRoot(APP_STATE.sources.project, 'project'), crew: null, agentsHome: await scanRoot(APP_STATE.sources.agentsHome, 'agentsHome') };
   APP_STATE.single = { managed: null, ideUser: null };
   APP_STATE.managedAbsent = false;
   for (const [kind, name, text] of [['managed', 'managed-settings.json', files.managed], ['ideUser', 'settings.json', files.ideUser]]) {
@@ -18336,7 +18708,7 @@ async function appLoadSample() {
 
 async function appReload(root, info) {
   const source = APP_STATE.sources[root];
-  if (source && ['global', 'project', 'crew'].includes(root)) APP_STATE.scans[root] = await scanRoot(source, root);
+  if (source && ['global', 'project', 'crew', 'agentsHome'].includes(root)) APP_STATE.scans[root] = await scanRoot(source, root);
   if (info && info.message) appMessage('ok', info.message);
   stateChanged();
 }
@@ -18368,11 +18740,11 @@ function startApp(doc) {
     APP_UI.panels.set(t.id, p);
     panels.appendChild(p);
   }
-  // 上の帯の右: 「読み込み N / 5」（押すと「読み込み」の画面へ）と、書き込みを止めている間の注意書き（どの画面でも見える）
+  // 上の帯の右: 「読み込み N / 6」（押すと「読み込み」の画面へ）と、書き込みを止めている間の注意書き（どの画面でも見える）
   const header = doc.querySelector('.app-header');
   if (header) {
     for (const old of header.querySelectorAll('[data-load-pill], [data-write-stop="header"]')) old.remove();
-    APP_UI.loadPill = el('button', { type: 'button', class: 'load-pill', 'data-load-pill': '1', on: { click: () => appGoTo('load') } }, '読み込み 0 / 5');
+    APP_UI.loadPill = el('button', { type: 'button', class: 'load-pill', 'data-load-pill': '1', on: { click: () => appGoTo('load') } }, '読み込み 0 / 6');
     header.appendChild(APP_UI.loadPill);
     if (!APP_WRITE_ENABLED) header.appendChild(el('p', { class: 'write-stop write-stop-header', 'data-write-stop': 'header' }, WRITE_STOP_TEXT));
   }

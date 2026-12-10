@@ -34,6 +34,15 @@
 | [用語集](03_reference/02_glossary.md) | agent harness・surface・ACP・Specs・Steering・Hooks・MCP・Powers・Skills・permissions など、本サイトと公式ドキュメントに繰り返し出る言葉 |
 | [情報源の使い分け](03_reference/03_sources.md) | 本サイトが何を根拠に書いているか。優先順位、ブログに `.md` 版が無いこと、日付の読み方、公式間の食い違いの扱い、検証方法 |
 
+## ツール（[`04_tools/`](04_tools/README.md)）
+
+| ファイル | 内容 |
+|---|---|
+| [kiro-conf-app.html](04_tools/kiro-conf-app.html) | 猫でもわかるKiro 参照・設定補助アプリ。Kiro の設定ファイルを読み込み、中身と実際の効き方を確かめる |
+| [kgl-policy-generator.html](04_tools/kgl-policy-generator.html) | KGL ポリシージェネレータ（試作版）。組織のポリシーを KGL で作る。出力は公式の KGL ではない |
+
+GitHub の画面では動きません。ダウンロードして Chrome か Edge で開きます。手順は [`04_tools/` の README](04_tools/README.md) にあります。
+
 ## 読む順番の例
 
 | あなたは | 順番 |

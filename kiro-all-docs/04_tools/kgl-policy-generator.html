@@ -1,0 +1,2413 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>KGL ポリシージェネレータ</title>
+<style>
+  /* KGL ポリシージェネレータ: 姉妹アプリの設定アプリ（kiro-conf-app.html）と同じ色と字体。ライトだけ。
+     決まり: 左端に色付きの帯を付ける箱は使わない。grid の列の fr は minmax(0,1fr) の形で書く。外部の読み込みはしない。 */
+  :root{
+    color-scheme: light;
+    --bg:#f5f7fa;
+    --card:#ffffff;
+    --ink:#18212e;
+    --sub:#4b5768;
+    --line:#d6dce6;
+    --blue:#1b5cbf;
+    --blue-l:#e8f0fc;
+    --green:#13784a;
+    --green-l:#e4f4eb;
+    --orange:#a95208;
+    --orange-l:#fdf0e0;
+    --red:#b3261e;
+    --red-l:#fde9e7;
+    --gray:#5f6b7a;
+    --gray-l:#eef1f5;
+    --radius:8px;
+    --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",system-ui,sans-serif;
+    --mono:"Cascadia Mono","Consolas","Menlo",monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6}
+  a{color:var(--blue)}
+  code{font-family:var(--mono);font-size:.92em;background:var(--gray-l);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+  h1{font-size:22px;line-height:1.3;margin:0 0 6px}
+  h2{font-size:16px;line-height:1.4;margin:0 0 8px}
+  h3{font-size:14px;line-height:1.4;margin:16px 0 6px}
+  p{margin:0 0 8px}
+  ul,ol{margin:0 0 8px;padding-left:1.4em}
+  li{margin:2px 0}
+  small{font-size:12px;color:var(--sub)}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  [hidden]{display:none !important}
+
+  .wrap{max-width:1480px;margin:0 auto;padding:16px 20px 48px}
+  .lead{color:var(--sub);margin:0 0 4px}
+  .top-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;margin:12px 0 16px}
+  .top-grid ol,.top-grid ul{margin-bottom:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .col-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .col-out{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:var(--radius)}
+
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:5px 12px;cursor:pointer}
+  .btn:hover{background:var(--gray-l)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover{background:#174ea3}
+  .btn.small{padding:2px 10px;font-size:13px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-l);color:var(--blue);font-weight:700}
+  input[type="text"],input[type="number"],select,textarea{border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px 8px;width:100%;min-width:0}
+  textarea{font-family:var(--mono);font-size:13px;line-height:1.5;resize:vertical;min-height:52px;display:block}
+  input.mono{font-family:var(--mono);font-size:13px}
+  select:disabled,input:disabled{background:var(--gray-l);color:var(--gray)}
+
+  .hint{color:var(--sub);font-size:13px}
+  .note{color:var(--sub);font-size:12px;margin:2px 0 0}
+  .console-name{color:var(--gray);font-size:12px;margin:2px 0 0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+  .num{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:11px;background:var(--blue);color:#fff;font-size:12px;margin-right:8px;padding:0 4px}
+
+  .preset-group{font-size:13px;font-weight:700;margin:8px 0 4px}
+  .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px}
+  .preset{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:var(--radius);padding:8px 10px;cursor:pointer}
+  .preset:hover{background:var(--gray-l)}
+  .preset b{display:block}
+  .preset span{display:block;font-size:12px;line-height:1.5;color:var(--sub)}
+  .preset[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-l);box-shadow:inset 0 0 0 1px var(--blue)}
+  .baseline{border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;margin-top:8px;background:#fbfcfe}
+  .sub-title{font-size:13px;font-weight:700;margin:8px 0 4px}
+  .check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:3px 0}
+  .check input{margin-top:4px;flex:none}
+  .check small{display:block}
+
+  .box-state{list-style:none;padding:0;margin:6px 0;font-size:13px}
+  .box-findings{list-style:none;padding:0;margin:0 0 8px}
+  .box-findings:empty{display:none}
+  .rule{border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;margin:0 0 8px;background:#fbfcfe}
+  .rule-line{display:grid;gap:8px;margin-bottom:6px;align-items:end}
+  .rule-line.head{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}
+  .rule-line.head.with-cap{grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.7fr) auto}
+  .rule-line.head select{font-size:12.5px;padding:4px}
+  .rule-line.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .fld{display:block;font-size:12px;color:var(--sub)}
+  .fld > span{display:block;margin-bottom:2px}
+  .fld > input,.fld > select,.fld > textarea{color:var(--ink);font-size:13px}
+  .settings > h3{margin-top:12px}
+  .setting{border-top:1px solid var(--line);padding:8px 0}
+  .setting-head{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-weight:700}
+  .setting-head code{font-weight:400}
+  .setting-controls{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:center;margin:4px 0}
+  .lock{display:flex;gap:6px;align-items:center;font-size:13px}
+  .handoff{border-top:1px solid var(--line);margin-top:10px;padding-top:2px}
+  .error-text{color:var(--red);font-size:13px}
+  details.fold{border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px;margin:10px 0 0}
+  details.fold > summary{cursor:pointer;font-weight:700}
+  details.fold[open] > summary{margin-bottom:6px}
+
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-12px -14px 12px;padding:8px 10px 0;position:sticky;top:0;background:var(--card);z-index:1;border-radius:var(--radius) var(--radius) 0 0}
+  .tabs button{border:1px solid transparent;border-bottom:none;background:none;padding:6px 12px;border-radius:6px 6px 0 0;cursor:pointer;color:var(--sub)}
+  .tabs button:hover{background:var(--gray-l)}
+  .tabs button[aria-selected="true"]{background:var(--blue-l);border-color:var(--line);color:var(--blue);font-weight:700}
+  .pill{display:inline-block;border:1px solid transparent;border-radius:999px;padding:0 8px;font-size:12px;line-height:1.7;white-space:nowrap}
+  td .pill{white-space:normal;border-radius:10px}
+  .pill.red{background:var(--red-l);color:var(--red);border-color:#f3c1bc}
+  .pill.yellow{background:var(--orange-l);color:var(--orange);border-color:#f0d1a8}
+  .pill.gray{background:var(--gray-l);color:var(--gray);border-color:var(--line)}
+  .pill.green{background:var(--green-l);color:var(--green);border-color:#b9dfc9}
+  .lint{border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;margin-bottom:10px}
+  .lint-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700}
+  .lint-list{list-style:none;padding:0;margin:6px 0 4px}
+  .lint-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;padding:2px 0;font-size:13px}
+  .raw-notice{border:1px solid var(--line);border-radius:var(--radius);background:var(--blue-l);padding:8px 10px;margin-bottom:10px;font-size:13px}
+  .raw-notice p{margin:0 0 4px}
+  .out-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+  .status{font-size:13px;color:var(--green)}
+  pre.code{margin:0 0 10px;background:#f3f5f9;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.55;white-space:pre;overflow:auto;tab-size:2}
+  pre.code.wrap-text{white-space:pre-wrap;overflow-wrap:anywhere}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin:0 0 10px;table-layout:fixed}
+  th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  th{background:var(--gray-l);font-weight:700}
+  dl.terms{margin:0 0 8px;font-size:13px}
+  dl.terms dt{font-weight:700;margin-top:6px}
+  dl.terms dd{margin:0}
+  .checklist li{margin:6px 0}
+</style>
+<style id="kcs-notice-style">
+.kcs-notice{all:initial;display:block;box-sizing:border-box;width:calc(100% - 40px);max-width:1280px;margin:10px auto;padding:10px 14px;background:#fdf0e0;color:#18212e;border:1px solid #a95208;border-radius:8px;font:14px/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,-apple-system,"Segoe UI",sans-serif}
+.kcs-notice p{all:unset;display:block}
+</style>
+</head>
+<body>
+<div class="kcs-notice" role="note"><p>このページは試作版です。出力は公式の KGL ではありません。そのまま組織のポリシーに使わないでください。</p></div>
+<div class="wrap">
+  <header>
+    <h1>KGL ポリシージェネレータ</h1>
+    <p class="lead">Kiro の Enterprise Management で使う、組織のポリシーを作る道具です。ポリシーは KGL（Kiro Governance Language。ルールと設定を YAML で書く形式）で書きます。左で選ぶと、右に YAML が出ます。</p>
+    <p class="lead" data-section="sister">端末側の設定は、姉妹アプリの設定アプリ（<a href="kiro-conf-app.html" data-link="conf-app">kiro-conf-app.html</a>）で確かめます。</p>
+    <div class="top-grid">
+      <section class="card" data-section="howto">
+        <h2>使い方</h2>
+        <ol>
+          <li>左のフォームで、出発点を選び、ルールと設定を決めます。</li>
+          <li>右の「YAML」のタブで点検の結果を見て、YAML をコピーします。</li>
+          <li>AWS コンソールの Kiro &gt; Controls &gt; 対象のポリシー &gt; Edit &gt; Rules and settings &gt; YAML で、中身を貼り替えて Publish を押します。Publish は、ポリシーを公開する操作です。やめるときは Finish editing を押します。手順は、公式 docs の「<a href="https://kiro.dev/docs/enterprise/enterprise-management/getting-started/" target="_blank" rel="noopener noreferrer">はじめかた</a>」にあります。</li>
+        </ol>
+      </section>
+      <section class="card" data-section="before-publish">
+        <h2>公開する前に</h2>
+        <ul>
+          <li>この道具は、公式の道具ではありません。点検は、公式 docs の決まりを当てはめるだけです。Publish の結果を保証しません。</li>
+          <li>公開したポリシーは、プロファイル（Kiro を使う人たちをまとめる単位）の全員に、約 5 分で届きます。Kiro CLI の V2 のセッションには、Kiro CLI を起動し直すと届きます。最初は、人の少ない検証用のプロファイルで試します。</li>
+          <li>先に、Actions &gt; Download で今のポリシーを保存します。</li>
+          <li>Publish が断られたとき、画面は原因を名指ししません。「The change was not saved」と出ても、変更は下書きに残っています。組になる設定と値の形を直して、もう一度 Publish を押します（公式 docs の「<a href="https://kiro.dev/docs/enterprise/enterprise-management/reference/#known-issues" target="_blank" rel="noopener noreferrer">Known issues</a>」）。</li>
+          <li>既存のプロファイルを Enterprise Management に移す操作（移行）は、元に戻せません。</li>
+          <li>今の YAML に <code>code_references</code> の行があるときは、ここで作った YAML に貼り替えると、その行は消えます。</li>
+          <li>コンソールの YAML の <code>metadata.description</code> が「Copied from the Kiro profile settings. …」のときは、プロファイルの設定から自動で写されたものです。Kiro が置き換えることがある、と書いてあります。</li>
+        </ul>
+      </section>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ================= フォーム（画面のスクリプトが作る） ================= -->
+    <form id="form" class="col-form" autocomplete="off" aria-label="ポリシーの内容"></form>
+    <datalist id="modelNames"></datalist>
+
+    <!-- ================= 出力 ================= -->
+    <div class="col-out">
+      <div class="card">
+        <div class="tabs" role="tablist" aria-label="出力の切り替え">
+          <button type="button" role="tab" id="tab-yaml" data-tab="yaml" aria-controls="pane-yaml" aria-selected="true">YAML</button>
+          <button type="button" role="tab" id="tab-explain" data-tab="explain" aria-controls="pane-explain" aria-selected="false" tabindex="-1">解説</button>
+          <button type="button" role="tab" id="tab-publish" data-tab="publish" aria-controls="pane-publish" aria-selected="false" tabindex="-1">公開の準備</button>
+          <button type="button" role="tab" id="tab-local" data-tab="local" aria-controls="pane-local" aria-selected="false" tabindex="-1">1 台で試す</button>
+        </div>
+
+        <!-- ---- YAML ---- -->
+        <div id="pane-yaml" role="tabpanel" aria-labelledby="tab-yaml" data-pane="yaml">
+          <div class="raw-notice" id="rawNotice" hidden>
+            <p><strong>原文をそのまま出しています。</strong>下の YAML は、ブログのサンプルを 1 文字も変えていません。</p>
+            <p>出典: <a id="rawSourceLink" target="_blank" rel="noopener noreferrer"></a>（kiro.dev のブログの「<span id="rawSourceSection"></span>」。記事の日付 <span id="rawSourcePublished"></span>。取り込んだ日 <span id="rawSourceFetched"></span>）</p>
+            <p>下の点検は、原文と同じ意味の内容を点検した結果です。</p>
+          </div>
+          <div class="lint" id="lintBox" data-lint>
+            <div class="lint-head">点検の結果: <span id="lintSummary"></span></div>
+            <ul class="lint-list" id="lintList"></ul>
+            <p class="note">点検は、公式 docs の決まりを当てはめるだけです。コンソールの Publish の代わりにはなりません。</p>
+          </div>
+          <div class="out-actions">
+            <button type="button" class="btn primary" id="btnCopy">YAML をコピー</button>
+            <button type="button" class="btn" id="btnDl" data-filename="policy.yaml">policy.yaml をダウンロード</button>
+            <span id="lintCounts"></span>
+            <span class="status" id="copyMsg" role="status"></span>
+          </div>
+          <pre class="code" id="yamlOut" tabindex="0" aria-label="作った YAML"></pre>
+        </div>
+
+        <!-- ---- 解説 ---- -->
+        <div id="pane-explain" role="tabpanel" aria-labelledby="tab-explain" data-pane="explain" hidden>
+          <div id="explainDynamic"></div>
+
+          <h3>ルールが効く場所と、要る版</h3>
+          <p>強制のしかたは大きく 2 種類あります。</p>
+          <ul data-section="enforcement">
+            <li>サービス側（<code>model_use</code>、<code>apikey_create</code>、<code>web_search</code>、検索結果に対する <code>web_fetch</code>）は、Kiro のサービスが決めるので、どのクライアントでも守られます。サービスは、許すか拒否するかだけを決め、確認は出しません。<code>ask</code> の確認を出すのは、クライアント側のルールを守るクライアントです。CLI の V2 のセッションでは、<code>ask</code> のルールが当たる操作は、確認なしで動きます。</li>
+            <li>クライアント側（<code>mcp</code>、<code>fs_read</code>、<code>fs_write</code>、<code>shell</code>、ページを取るツールに対する <code>web_fetch</code>）は、CLI 3.1.0 以降、IDE 1.4.154 以降、Crew LTS が守ります。CLI では、V3 のセッションだけが守ります。手元の対話なしの実行（<code>--no-interactive</code>）は、何も指定しなければ V2 で始まるので、守られません。V2 を止めるには、端末の <code>managed-settings.json</code> で <code>cli_v2.enabled</code> を <code>false</code> にします。端末の管理者権限を持つ人は、クライアント側のルールを回避できます。</li>
+            <li>ローカルのサンドボックスの <code>sandbox.*</code> と <code>sandbox_network</code> も端末で守る仕組みなので、同じです。CLI 3.7.0 以降の V3 のセッション、IDE 1.6.2 以降が要ります。</li>
+            <li>ファイル、シェル、MCP のクライアント側のルールが Kiro Web に効くかは、公式の文書に載っていません。</li>
+            <li>ルールと設定は約 5 分ごと（クライアントを再起動すると、すぐ）に届きます。CLI の V2 のセッションは、5 分ごとの更新がありません。Kiro CLI を起動し直すと届きます。</li>
+          </ul>
+          <p class="note">出典は、公式 docs の「<a href="https://kiro.dev/docs/enterprise/enterprise-management/reference/" target="_blank" rel="noopener noreferrer">強制の状態と上限</a>」と「<a href="https://kiro.dev/docs/cli/agent-harness/#organization-controls-and-the-harness" target="_blank" rel="noopener noreferrer">Organization controls and the harness</a>」です。設定アプリの「管理者の設定」のページにも、同じ説明があります。</p>
+
+          <h3>KGL では決められないこと</h3>
+          <ul data-section="limits">
+            <li>Steering、Skills、Powers の配布は、KGL の外です。コンソールの Agent customizations のタブで決めます。</li>
+            <li>設定（<code>settings</code>）には、条件（<code>when</code>）を書けません。グループやユーザーに付けるコントロールは、別に作ります。コンソールの Actions に Create group or user control があります。docs は、Attachments のタブと API を書いています。</li>
+            <li>Kiro が操作を拒否したときに、開発者に出す文は決められません。Kiro の標準の文だけが出ます。だから、連絡先を開発者に伝えます（「公開の準備」のタブ）。</li>
+          </ul>
+
+          <h3>設定アプリのどのページで確かめるか</h3>
+          <p>姉妹アプリの設定アプリ（<a href="kiro-conf-app.html">kiro-conf-app.html</a>）は、端末側の設定を読みます。組織のルールが効いているかは、設定アプリでは分かりません。分かるのは、下の表のことだけです。</p>
+          <table data-section="app-map">
+            <colgroup><col style="width:32%" /><col style="width:20%" /><col style="width:48%" /></colgroup>
+            <thead><tr><th>KGL の項目</th><th>設定アプリのページ</th><th>そこで分かること</th></tr></thead>
+            <tbody>
+              <tr><td>Enterprise Management が届いているか</td><td>管理者の設定</td><td><code>entry.json</code> の製品、状態、取った日時。状態の値の意味は、公式に説明がありません。</td></tr>
+              <tr><td>Steering の配布（KGL の外。コンソールの Agent customizations）</td><td>管理者の設定、Steering</td><td>組織から届いた Steering のファイル。コードの上では読む決まりがあります。実物で試した記録はありません。</td></tr>
+              <tr><td><code>sandbox.required</code>、<code>sandbox.fs_mode</code>、<code>sandbox.network_mode</code>、<code>sandbox_network</code></td><td>セキュリティ</td><td>端末側の <code>sandbox.json</code> の設定。組織が決めた値そのものは見えません。</td></tr>
+              <tr><td><code>mcp</code> のルール、<code>mcp_tools.enabled</code></td><td>MCP サーバー</td><td>端末の <code>mcp.json</code> にあるサーバーの名前。KGL の「サーバー/ツール」の「サーバー」に当たります。</td></tr>
+              <tr><td><code>fs_read</code>、<code>fs_write</code>、<code>shell</code> のルール</td><td>承認を減らす</td><td>端末側のルールと、その試し判定。組織のルールは入りません。</td></tr>
+            </tbody>
+          </table>
+
+          <h3>言葉の説明</h3>
+          <dl class="terms" data-section="terms">
+            <dt>ルール（<code>rules</code>）</dt><dd>1 つの操作（capability）に、効果を 1 つ決めます。効果は、確認なしで実行（allow）、確認する（ask）、拒否（deny）の 3 つです。</dd>
+            <dt><code>match</code></dt><dd>ルールが当たるものです。パターンの一覧で書きます。書かなければ、その操作のすべてに当たります。<code>*</code> は、どんな文字にも当たります。</dd>
+            <dt><code>exclude</code></dt><dd><code>match</code> から除くものです。</dd>
+            <dt><code>when</code></dt><dd>ルールが効く人の条件です。グループやユーザーを ID で書きます。書かなければ、全員に効きます。</dd>
+            <dt>設定（<code>settings</code>）</dt><dd>Kiro が全員に当てる値です。書かない設定は、Kiro の既定のままです。</dd>
+            <dt><code>!locked</code> と <code>!replace</code></dt><dd>設定の値の前に付ける印です。<code>!locked</code> は、開発者に変えさせない印です。<code>credit_pool.usage_limit</code> には付けられません。プロファイルのコントロールで <code>default_model</code> に付けると、グループやユーザーのコントロールからは既定を変えられなくなります。ただし、今の Kiro のクライアントは、開発者が別のモデルを選ぶことを止めません（公式 docs の「<a href="https://kiro.dev/docs/enterprise/enterprise-management/reference/#known-issues" target="_blank" rel="noopener noreferrer">Known issues</a>」。直す予定と書いてあります）。モデルを絞るには、<code>model_governance.enabled: true</code> と <code>model_use</code> のルールを使います。<code>!replace</code> は、開発者が変えられる既定です。<code>!replace</code> を付けられるのは <code>default_model</code> だけです。</dd>
+            <dt>Publish</dt><dd>下書きのポリシーを公開する、コンソールの操作です。公開するまで、開発者には何も届きません。</dd>
+            <dt>プロファイル</dt><dd>Kiro を使う人たちをまとめる単位です。ポリシーは、プロファイルに付きます。</dd>
+            <dt>MCP</dt><dd>Model Context Protocol。Kiro に外部のツールをつなぐ仕組みです。</dd>
+          </dl>
+
+          <details class="fold" id="consoleRef" data-fold="console-ref">
+            <summary>コンソールの画面との対応（参考）</summary>
+            <p>実物の画面では（<span data-console-seen></span> に確認）、Kiro &gt; Controls のポリシーのページは、次のようになっていました。説明は公式 docs に合わせています。ここには、実物の画面だけで分かったことを書きます。</p>
+
+            <h3>Form ビューの 11 区分と、KGL の名前</h3>
+            <p class="note">「区分は写っていない」の行は、名前を Settings catalog で確かめた設定です。Form ビューのどの区分にあるかは、画面に写っていませんでした。右端の列は、Settings catalog の Developer override の列です。「写っていない」は、その列が画面に写っていなかった設定です。</p>
+            <table id="consoleTable">
+              <colgroup><col style="width:13%" /><col style="width:20%" /><col style="width:23%" /><col style="width:11%" /><col style="width:17%" /><col style="width:16%" /></colgroup>
+              <thead><tr><th>区分</th><th>コンソールの名前</th><th>KGL の名前</th><th>種類</th><th>このジェネレータで作れるか</th><th>Developer override</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <p class="note">グループ（<code>all</code>、<code>builtin</code>、<code>filesystem</code>）は、Capability groups のタブにあります。このジェネレータで作れるのは <code>filesystem</code> だけです。</p>
+
+            <h3>画面の操作</h3>
+            <table data-section="console-ops">
+              <colgroup><col style="width:28%" /><col style="width:72%" /></colgroup>
+              <thead><tr><th>状態</th><th>見えるもの</th></tr></thead>
+              <tbody>
+                <tr><td>ビュー</td><td>「Revision N」「Live」「Published … by …」「Attached to …」。ボタンは Actions と Edit。</td></tr>
+                <tr><td>編集（Edit のあと）</td><td>「Draft」「Changes will be auto saved」。ボタンは Actions、Finish editing、Publish。Finish editing を押すと、ビューに戻ります。</td></tr>
+                <tr><td>Actions のメニュー（編集中）</td><td>View changes、Revision history、Download、Controls library、Create group or user control。</td></tr>
+                <tr><td>タブ</td><td>Rules and settings（Form と YAML の切り替え）と、Agent customizations（配る Steering、Skills、Powers の表）。</td></tr>
+              </tbody>
+            </table>
+
+            <h3>カタログの場所</h3>
+            <p>公式 docs（「<a href="https://kiro.dev/docs/enterprise/enterprise-management/reference/" target="_blank" rel="noopener noreferrer">強制の状態と上限</a>」の Setting keys）は、Settings catalog がコンソールの Controls のページの情報のパネルにある、と書いています。</p>
+            <p>実物の画面では（<span data-console-seen></span> に確認）、Controls のページの右上の「i」のアイコンを押すと、情報のパネルが開きます。そこに、Capability catalog と Settings catalog へのリンクがあります。一覧のページ（<code>#/kiro/controls/reference</code>）には、タブが 3 つあります。Capability catalog、Capability groups、Settings catalog です。</p>
+
+            <h3>公式 docs と、実物の画面が違う所</h3>
+            <ul data-section="console-diff">
+              <li>グループやユーザーへの割り当て: グループやユーザーに付けるコントロールは、別に作ります。コンソールの Actions に Create group or user control があります。docs は、Attachments のタブと API を書いています。</li>
+              <li><code>sandbox.default_vpc_connection_id</code>: 実物の Settings catalog にあります。docs にありません。このジェネレータでは作れません。</li>
+              <li><code>sandbox_network</code> の <code>match</code>: 実物のカタログは「Host or CIDR」と書きます。docs は「ホストのパターン」と書きます。CIDR の書き方は未確認です。</li>
+              <li>Developer override の列: 実物のカタログで「Can update」なのは、<code>default_model</code> と <code>credit_pool.usage_limit</code> の 2 つです。docs は、<code>!replace</code> を付けられるのは <code>default_model</code> だけと書きます。docs は、<code>credit_pool.usage_limit</code> には <code>!locked</code> を付けられないとも書きます。このジェネレータは、docs のとおりにしています。</li>
+              <li data-outside-catalog></li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- ---- 公開の準備 ---- -->
+        <div id="pane-publish" role="tabpanel" aria-labelledby="tab-publish" data-pane="publish" hidden>
+          <h3 style="margin-top:0">公開する前のチェックリスト</h3>
+          <p class="hint">1〜3 番は、今の内容から自動で見ます。4 番からは、自分で確かめて印を付けます。印は保存しません。</p>
+          <ol class="checklist" id="checklist"></ol>
+
+          <h3>開発者へのお知らせ文</h3>
+          <p class="hint">Kiro が操作を拒否しても、理由は開発者に出ません。公開の前に、変わることと連絡先を伝えます。<code>&lt;連絡先&gt;</code> は、自社の連絡先に置き換えます。</p>
+          <div class="out-actions">
+            <button type="button" class="btn" id="btnCopyNotice">お知らせ文をコピー</button>
+            <span class="status" id="copyNoticeMsg" role="status"></span>
+          </div>
+          <pre class="code wrap-text" id="noticeOut" tabindex="0" aria-label="開発者へのお知らせ文"></pre>
+        </div>
+
+        <!-- ---- 1 台で試す ---- -->
+        <div id="pane-local" role="tabpanel" aria-labelledby="tab-local" data-pane="local" hidden>
+          <h3 style="margin-top:0">1 台で試す（managed-settings.json の形）</h3>
+          <p>同じ内容から、<code>managed-settings.json</code> の形を作ります。<code>managed-settings.json</code> は、管理者が端末に置くルールのファイルです。ポリシーを公開せずに、拒否（deny）と確認する（ask）のルールだけを、1 台の PC で試せます。</p>
+          <ul data-section="local-cautions">
+            <li>KGL の代わりではありません。</li>
+            <li>「ルールを書くと、当たらない使い方は全員で拒否になる」という動きは、<code>managed-settings.json</code> にはありません。</li>
+            <li>パターンの決まりが KGL と同じかは、未確認です。</li>
+            <li>置く場所は OS が守るフォルダで、管理者の権限が要ります。macOS は <code>/Library/Application Support/Kiro/managed-settings.json</code>、Windows は <code>C:\ProgramData\Kiro\managed-settings.json</code>、Linux と WSL は <code>/etc/kiro/managed-settings.json</code> です。</li>
+            <li>書けるのは deny と ask だけです。allow や知らない項目があると、Kiro はファイル全体を拒否し、すべてのツールを止めます。下の JSON は、そのまま置ける形にしています。</li>
+            <li>置いたら、設定アプリ（<a href="kiro-conf-app.html">kiro-conf-app.html</a>）の「管理者の設定」のページで読んで確かめます。</li>
+          </ul>
+          <div class="out-actions">
+            <button type="button" class="btn" id="btnCopyManaged">JSON をコピー</button>
+            <span class="status" id="copyManagedMsg" role="status"></span>
+          </div>
+          <pre class="code" id="managedOut" tabindex="0" aria-label="managed-settings.json の形"></pre>
+          <h3>入れなかったルール</h3>
+          <ul id="managedSkipped"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* KGL-CORE-BEGIN */
+/*
+ * KGL ポリシージェネレータのコア。DOM に触らない。画面のスクリプトと Node の試験の両方が、この KGL_CORE だけを使う。
+ * 公式の一覧のもと（2026-12-10 に取得）:
+ *   https://kiro.dev/docs/enterprise/enterprise-management/kgl/
+ *   https://kiro.dev/docs/enterprise/enterprise-management/reference/
+ *   https://kiro.dev/docs/enterprise/enterprise-management/kgl-examples/
+ * コンソールの名前は、実物の画面（Kiro > Controls。2026-12-04 に確認）から。
+ */
+var KGL_CORE = (function(){
+"use strict";
+
+var FETCHED_AT = "2026-12-10";
+var CONSOLE_SEEN_AT = "2026-12-04";
+var DOCS_BASE = "https://kiro.dev/docs/enterprise/enterprise-management/";
+
+/* 効果の言葉。設定アプリ（kiro-conf-app.html）の EFFECT_LABELS と同じ言葉にする */
+var EFFECT_WORDS = { allow: "確認なしで実行", ask: "確認する", deny: "拒否" };
+var EFFECT_RANK = { allow: 1, ask: 2, deny: 3 };
+
+var SEVERITY_ORDER = ["error", "likely-error", "placeholder", "behavior", "caution", "info"];
+var SEVERITY_WORDS = {
+  "error": "公開エラー",
+  "likely-error": "未確認（公開が失敗する見込み）",
+  "placeholder": "仮の値",
+  "behavior": "動きの注意",
+  "caution": "注意",
+  "info": "情報"
+};
+
+/* ============ 公式の一覧 ============ */
+function cap(key, label, matchKind, canAsk, noRule, enforcement, section, consoleSection, consoleLabel){
+  return { key: key, label: label, matchKind: matchKind, canAsk: canAsk, noRule: noRule, enforcement: enforcement,
+    section: section, consoleSection: consoleSection, consoleLabel: consoleLabel, inForm: section !== null };
+}
+function setting(key, label, type, o){
+  o = o || {};
+  return { key: key, label: label, type: type, values: o.values || null,
+    shippedDefault: o.shippedDefault === undefined ? null : o.shippedDefault,
+    shippedDefaultNote: o.shippedDefaultNote || "",
+    replaceOk: key === "default_model", lockOk: key !== "credit_pool.usage_limit", requires: o.requires || null,
+    section: o.section || "other", consoleSection: o.consoleSection === undefined ? null : o.consoleSection,
+    consoleLabel: o.consoleLabel, consoleCatalogLabel: o.consoleCatalogLabel || o.consoleLabel,
+    note: o.note || "", source: o.source || "docs", inForm: o.inForm !== false };
+}
+var PRIV = "Privacy and telemetry";
+var OTEL_PRIVATE = ["privatelink", "lattice"];
+
+var CATALOG = {
+  fetchedAt: FETCHED_AT,
+  consoleSeenAt: CONSOLE_SEEN_AT,
+  sources: [
+    { id: "KGL", label: "KGL リファレンス", url: DOCS_BASE + "kgl/" },
+    { id: "REF", label: "強制の状態と上限", url: DOCS_BASE + "reference/" },
+    { id: "EX", label: "KGL の例", url: DOCS_BASE + "kgl-examples/" },
+    { id: "GS", label: "はじめかた", url: DOCS_BASE + "getting-started/" }
+  ],
+  /* フォームの箱（決める順） */
+  sections: [
+    { id: "models", label: "モデル" },
+    { id: "apikey", label: "API キー" },
+    { id: "files", label: "ファイル" },
+    { id: "shell", label: "シェル" },
+    { id: "web", label: "Web" },
+    { id: "mcp", label: "MCP" },
+    { id: "sandbox", label: "サンドボックス" },
+    { id: "logging", label: "ログと見える化" },
+    { id: "cost", label: "コストとサインイン" },
+    { id: "other", label: "そのほかの設定" }
+  ],
+  /* コンソールの Form ビューの区分（実物の画面の並び） */
+  consoleSections: ["Models", "MCP", "Shell", "Network and web", "Local sandbox", "Filesystem",
+    "Skills, powers and agents", "Agent behavior", "Sessions and access", "Cost", PRIV],
+  /* match に書くもの */
+  matchKinds: {
+    "path": { label: "ファイルのパス", example: "**/.env" },
+    "command": { label: "コマンド", example: "git push *" },
+    "domain": { label: "ドメイン", example: "*.example.com" },
+    "server-tool": { label: "サーバー/ツール", example: "corp-tools/*" },
+    "host": { label: "ホストのパターン", example: "*.example.com" },
+    "model": { label: "モデルの名前", example: "claude-opus-*" },
+    "channel": { label: "チャンネルの ID", example: "slack" },
+    "mode": { label: "Kiro Crew のモード", example: "yolo" },
+    "none": { label: "なし（match と exclude は書けない）", example: "" }
+  },
+  /* capability 17 個。並びは公式の「Capabilities」の表と、実物の Capability catalog と同じ */
+  capabilities: [
+    cap("fs_read", "ファイルを読む", "path", true, "ungoverned", "client", "files", "Filesystem", "File read rules"),
+    cap("fs_write", "ファイルを書く", "path", true, "ungoverned", "client", "files", "Filesystem", "File write rules"),
+    cap("shell", "シェルのコマンドを実行する", "command", true, "ungoverned", "client", "shell", "Shell", "Shell execution rules"),
+    cap("web_search", "Web を検索する", "none", true, "ungoverned", "service", "web", "Network and web", "Web search rules"),
+    cap("web_fetch", "Web のページを取る", "domain", true, "ungoverned", "service-search-results-and-client", "web", "Network and web", "Web fetch rules"),
+    cap("mcp", "MCP のツールを呼ぶ", "server-tool", true, "ungoverned", "client", "mcp", "MCP", "Model Context Protocol (MCP) rules"),
+    cap("sandbox_network", "サンドボックスの中からの通信先", "host", false, "sandbox-default", "local-sandbox", "sandbox", "Local sandbox", "Sandbox network rules"),
+    cap("model_use", "使えるモデル", "model", false, "denied", "service", "models", "Models", "Model availability rules"),
+    cap("apikey_create", "API キーを作る", "none", false, "denied", "service", "apikey", "Sessions and access", "API key generation rules"),
+    cap("messaging_channel", "メッセージのチャンネル（Kiro Crew）", "channel", false, "denied", "crew", null, "Network and web", "Messaging channel rules"),
+    cap("messaging", "メッセージを送る（Kiro Crew）", "none", false, "denied", "crew", null, "Network and web", "Messaging rules"),
+    cap("permission_mode", "承認のモード（Kiro Crew）", "mode", false, "crew-default", "crew", null, "Skills, powers and agents", "Permission mode rules"),
+    cap("cron", "予約したジョブ（Kiro Crew）", "none", false, "crew-default", "crew", null, "Skills, powers and agents", "Scheduled jobs rules"),
+    cap("network_egress", "通信先（Kiro Crew）", "domain", false, "denied", "crew", null, "Network and web", "Network egress rules"),
+    cap("browser_use", "ブラウザを動かす（Kiro Crew）", "none", false, "crew-default", "crew", null, "Network and web", "Browser rules"),
+    cap("tailnet_origin", "Tailscale からの接続（Kiro Crew）", "none", false, "crew-default", "crew", null, "Sessions and access", "Tailscale access rules"),
+    cap("theme_install", "テーマを入れる（Kiro Crew）", "none", false, "crew-default", "crew", null, "Skills, powers and agents", "Theme install rules")
+  ],
+  /* グループ。ルールを書くと、下の capability の全部に効く。フォームで作れるのは filesystem だけ */
+  groups: [
+    { key: "all", label: "すべての capability", under: null, members: null, consoleLabel: "All capabilities", inForm: false },
+    { key: "builtin", label: "組み込みのツールと sandbox_network", under: "all", members: null, consoleLabel: "All built-in tools", inForm: false },
+    { key: "filesystem", label: "ファイル（fs_read と fs_write）", under: "builtin", members: ["fs_read", "fs_write"], consoleLabel: "Filesystem", inForm: true }
+  ],
+  /* 設定。docs の 37 個と、実物の Settings catalog にだけある 1 個 */
+  settings: [
+    setting("default_model", "既定のモデル", "string", { shippedDefault: "auto", section: "models", consoleSection: "Models", consoleLabel: "Default model",
+      note: "model_use の allow のルールが許すモデルにします。!replace を付けると、開発者が変えられる既定になります。" }),
+    setting("model_governance.enabled", "モデルのルールを効かせる", "bool", { shippedDefault: true,
+      shippedDefaultNote: "カタログでは true。新しいプロファイルに Kiro が作るコントロールでは false", section: "models", consoleSection: "Models", consoleLabel: "Model governance",
+      note: "true にすると、開発者が使えるモデルが、model_use のルールが許すものに絞られます。" }),
+    setting("cloud_sessions.enabled", "Kiro Cloud Sessions で作業を始めることを許す", "bool", { shippedDefault: false, section: "cost", consoleSection: "Skills, powers and agents", consoleLabel: "Cloud sessions",
+      note: "Kiro Cloud Sessions で、自律的にタスクを解く作業を始めることを許します。" }),
+    setting("device_code_sign_in.enabled", "デバイスコードでのサインイン", "bool", { shippedDefault: true, section: "cost", consoleSection: "Sessions and access", consoleLabel: "Device code sign-in",
+      note: "Kiro CLI に、IAM Identity Center のデバイスコードの流れでサインインすることを許します。" }),
+    setting("web_tools.enabled", "Web のツールを出す", "bool", { shippedDefault: true, section: "web", consoleSection: "Network and web", consoleLabel: "Web tools",
+      note: "クライアントが Web の検索と取得のツールを出すことを許します。呼び出しごとの判定は、ルールが決めます。" }),
+    setting("mcp_tools.enabled", "MCP のツールを出す", "bool", { shippedDefault: true, section: "mcp", consoleSection: "MCP", consoleLabel: "MCP tools",
+      note: "クライアントが MCP サーバーにつなぎ、そのツールを出すことを許します。呼び出しごとの判定は、ルールが決めます。" }),
+    setting("mcp_registry_url", "MCP レジストリの URL", "string", { section: "mcp", consoleSection: "MCP", consoleLabel: "MCP registry URL",
+      note: "クライアントがつなぐ MCP レジストリです。Kiro CLI が使います。" }),
+    setting("usage_dashboard", "利用状況のダッシュボード", "bool", { shippedDefault: true, section: "logging", consoleSection: PRIV, consoleLabel: "Kiro usage dashboard",
+      note: "Kiro の機能の利用状況を、管理者のダッシュボードで追います。" }),
+    setting("prompt_logging.enabled", "プロンプトの記録", "bool", { shippedDefault: false, requires: "prompt_logging.destination", section: "logging", consoleSection: PRIV,
+      consoleLabel: "Prompt logging", consoleCatalogLabel: "Log prompts",
+      note: "プロンプトと Kiro の応答を、メタデータつきで出力先に書きます。オンにするときは、出力先も要ります。" }),
+    setting("prompt_logging.destination", "プロンプトの記録の出力先", "string", { section: "logging", consoleSection: PRIV, consoleLabel: "Destination",
+      note: "S3 の場所です。例: s3://amzn-s3-demo-bucket/prompts/" }),
+    setting("employee_discount.enabled", "紹介コードを作ることを許す", "bool", { shippedDefault: false, section: "other", consoleSection: "Sessions and access", consoleLabel: "Kiro Enterprise Employee Referral Program",
+      note: "プロファイルのユーザーが、個人で使うための紹介コードを作れるようにします。" }),
+    setting("overages", "超過利用", "bool", { shippedDefault: false, section: "cost", consoleSection: "Cost", consoleLabel: "Overages",
+      note: "月の上限を超えても Kiro を使い続けることを許します。アカウント全体でオンかオフです。グループやユーザーではなく、プロファイルで決めます。" }),
+    setting("credit_pool.usage_limit", "1 人あたりのクレジットの上限", "number", { section: "cost", consoleSection: "Cost", consoleLabel: "Credit pool", consoleCatalogLabel: "Credit limit per user",
+      note: "請求の周期ごとに、1 人が使えるプールのクレジットの上限です。書かなければ上限なし。0 はすべての利用を止めます。クレジットプールの席を持つユーザーにだけ効きます。" }),
+    setting("crew_sandbox_min_level", "Kiro Crew のサンドボックスの最低の段階", "enum", { values: ["off", "standard", "cc", "strict"], section: "other", consoleSection: "Agent behavior", consoleLabel: "Kiro Crew minimum sandbox level",
+      note: "Kiro Crew のホストが、起こしたプロセスを動かすときの、いちばんゆるい段階です。off < standard < cc < strict の順にきびしくなります。" }),
+    setting("cloud_memory.enabled", "メモリーの同期を選べるようにする", "bool", { shippedDefault: false, section: "other", consoleSection: "Agent behavior", consoleLabel: "Cloud Memory",
+      note: "true は、ユーザーがメモリーの同期を選べるようにするだけです。同期そのものはオンになりません。false は同期を止めます。" }),
+    setting("sandbox.required", "サンドボックスを必須にする", "enum", { values: ["required"], section: "sandbox", consoleSection: "Local sandbox", consoleLabel: "Sandbox required",
+      note: "コマンドとローカルの MCP サーバーを、必ずサンドボックスの中で動かします。開発者はオフにできません。サンドボックスが起動できないときは、コマンドは拒否されます。" }),
+    setting("sandbox.fs_mode", "サンドボックスのファイルのモード", "enum", { values: ["allow", "block"], section: "sandbox", consoleSection: "Local sandbox", consoleLabel: "File mode",
+      note: "allow は、ふつうのパスを読めます（資格情報のパスは守られます）。block は、ワークスペースの外のパスを閉じます。開発者はモードを変えられません。" }),
+    setting("sandbox.network_mode", "サンドボックスのネットワークのモード", "enum", { values: ["default_allowed", "common_dependencies", "default_blocked"], section: "sandbox", consoleSection: "Local sandbox", consoleLabel: "Network mode",
+      note: "default_allowed は、拒否のルールに当たらないホストに届きます。common_dependencies は、よく使うパッケージの置き場などに届きます。default_blocked は、allow のルールが開けたホストにだけ届きます。" }),
+    setting("user_activity_report.enabled", "日次の利用メトリクスを集める", "bool", { shippedDefault: false, section: "logging", consoleSection: PRIV,
+      consoleLabel: "Daily user activity reports", consoleCatalogLabel: "Collect metrics per user",
+      note: "ユーザーごとの日次の利用メトリクスを集めます。下の出力をオンにするまで、何も出ません。" }),
+    setting("user_activity_report.csv_export", "日次メトリクスを CSV で S3 に出す", "bool", { shippedDefault: false, requires: "user_activity_report.csv_destination", section: "logging", consoleSection: PRIV, consoleLabel: "Export as CSV to S3",
+      note: "日次メトリクスを CSV で、下のバケットに書きます。" }),
+    setting("user_activity_report.csv_destination", "CSV の出力先", "string", { section: "logging", consoleSection: PRIV, consoleLabel: "CSV destination",
+      note: "S3 の場所です。バケットは、プロファイルと同じアカウント、同じリージョンに置きます。バケットポリシーで q.amazonaws.com の書き込みを許します。" }),
+    setting("user_activity_report.otel_export", "日次メトリクスを OpenTelemetry で出す", "bool", { shippedDefault: false, section: "logging", consoleSection: PRIV, consoleLabel: "Export to OpenTelemetry",
+      note: "同じ日次メトリクスを、OTLP のコレクタに送ります。" }),
+    setting("user_activity_report.otel_secret_arn", "コレクタの送り先を入れたシークレットの ARN", "string", { section: "logging", consoleSection: PRIV, consoleLabel: "OpenTelemetry credentials",
+      note: "Secrets Manager のシークレットに、OTEL_EXPORTER_OTLP_ENDPOINT と OTEL_EXPORTER_OTLP_HEADERS を入れます。ポリシーには ARN だけを書きます。" }),
+    setting("user_activity_report.otel_protocol", "OTLP の通信方式", "enum", { values: ["grpc", "http/protobuf"], shippedDefault: "grpc",
+      shippedDefaultNote: "カタログの綴りは gRPC。KGL では grpc と書く", consoleSection: PRIV, consoleLabel: "OpenTelemetry protocol",
+      note: "コレクタが受け付ける方式にします。合わないと、エラーにならず、届かないだけになります。" }),
+    setting("user_activity_report.otel_temporality", "カウンターの数え方", "enum", { values: ["Delta", "Cumulative"], shippedDefault: "Delta", consoleSection: PRIV, consoleLabel: "OpenTelemetry temporality",
+      note: "Delta は Datadog 向き。Cumulative は、Grafana Cloud など Prometheus 系のコレクタで要ります。" }),
+    setting("user_activity_report.otel_private_mode", "コレクタへの閉じた経路", "enum", { values: OTEL_PRIVATE, consoleSection: PRIV, consoleLabel: "Connectivity type",
+      note: "privatelink は、ベンダーの VPC エンドポイントサービス。lattice は、自分で持つコレクタを VPC Lattice で共有する形。書かなければ、公開の経路で送ります。" }),
+    setting("user_activity_report.otel_endpoint_service_name", "VPC エンドポイントサービスの名前", "string", { consoleLabel: "Endpoint service name", note: "ベンダーが公開している名前を、そのまま書きます。" }),
+    setting("user_activity_report.otel_endpoint_service_region", "エンドポイントサービスのリージョン", "string", { consoleLabel: "Endpoint service Region", note: "サービスの名前の中のリージョンと同じにします。" }),
+    setting("user_activity_report.otel_resource_configuration_arn", "VPC Lattice のリソース設定の ARN", "string", { consoleLabel: "Lattice resource configuration", note: "AWS RAM で Kiro に共有するリソース設定の ARN です。" }),
+    setting("user_activity_report.otel_collector_hostname", "コレクタのホスト名", "string", { consoleLabel: "Collector hostname", note: "コレクタの TLS 証明書が対象にしている名前です。" }),
+    setting("realtime_event_export.enabled", "操作ごとのイベントを OpenTelemetry で出す", "bool", { shippedDefault: false, section: "logging", consoleSection: PRIV,
+      consoleLabel: "Real-time user activity events", consoleCatalogLabel: "Export real-time events",
+      note: "ユーザーの操作を 1 件ずつ、ログのレコードとして OTLP のコレクタに送ります。" }),
+    setting("realtime_event_export.secret_arn", "イベント用のシークレットの ARN", "string", { section: "logging", consoleLabel: "Event export credentials",
+      note: "イベントのコレクタ用のシークレットです。日次メトリクスのシークレットとは別のものにします。イベントは http/protobuf で送られます。" }),
+    setting("realtime_event_export.private_mode", "イベントのコレクタへの閉じた経路", "enum", { values: OTEL_PRIVATE, consoleLabel: "Connectivity type", note: "日次メトリクスの同じ名前の設定と同じ意味です。" }),
+    setting("realtime_event_export.endpoint_service_name", "イベント用の VPC エンドポイントサービスの名前", "string", { consoleLabel: "Endpoint service name", note: "日次メトリクスの同じ名前の設定と同じ意味です。" }),
+    setting("realtime_event_export.endpoint_service_region", "イベント用のエンドポイントサービスのリージョン", "string", { consoleLabel: "Endpoint service Region", note: "日次メトリクスの同じ名前の設定と同じ意味です。" }),
+    setting("realtime_event_export.resource_configuration_arn", "イベント用の VPC Lattice のリソース設定の ARN", "string", { consoleLabel: "Lattice resource configuration", note: "日次メトリクスの同じ名前の設定と同じ意味です。" }),
+    setting("realtime_event_export.collector_hostname", "イベント用のコレクタのホスト名", "string", { consoleLabel: "Collector hostname", note: "日次メトリクスの同じ名前の設定と同じ意味です。" }),
+    setting("sandbox.default_vpc_connection_id", "既定の VPC 接続", "string", { source: "console", inForm: false, section: "other", consoleSection: "Network and web", consoleLabel: "Default VPC connection",
+      note: "実物の Settings catalog にだけある設定です。公式の docs の一覧にありません。値の形が分からないので、このジェネレータでは作れません。" })
+  ],
+  /* 公式の docs にも Settings catalog にも無いが、実物の YAML に出ることがあるキー。フォームには出さない */
+  outsideCatalog: [
+    { key: "code_references", note: "移行で写された YAML に出ることがあります。公式の docs の一覧と、実物の Settings catalog にはありません。" }
+  ],
+  /* モデルの名前。docs の 23 個と、実物のコンソールの出力で見た 4 個 */
+  models: [
+    "auto", "claude-opus-5.5", "claude-sonnet-5.5", "claude-opus-5", "claude-sonnet-5", "claude-opus-4.8", "claude-opus-4.7",
+    "claude-opus-4.6", "claude-sonnet-4.6", "claude-opus-4.5", "claude-sonnet-4.5", "claude-sonnet-4", "claude-haiku-4.5",
+    "claude-fable-5.2", "claude-fable-5.1", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "deepseek-3.2", "minimax-m2.5",
+    "minimax-m2.1", "glm-5", "qwen3-coder-next"
+  ].map(function(id){ return { id: id, source: "docs" }; }).concat(
+    ["claude-haiku-5.5", "amazon-ergo", "grok-4.7", "kimi-k3"].map(function(id){ return { id: id, source: "console", seenAt: CONSOLE_SEEN_AT }; })
+  )
+};
+
+function findCapability(key){
+  for (var i = 0; i < CATALOG.capabilities.length; i++) if (CATALOG.capabilities[i].key === key) return CATALOG.capabilities[i];
+  return null;
+}
+function findGroup(key){
+  for (var i = 0; i < CATALOG.groups.length; i++) if (CATALOG.groups[i].key === key) return CATALOG.groups[i];
+  return null;
+}
+function findSetting(key){
+  for (var i = 0; i < CATALOG.settings.length; i++) if (CATALOG.settings[i].key === key) return CATALOG.settings[i];
+  return null;
+}
+function isOutsideCatalog(key){
+  return CATALOG.outsideCatalog.some(function(o){ return o.key === key; });
+}
+function isKnownModel(id){
+  return CATALOG.models.some(function(m){ return m.id === id; });
+}
+
+/* ブログ「Example policy」の原文（87 行）。1 文字も変えない。「見本を読む」は、これをそのまま出す */
+var BASELINE_RAW = [
+  "version: \"0.1\"",
+  "metadata:",
+  "  name: \"Baseline\"",
+  "",
+  "rules:",
+  "  # Each rule sets allow, ask, or deny for one capability.",
+  "  # A deny wins over an ask, and an ask wins over an allow. Rule order has no effect.",
+  "  # When a rule names a capability, Kiro denies every use that no rule covers.",
+  "",
+  "  # Models: an approved list for everyone.",
+  "  - id: models-approved",
+  "    capability: model_use",
+  "    effect: allow",
+  "    match: [\"claude-sonnet-5.5\", \"claude-haiku-5.5\", \"claude-opus-5.5\", \"gpt-5.6-*\"]",
+  "  # Frontier and preview models: one pilot group. Write the group ID, not the name.",
+  "  - id: models-pilot-group",
+  "    capability: model_use",
+  "    effect: allow",
+  "    match: [\"claude-fable-*\", \"gpt-6-luna\", \"gpt-6.2-astra\"]",
+  "    when: 'groups in [\"<pilot group id>\"]'",
+  "",
+  "  # API keys: developers can create keys to run Kiro CLI in scripts and CI.",
+  "  - { id: apikey-create-allow, capability: apikey_create, effect: allow }",
+  "",
+  "  # Files: no prompt inside the workspace (\"./**\"), and a prompt outside it.",
+  "  - { id: fs-read-allow-workspace,  capability: fs_read,  effect: allow, match: [\"./**\"] }",
+  "  - { id: fs-write-allow-workspace, capability: fs_write, effect: allow, match: [\"./**\"] }",
+  "  - { id: fs-read-ask-outside,      capability: fs_read,  effect: ask,   exclude: [\"./**\"] }",
+  "  - { id: fs-write-ask-outside,     capability: fs_write, effect: ask,   exclude: [\"./**\"] }",
+  "  # Keys and cloud credentials stay closed. \"filesystem\" is a group: fs_read and fs_write.",
+  "  - id: files-deny-credentials",
+  "    capability: filesystem",
+  "    effect: deny",
+  "    match: [\"~/.ssh/**\", \"~/.aws/**\", \"~/secrets/**\"]",
+  "",
+  "  # Shell: commands run without a prompt, inside the sandbox that the settings require.",
+  "  - { id: shell-allow, capability: shell, effect: allow }",
+  "  # Destructive commands never run.",
+  "  - id: shell-deny-destructive",
+  "    capability: shell",
+  "    effect: deny",
+  "    match: [\"rm -rf *\", \"sudo *\"]",
+  "",
+  "  # Network: sandboxed commands reach only these hosts.",
+  "  - id: sandbox-network-allow",
+  "    capability: sandbox_network",
+  "    effect: allow",
+  "    match: [\"registry.npmjs.org\", \"*.example.com\"]",
+  "",
+  "  # MCP: these tools run without a prompt. Patterns are server/tool.",
+  "  - id: mcp-allow-approved",
+  "    capability: mcp",
+  "    effect: allow",
+  "    match:",
+  "      - \"aws-docs/*\"            # every tool of a server",
+  "      - \"strands-agents/*\"",
+  "      - \"github/get_*\"          # the read tools of a server, by name",
+  "      - \"github/list_*\"",
+  "      - \"github/search_*\"",
+  "  # Kiro asks before any other GitHub tool, such as one that opens a pull request.",
+  "  - id: mcp-ask-github-changes",
+  "    capability: mcp",
+  "    effect: ask",
+  "    match: [\"github/*\"]",
+  "    exclude: [\"github/get_*\", \"github/list_*\", \"github/search_*\"]",
+  "",
+  "settings:",
+  "  # Settings are values that Kiro applies for every developer.",
+  "  model_governance.enabled: true               # apply the model rules",
+  "  default_model: !replace \"claude-opus-5.5\"    # a default that developers can change",
+  "",
+  "  # Local sandbox for commands and local MCP servers",
+  "  sandbox.required: !locked \"required\"         # developers cannot turn it off",
+  "  sandbox.fs_mode: \"block\"                     # paths outside the workspace stay closed",
+  "  sandbox.network_mode: \"default_blocked\"      # only the hosts that a rule allows",
+  "",
+  "  # Prompt logs and daily usage metrics, to your S3 bucket and OpenTelemetry collector",
+  "  prompt_logging.enabled: true",
+  "  prompt_logging.destination: \"s3://amzn-s3-demo-bucket/kiro/prompts/\"",
+  "  user_activity_report.enabled: true",
+  "  user_activity_report.csv_export: true",
+  "  user_activity_report.csv_destination: \"s3://amzn-s3-demo-bucket/kiro/reports/\"",
+  "  user_activity_report.otel_export: true",
+  "  # The secret holds the collector endpoint and headers. The policy holds no credential.",
+  "  user_activity_report.otel_secret_arn: \"arn:aws:secretsmanager:us-east-1:111122223333:secret:kiro/otel-AbCdEf\"",
+  "",
+  "  overages: true                               # developers can work past the monthly limit"
+].join("\n") + "\n";
+
+/* ============ プリセット ============ */
+var BASELINE_SOURCE = {
+  title: "Kiro enterprise management offers policy-as-code governance and OpenTelemetry",
+  section: "Example policy",
+  url: "https://kiro.dev/blog/enterprise-management/",
+  published: "2026-11-30",
+  fetchedAt: "2026-12-04",
+  sha256: "6f55b480af722435fac0f07699301ca26f30f2e5fab13c0715ee0b557847c130"
+};
+
+var BUCKET = "s3://amzn-s3-demo-bucket/";
+var SECRET_FILES = ["**/.env", "**/.env.*", "**/secrets/**", "**/*.pem"];
+
+/* Baseline の「締める所を選ぶ」。初期値はすべてオフ（原文のまま） */
+var TIGHTEN_LIST = [
+  { id: "git-push", label: "git push も拒否する", detail: "shell-deny-destructive の match に \"git push *\" を足します（公式の例 7）。" },
+  { id: "workspace-secrets", label: "ワークスペースの中の秘密のファイルを拒否する", detail: "files-deny-credentials の match に **/.env、**/.env.*、**/secrets/**、**/*.pem を足します（公式の例 6）。" },
+  { id: "default-sonnet", label: "既定のモデルを Sonnet にする", detail: "default_model を claude-sonnet-5.5 にします（models-approved の中にある名前）。" },
+  { id: "apikey-deny", label: "API キーを作らせない", detail: "apikey-create-allow を、拒否のルール apikey-create-deny に変えます（公式の例 4）。" },
+  { id: "overages-off", label: "超過利用をオフにする", detail: "overages を false にします。" }
+];
+
+var PRESET_LIST = [
+  { id: "regulated", label: "規制重視（Regulated）", official: true,
+    description: "データの扱いに決まりがあり、契約者が同じプロファイルにいて、監査が要る組織向けです。",
+    source: "公式 docs の例 12 に、例 11 の利用レポートの設定を足した形",
+    placeholders: ["<contractors group id>", "<platform group id>", "amzn-s3-demo-bucket"] },
+  { id: "standard", label: "標準（Standard）", official: true,
+    description: "1 つの開発組織向けです。開発者は、決めた中からモデルを選べます。git push などのコマンドと、API キーの作成を止めます。",
+    source: "公式 docs の例 1 を、例 3、4、7、10、11 で置き換えた形",
+    placeholders: ["amzn-s3-demo-bucket"] },
+  { id: "open", label: "オープン（Open）", official: true,
+    description: "試しに使うときや、検証用のアカウント向けです。組み込みのツールは、どれも使う前に確認します。",
+    source: "公式 docs の例 1 のまま",
+    placeholders: [] },
+  { id: "baseline", label: "Baseline（ブログのサンプル）", official: false,
+    description: "kiro.dev のブログの「Example policy」です。ワークスペースの中は確認なしで動かし、サンドボックスとログで守る形です。",
+    source: "kiro.dev のブログ（2026-11-30）の原文",
+    placeholders: ["<pilot group id>", "*.example.com", "amzn-s3-demo-bucket", "111122223333"] },
+  { id: "verify-min", label: "検証用の最小", official: false,
+    description: "検証用のプロファイルで、ルールが効くかを確かめるための小さな形です。モデルは 1 つだけ許します。シェルは確認し、壊すおそれのあるコマンドだけ拒否します。",
+    source: "検証のために縮めた例（公式 docs の例 7 の形）",
+    placeholders: [] },
+  { id: "migrated", label: "移行で写された形", official: false,
+    description: "既存のプロファイルを移行したときに、Kiro が今の設定から写して作る形の例です。ルールはモデルと API キーの 2 本だけで、ファイル、シェル、Web、MCP のルールはありません。",
+    source: "実物のコンソールの出力（2026-12-04）をもとにした例。固有の値は仮の値に置き換えています",
+    placeholders: ["amzn-s3-demo-bucket"] }
+];
+
+function rule(id, capability, effect, o){
+  o = o || {};
+  return { id: id, capability: capability, effect: effect, match: (o.match || []).slice(), exclude: (o.exclude || []).slice(),
+    when: o.when || "", comment: o.comment || "" };
+}
+function setv(key, tag, value, comment){
+  return { key: key, tag: tag, value: value, comment: comment || "" };
+}
+/* 公式の例 11 の 6 つ（どれも !locked）。バケットは仮の名前に読み替える */
+function loggingSettings(comment){
+  return [
+    setv("prompt_logging.enabled", "locked", true, comment),
+    setv("prompt_logging.destination", "locked", BUCKET + "prompts/"),
+    setv("user_activity_report.enabled", "locked", true),
+    setv("user_activity_report.csv_export", "locked", true),
+    setv("user_activity_report.csv_destination", "locked", BUCKET + "reports/"),
+    setv("usage_dashboard", "locked", true)
+  ];
+}
+
+var PRESET_BUILDERS = {
+  /* 公式の例 12 + 例 11 の user_activity_report の 3 つ */
+  "regulated": function(){
+    return {
+      meta: { name: "Regulated", description: "" },
+      rules: [
+        rule("model-use-allow", "model_use", "allow", { match: ["claude-*"], comment: "モデル: Claude だけ。契約者のグループは Opus を使えない。既定は Sonnet。" }),
+        rule("model-deny-opus-contractors", "model_use", "deny", { match: ["claude-opus-*"], when: "groups in [\"<contractors group id>\"]" }),
+        rule("apikey-create-deny", "apikey_create", "deny", { comment: "API キーは作らせない。" }),
+        rule("web-search-ask", "web_search", "ask", { comment: "Web: 使う前に確認する。pastebin.com は取りに行かない。" }),
+        rule("web-fetch-ask", "web_fetch", "ask"),
+        rule("web-fetch-deny-pastebin", "web_fetch", "deny", { match: ["*.pastebin.com", "pastebin.com"] }),
+        rule("fs-read-ask", "fs_read", "ask", { comment: "ファイル: 使う前に確認する。秘密のファイルには触らない。" }),
+        rule("fs-write-ask", "fs_write", "ask"),
+        rule("fs-deny-secrets-read", "fs_read", "deny", { match: SECRET_FILES }),
+        rule("fs-deny-secrets-write", "fs_write", "deny", { match: SECRET_FILES }),
+        rule("shell-ask", "shell", "ask", { when: "!(groups in [\"<platform group id>\"])", comment: "シェル: 使う前に確認する。プラットフォームのグループは確認なし。壊すおそれのあるコマンドは、誰も動かせない。" }),
+        rule("shell-allow-platform", "shell", "allow", { when: "groups in [\"<platform group id>\"]" }),
+        rule("shell-deny-destructive", "shell", "deny", { match: ["rm -rf *", "sudo *", "git push *"] }),
+        rule("mcp-ask", "mcp", "ask", { comment: "MCP: 使う前に確認する。" })
+      ],
+      settings: [
+        setv("model_governance.enabled", "", true, "モデルのルールを効かせる。"),
+        setv("default_model", "locked", "claude-sonnet-4.5", "既定のモデル。グループやユーザーのコントロールからは変えられない。開発者がほかのモデルを選ぶことは、今の Kiro では止まらない（docs の Known issues）。")
+      ].concat(loggingSettings("プロンプトの記録と利用レポートをオンにする。開発者は変えられない。"))
+    };
+  },
+  /* 公式の例 1 を、例 3（モデル）、4（API キー）、7（シェル）、10（MCP）、11（ログとレポート）で置き換えた形 */
+  "standard": function(){
+    return {
+      meta: { name: "Standard", description: "" },
+      rules: [
+        rule("fs-read-ask", "fs_read", "ask", { comment: "ファイル、シェル、Web、MCP: 使う前に確認する。" }),
+        rule("fs-write-ask", "fs_write", "ask"),
+        rule("shell-ask", "shell", "ask"),
+        rule("shell-deny-destructive", "shell", "deny", { match: ["rm -rf *", "sudo *", "git push *"], comment: "壊すおそれのあるコマンドと git push は動かさない。" }),
+        rule("web-search-ask", "web_search", "ask"),
+        rule("web-fetch-ask", "web_fetch", "ask"),
+        rule("mcp-ask", "mcp", "ask"),
+        rule("model-use-allow", "model_use", "allow", { match: ["claude-sonnet-4.5", "claude-haiku-4.5", "gpt-5.6-sol"], comment: "モデル: この 3 つだけ。新しいモデルは、ここに足すまで使えない。" }),
+        rule("apikey-create-deny", "apikey_create", "deny", { comment: "API キーは作らせない。" })
+      ],
+      settings: [
+        setv("model_governance.enabled", "", true, "モデルのルールを効かせる。"),
+        setv("default_model", "replace", "claude-sonnet-4.5", "既定のモデル。開発者は、許したモデルの中で変えられる。")
+      ].concat(loggingSettings("プロンプトの記録と利用レポートをオンにする。開発者は変えられない。"))
+    };
+  },
+  /* 公式の例 1 のまま */
+  "open": function(){
+    return {
+      meta: { name: "Open", description: "" },
+      rules: [
+        rule("fs-read-ask", "fs_read", "ask", { comment: "ファイル、シェル、Web、MCP: 使う前に確認する。" }),
+        rule("fs-write-ask", "fs_write", "ask"),
+        rule("shell-ask", "shell", "ask"),
+        rule("web-search-ask", "web_search", "ask"),
+        rule("web-fetch-ask", "web_fetch", "ask"),
+        rule("mcp-ask", "mcp", "ask"),
+        rule("model-use-allow", "model_use", "allow", { comment: "モデル: すべて使える。" }),
+        rule("apikey-create-deny", "apikey_create", "deny", { comment: "API キーは作らせない。" })
+      ],
+      settings: [
+        setv("default_model", "replace", "claude-sonnet-4.5", "既定のモデル。開発者は変えられる。")
+      ]
+    };
+  },
+  /* ブログの「Example policy」をフォームに展開した形。ルール 13 本と設定 13 項目は原文と同じ */
+  "baseline": function(){
+    return {
+      meta: { name: "Baseline", description: "" },
+      rules: [
+        rule("models-approved", "model_use", "allow", { match: ["claude-sonnet-5.5", "claude-haiku-5.5", "claude-opus-5.5", "gpt-5.6-*"], comment: "モデル: 全員が使える、承認した一覧。" }),
+        rule("models-pilot-group", "model_use", "allow", { match: ["claude-fable-*", "gpt-6-luna", "gpt-6.2-astra"], when: "groups in [\"<pilot group id>\"]", comment: "先端のモデルとプレビューのモデル: パイロットのグループだけ。グループは、名前ではなく ID で書く。" }),
+        rule("apikey-create-allow", "apikey_create", "allow", { comment: "API キー: 開発者は、スクリプトや CI で Kiro CLI を動かすためのキーを作れる。" }),
+        rule("fs-read-allow-workspace", "fs_read", "allow", { match: ["./**"], comment: "ファイル: ワークスペースの中（\"./**\"）は確認なし。外は確認する。" }),
+        rule("fs-write-allow-workspace", "fs_write", "allow", { match: ["./**"] }),
+        rule("fs-read-ask-outside", "fs_read", "ask", { exclude: ["./**"] }),
+        rule("fs-write-ask-outside", "fs_write", "ask", { exclude: ["./**"] }),
+        rule("files-deny-credentials", "filesystem", "deny", { match: ["~/.ssh/**", "~/.aws/**", "~/secrets/**"], comment: "鍵とクラウドの資格情報は閉じたままにする。\"filesystem\" は、fs_read と fs_write のグループ。" }),
+        rule("shell-allow", "shell", "allow", { comment: "シェル: コマンドは確認なしで動く。設定で必須にしたサンドボックスの中で動く。" }),
+        rule("shell-deny-destructive", "shell", "deny", { match: ["rm -rf *", "sudo *"], comment: "壊すおそれのあるコマンドは動かさない。" }),
+        rule("sandbox-network-allow", "sandbox_network", "allow", { match: ["registry.npmjs.org", "*.example.com"], comment: "ネットワーク: サンドボックスの中のコマンドは、ここに書いたホストにだけ届く。" }),
+        rule("mcp-allow-approved", "mcp", "allow", { match: ["aws-docs/*", "strands-agents/*", "github/get_*", "github/list_*", "github/search_*"], comment: "MCP: ここに書いたツールは確認なしで動く。パターンは「サーバー/ツール」。" }),
+        rule("mcp-ask-github-changes", "mcp", "ask", { match: ["github/*"], exclude: ["github/get_*", "github/list_*", "github/search_*"], comment: "GitHub のほかのツール（プルリクエストを開くものなど）は、使う前に確認する。" })
+      ],
+      settings: [
+        setv("model_governance.enabled", "", true, "モデルのルールを効かせる。"),
+        setv("default_model", "replace", "claude-opus-5.5", "既定のモデル。開発者は変えられる。"),
+        setv("sandbox.required", "locked", "required", "コマンドとローカルの MCP サーバーのサンドボックス。開発者はオフにできない。"),
+        setv("sandbox.fs_mode", "", "block", "ワークスペースの外のパスは閉じたまま。"),
+        setv("sandbox.network_mode", "", "default_blocked", "ルールが許したホストにだけ届く。"),
+        setv("prompt_logging.enabled", "", true, "プロンプトの記録と日次の利用メトリクスを、S3 のバケットと OpenTelemetry のコレクタに出す。"),
+        setv("prompt_logging.destination", "", BUCKET + "kiro/prompts/"),
+        setv("user_activity_report.enabled", "", true),
+        setv("user_activity_report.csv_export", "", true),
+        setv("user_activity_report.csv_destination", "", BUCKET + "kiro/reports/"),
+        setv("user_activity_report.otel_export", "", true),
+        setv("user_activity_report.otel_secret_arn", "", "arn:aws:secretsmanager:us-east-1:111122223333:secret:kiro/otel-AbCdEf", "シークレットに、コレクタの送り先とヘッダーを入れる。ポリシーには資格情報を書かない。"),
+        setv("overages", "", true, "開発者は、月の上限を超えても使い続けられる。")
+      ]
+    };
+  },
+  /* 検証用の最小（ルール 3 本、設定 2 項目） */
+  "verify-min": function(){
+    return {
+      meta: { name: "Verify-min", description: "" },
+      rules: [
+        rule("model-allow", "model_use", "allow", { match: ["claude-sonnet-5.5"], comment: "モデル: 1 つだけ。model_governance.enabled は true にする。" }),
+        rule("shell-ask", "shell", "ask", { comment: "シェル: すべてのコマンドで確認する。壊すおそれのあるコマンドは動かさない。" }),
+        rule("shell-deny-destructive", "shell", "deny", { match: ["rm -rf *", "sudo *"] })
+      ],
+      settings: [
+        setv("model_governance.enabled", "", true),
+        setv("default_model", "replace", "claude-sonnet-5.5")
+      ]
+    };
+  },
+  /* 移行で写された形。実物のコンソールの出力から、code_references と metadata.description を除いたもの。固有の値は仮の値 */
+  "migrated": function(){
+    return {
+      meta: { name: "Profile Controls", description: "" },
+      rules: [
+        rule("profile-controls-model-use", "model_use", "allow", { match: ["auto", "claude-opus-5.5", "claude-sonnet-5.5", "claude-haiku-5.5", "amazon-ergo",
+          "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "grok-4.7", "kimi-k3", "claude-fable-5.2", "claude-fable-5.1", "deepseek-3.2",
+          "minimax-m2.5", "minimax-m2.1", "glm-5", "qwen3-coder-next"] }),
+        rule("profile-controls-apikey-create", "apikey_create", "allow")
+      ],
+      settings: [
+        setv("model_governance.enabled", "", true),
+        setv("default_model", "", "auto"),
+        setv("mcp_tools.enabled", "", true),
+        setv("web_tools.enabled", "", true),
+        setv("cloud_sessions.enabled", "", true),
+        setv("usage_dashboard", "", true),
+        setv("user_activity_report.enabled", "", true),
+        setv("user_activity_report.csv_export", "", true),
+        setv("user_activity_report.csv_destination", "", BUCKET + "user-activity-reports/"),
+        setv("user_activity_report.otel_export", "", false),
+        setv("device_code_sign_in.enabled", "", true),
+        setv("overages", "", false)
+      ]
+    };
+  }
+};
+
+function findRule(state, id){
+  for (var i = 0; i < state.rules.length; i++) if (state.rules[i].id === id) return state.rules[i];
+  return null;
+}
+function findStateSetting(state, key){
+  for (var i = 0; i < state.settings.length; i++) if (state.settings[i].key === key) return state.settings[i];
+  return null;
+}
+function addUnique(list, items){
+  items.forEach(function(x){ if (list.indexOf(x) < 0) list.push(x); });
+}
+var TIGHTEN_APPLY = {
+  "git-push": function(state){
+    var r = findRule(state, "shell-deny-destructive");
+    if (r) addUnique(r.match, ["git push *"]);
+  },
+  "workspace-secrets": function(state){
+    var r = findRule(state, "files-deny-credentials");
+    if (r) addUnique(r.match, SECRET_FILES);
+  },
+  "default-sonnet": function(state){
+    var s = findStateSetting(state, "default_model");
+    if (s) { s.tag = "replace"; s.value = "claude-sonnet-5.5"; }
+  },
+  "apikey-deny": function(state){
+    var r = findRule(state, "apikey-create-allow");
+    if (r) { r.id = "apikey-create-deny"; r.effect = "deny"; r.comment = "API キーは作らせない。"; }
+  },
+  "overages-off": function(state){
+    var s = findStateSetting(state, "overages");
+    if (s) { s.value = false; s.comment = "月の上限を超えたら、使えない。"; }
+  }
+};
+
+function findPreset(id){
+  for (var i = 0; i < PRESET_LIST.length; i++) if (PRESET_LIST[i].id === id) return PRESET_LIST[i];
+  return null;
+}
+
+/**
+ * プリセットから状態を作る。呼ぶたびに新しい状態を返す。
+ * opts.tighten は Baseline の「締める所」の id の一覧（TIGHTEN_LIST）。Baseline のほかでは使わない。
+ */
+function makePreset(id, opts){
+  if (!PRESET_BUILDERS[id]) throw new Error("知らないプリセット: " + id);
+  var state = PRESET_BUILDERS[id]();
+  var tighten = [];
+  if (id === "baseline" && opts && opts.tighten) {
+    TIGHTEN_LIST.forEach(function(t){
+      if (opts.tighten.indexOf(t.id) >= 0) { TIGHTEN_APPLY[t.id](state); tighten.push(t.id); }
+    });
+  }
+  state.origin = { presetId: id, tighten: tighten };
+  return state;
+}
+
+/* ============ YAML を作る ============ */
+/* 文字は、すべて二重引用符で囲む（`- x` や `.inf` が、別の型として読まれないようにする） */
+function quote(s){
+  var out = String(s === undefined || s === null ? "" : s)
+    .replace(/\\/g, "\\\\").replace(/"/g, "\\\"")
+    .replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\ufeff]/g, function(c){
+      return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4);
+    });
+  return "\"" + out + "\"";
+}
+/* when だけは、全体を単一引用符で囲む（公式の決まり）。中の ' は '' にする */
+function quoteWhen(s){
+  return "'" + String(s).replace(/\s*[\r\n]+\s*/g, " ").replace(/'/g, "''") + "'";
+}
+function scalar(v){
+  if (v === true) return "true";
+  if (v === false) return "false";
+  if (typeof v === "number" && isFinite(v)) return String(v);
+  return quote(v);
+}
+function bareWord(s, allowed){
+  return allowed.indexOf(s) >= 0 ? s : quote(s);
+}
+function settingKey(k){
+  return /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/.test(k) ? k : quote(k);
+}
+function inlineList(items){
+  return "[" + items.map(quote).join(", ") + "]";
+}
+function commentLines(text, indent){
+  if (!text) return [];
+  return String(text).split(/\r?\n/).map(function(line){
+    return indent + "# " + line.replace(/[\u0000-\u001f\u007f]/g, " ");
+  });
+}
+function todayText(){
+  var d = new Date();
+  function two(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+}
+var CAPABILITY_WORDS = CATALOG.capabilities.map(function(c){ return c.key; }).concat(CATALOG.groups.map(function(g){ return g.key; }));
+var EFFECT_KEYS = ["allow", "ask", "deny"];
+
+/**
+ * 状態から KGL の YAML を作る。opts.today（YYYY-MM-DD）を渡すと、頭のコメントの日付をその値にする。
+ * 並びは version、metadata、rules、settings。設定は平らなキーで、タグは値の前。
+ */
+function buildYaml(state, opts){
+  var today = (opts && opts.today) || todayText();
+  var meta = state.meta || {};
+  var rules = state.rules || [];
+  var settings = state.settings || [];
+  var lines = [];
+  lines.push("# KGL ポリシージェネレータ（公式の道具ではありません）で作りました。作った日: " + today);
+  var preset = state.origin ? findPreset(state.origin.presetId) : null;
+  if (preset) {
+    var tight = (state.origin.tighten || []).map(function(id){
+      for (var i = 0; i < TIGHTEN_LIST.length; i++) if (TIGHTEN_LIST[i].id === id) return TIGHTEN_LIST[i].label;
+      return id;
+    });
+    lines.push("# もとのプリセット: " + preset.label + (tight.length ? "。締めた所: " + tight.join("、") : ""));
+  }
+  lines.push("# 公式の一覧を取った日: " + CATALOG.fetchedAt);
+  lines.push("version: \"0.1\"");
+  if (meta.name || meta.description) {
+    lines.push("metadata:");
+    if (meta.name) lines.push("  name: " + quote(meta.name));
+    if (meta.description) lines.push("  description: " + quote(meta.description));
+  }
+  if (rules.length) {
+    lines.push("");
+    lines.push("rules:");
+    rules.forEach(function(r, i){
+      if (r.comment && i > 0) lines.push("");
+      commentLines(r.comment, "  ").forEach(function(l){ lines.push(l); });
+      var body = [];
+      if (r.id) body.push("id: " + quote(r.id));
+      body.push("capability: " + bareWord(r.capability, CAPABILITY_WORDS));
+      body.push("effect: " + bareWord(r.effect, EFFECT_KEYS));
+      if (r.match && r.match.length) body.push("match: " + inlineList(r.match));
+      if (r.exclude && r.exclude.length) body.push("exclude: " + inlineList(r.exclude));
+      if (r.when) body.push("when: " + quoteWhen(r.when));
+      body.forEach(function(l, j){ lines.push((j === 0 ? "  - " : "    ") + l); });
+    });
+  }
+  if (settings.length) {
+    lines.push("");
+    lines.push("settings:");
+    settings.forEach(function(s){
+      commentLines(s.comment, "  ").forEach(function(l){ lines.push(l); });
+      /* !locked を付けられない設定（credit_pool.usage_limit）には、印を付けずに出す */
+      var def = findSetting(s.key);
+      var tag = s.tag === "locked" && def && def.lockOk === false ? "" : s.tag;
+      lines.push("  " + settingKey(s.key) + ": " + (tag ? "!" + tag + " " : "") + scalar(s.value));
+    });
+  }
+  return lines.join("\n") + "\n";
+}
+
+/* ============ 点検 ============ */
+function list(v){ return v && v.length ? v : []; }
+function filled(v){ return v !== undefined && v !== null && v !== ""; }
+/* パターンの * を「任意の文字」として当てる（ほかの字はそのまま） */
+function starMatch(pattern, name){
+  var body = String(pattern).split("*").map(function(part){
+    return part.replace(/[.+?^$(){}|[\]\\]/g, "\\$&");
+  }).join(".*");
+  return new RegExp("^" + body + "$").test(name);
+}
+/* ルールが名指しする capability（グループは、分かっている中身に開く） */
+function ruleTargets(r){
+  var g = findGroup(r.capability);
+  return g && g.members ? g.members : [r.capability];
+}
+function rulesByCapability(state){
+  var by = {};
+  (state.rules || []).forEach(function(r){
+    if (!findCapability(r.capability) && !findGroup(r.capability)) return;
+    ruleTargets(r).forEach(function(t){ (by[t] = by[t] || []).push(r); });
+  });
+  return by;
+}
+function isOpen(r){ return r.effect === "allow" || r.effect === "ask"; }
+function ruleName(r){ return r.id ? "ルール " + r.id : "id の無いルール"; }
+
+/* ルールを書くと「当たらない使い方は全員で拒否」になる capability */
+var DEFAULT_DENY_CAPS = ["fs_read", "fs_write", "shell", "web_search", "web_fetch", "mcp", "sandbox_network"];
+var PLACEHOLDER_VALUES = ["amzn-s3-demo-bucket", "111122223333"];
+
+/**
+ * 状態に、公式の docs の決まりを当てる。実際の Publish の代わりにはならない。
+ * 戻り値: [{ severity, code, message, target }]。severity は SEVERITY_ORDER の順に並ぶ。
+ * target は { kind: "rule", index, id } か { kind: "setting", key } か null。
+ */
+function lint(state){
+  var out = [];
+  var rules = state.rules || [];
+  var settings = state.settings || [];
+  function add(severity, code, message, target){
+    out.push({ severity: severity, code: code, message: message, target: target || null });
+  }
+  function ruleTarget(r, i){ return { kind: "rule", index: i, id: r.id || "" }; }
+  function settingTarget(key){ return { kind: "setting", key: key }; }
+  function value(key){
+    var s = findStateSetting(state, key);
+    return s ? s.value : undefined;
+  }
+
+  /* ---- 設定 ---- */
+  settings.forEach(function(s){
+    if (isOutsideCatalog(s.key)) {
+      add("caution", "CODE_REFERENCES", s.key + " を書いています。公式の docs の一覧にありません。実物のコンソールの出力にはあります。Publish が通るかは未確認です。", settingTarget(s.key));
+    } else if (!findSetting(s.key)) {
+      add("error", "UNKNOWN_SETTING", "設定 " + s.key + " は、公式の設定キーの一覧にありません。公開すると UNKNOWN_SETTING になります。", settingTarget(s.key));
+    }
+    if (s.tag === "replace" && s.key !== "default_model") {
+      add("likely-error", "REPLACE_NOT_ALLOWED", s.key + " に !replace を付けています。公式の docs は、!replace を付けられるのは default_model だけと書いています。", settingTarget(s.key));
+    }
+    if (s.tag === "locked" && (findSetting(s.key) || {}).lockOk === false) {
+      add("likely-error", "LOCKED_NOT_ALLOWED", s.key + " に !locked を付けています。公式の docs は、この設定には !locked を付けられないと書いています。Publish の答えは docs にありません。作る YAML では、この印を外しています。", settingTarget(s.key));
+    }
+    PLACEHOLDER_VALUES.forEach(function(ph){
+      if (String(s.value).indexOf(ph) >= 0) add("placeholder", "PLACEHOLDER_VALUE", "設定 " + s.key + " に、仮の値 " + ph + " が残っています。自社の値に置き換えます。", settingTarget(s.key));
+    });
+  });
+  var allowRules = [];      /* allow のルール（条件つきのルールも入れる） */
+  var everyoneAllow = [];   /* 全員向けの allow のルール */
+  var everyoneDeny = [];    /* 全員向けの deny のルール */
+  var conditionalDeny = []; /* 条件（when）つきの deny のルール */
+  function modelPatterns(r){ return list(r.match).length ? r.match : ["*"]; }
+  rules.forEach(function(r){
+    if (r.capability !== "model_use") return;
+    if (r.effect === "allow") {
+      allowRules.push(r);
+      if (!r.when) everyoneAllow.push(r);
+    } else if (r.effect === "deny") {
+      if (r.when) conditionalDeny.push(r); else everyoneDeny.push(r);
+    }
+  });
+  var defaultModel = findStateSetting(state, "default_model");
+  if (defaultModel) {
+    var defaultName = String(defaultModel.value);
+    var covers = function(p){ return starMatch(p, defaultName); };
+    /* ルールが既定のモデルに当たるか: match が当たり、exclude が当たらない（allow も deny も同じ式） */
+    var hits = function(r){ return modelPatterns(r).some(covers) && !list(r.exclude).some(covers); };
+    if (!allowRules.some(hits)) {
+      add("error", "POLICY_BOUNDARY_VIOLATION", "既定のモデル " + defaultModel.value + " を、model_use の allow のルールが覆っていません。公開すると POLICY_BOUNDARY_VIOLATION になります。", settingTarget("default_model"));
+    } else if (everyoneDeny.some(hits)) {
+      add("error", "POLICY_BOUNDARY_VIOLATION", "既定のモデル " + defaultModel.value + " に、model_use の全員向けの deny のルールが当たります。deny は allow より強く効くので、このモデルは許されていません。公開すると POLICY_BOUNDARY_VIOLATION になります。", settingTarget("default_model"));
+    } else if (!everyoneAllow.some(hits)) {
+      add("behavior", "POLICY_BOUNDARY_CONDITIONAL", "既定のモデル " + defaultModel.value + " を覆う model_use の allow は、条件（when）つきのルールだけです。公式の docs は、Publish は通り、警告 POLICY_BOUNDARY_CONDITIONAL が出ると書いています。条件に合わない人は、既定のモデルを使えません。", settingTarget("default_model"));
+    } else if (conditionalDeny.some(hits)) {
+      add("behavior", "POLICY_BOUNDARY_CONDITIONAL", "既定のモデル " + defaultModel.value + " に、条件（when）つきの deny のルールが当たります。公式の docs は、Publish は通り、警告 POLICY_BOUNDARY_CONDITIONAL が出ると書いています。条件に合う人は、既定のモデルを使えません。", settingTarget("default_model"));
+    }
+    if (defaultModel.tag === "locked") {
+      add("info", "DEFAULT_MODEL_LOCK_LIMIT", "default_model の !locked は、今の Kiro のクライアントでは、開発者が別のモデルを選ぶことを止めません（公式 docs の Known issues）。モデルを絞るのは、model_governance.enabled: true と model_use のルールです。", settingTarget("default_model"));
+    }
+    if (filled(defaultModel.value) && defaultName.indexOf("*") < 0 && !isKnownModel(defaultName)) {
+      add("info", "MODEL_NOT_IN_LIST", "既定のモデルの名前 " + defaultName + " は、公式の docs の一覧にありません。綴りを確かめます。", settingTarget("default_model"));
+    }
+  }
+  if (value("prompt_logging.enabled") === true && !filled(value("prompt_logging.destination"))) {
+    add("error", "SETTING_REQUIREMENT_MISSING", "prompt_logging.enabled をオンにするときは、出力先の prompt_logging.destination が要ります。公開すると SETTING_REQUIREMENT_MISSING になります。", settingTarget("prompt_logging.destination"));
+  }
+  if (value("user_activity_report.csv_export") === true && !filled(value("user_activity_report.csv_destination"))) {
+    add("likely-error", "CSV_DESTINATION_MISSING", "user_activity_report.csv_export をオンにするときは、出力先の user_activity_report.csv_destination も書きます。公式の docs は、出力先をいっしょに書くように案内しています。返るエラーの名前は docs にありません。", settingTarget("user_activity_report.csv_destination"));
+  }
+
+  /* ---- ルール ---- */
+  var seenIds = {};
+  rules.forEach(function(r, i){
+    var t = ruleTarget(r, i);
+    var name = ruleName(r);
+    if (r.id) {
+      if (!/^[a-z0-9-]+$/.test(r.id)) add("likely-error", "ID_FORMAT", "ルールの id " + r.id + " に、小文字、数字、ハイフン以外の字があります。", t);
+      if (seenIds[r.id]) add("likely-error", "ID_DUPLICATE", "同じ id " + r.id + " のルールが 2 本以上あります。id は、ルールごとに別の名前にします。", t);
+      seenIds[r.id] = true;
+    }
+    if (list(r.match).length + list(r.exclude).length > 100) {
+      add("behavior", "TOO_MANY_PATTERNS", name + " のパターン（match と exclude の合計）が 100 個を超えています。クライアントがポリシーを判定できず、すべてのツールの呼び出しを拒否します。", t);
+    }
+    if (typeof r.when === "string") {
+      var ph = r.when.match(/<[^>]+>/);
+      if (ph) add("placeholder", "PLACEHOLDER_ID", name + " の when に、仮の ID（" + ph[0] + "）が残っています。自社のグループやユーザーの ID に置き換えます。そのまま公開すると UNKNOWN_GROUP か UNKNOWN_USER になる見込みです。", t);
+    }
+    list(r.match).forEach(function(p){
+      if (String(p).indexOf("example.com") >= 0) add("placeholder", "PLACEHOLDER_HOST", name + " の match に、仮のホスト " + p + " が残っています。自社の値に置き換えます。", t);
+    });
+    var c = findCapability(r.capability);
+    if (!c && !findGroup(r.capability)) {
+      add("error", "UNKNOWN_CAPABILITY", "capability " + r.capability + " は、公式の一覧にありません（" + name + "）。公開すると UNKNOWN_CAPABILITY になります。", t);
+      return;
+    }
+    if (!c) return;
+    if (r.effect === "ask" && !c.canAsk) {
+      add("error", "DECISION_NOT_ALLOWED", r.capability + " は「" + EFFECT_WORDS.ask + "（ask）」にできません（" + name + "）。公開すると DECISION_NOT_ALLOWED になります。", t);
+    }
+    if (c.matchKind === "none" && (list(r.match).length || list(r.exclude).length)) {
+      add("error", "BINARY_CAPABILITY_SCOPED", r.capability + " は match と exclude を取りません（" + name + "）。公開すると BINARY_CAPABILITY_SCOPED になります。", t);
+    }
+    if (r.capability === "mcp" && r.effect === "deny") {
+      add("caution", "MCP_DENY", "mcp の「" + EFFECT_WORDS.deny + "（deny）」があります（" + name + "）。公式の docs は、調査中の不具合があるので、ask か allow にしておくように書いています。", t);
+    }
+    if (r.capability === "web_fetch" && r.effect === "deny" && list(r.exclude).length) {
+      add("caution", "WEB_FETCH_DENY_EXCLUDE", "web_fetch の「" + EFFECT_WORDS.deny + "（deny）」に exclude があります（" + name + "）。拒否にならず、確認が出る不具合が調査中です。拒否するドメインは match に書きます。", t);
+    }
+    if (r.capability === "fs_read" && r.effect === "allow" && !list(r.match).length) {
+      add("behavior", "BROAD_FS_READ_ALLOW", "match の無い fs_read の「" + EFFECT_WORDS.allow + "（allow）」があります（" + name + "）。SSH の鍵などの守られた資格情報のファイルを、サンドボックスの中のコマンドに開きます。", t);
+    }
+    if (r.capability === "model_use") {
+      list(r.match).forEach(function(p){
+        if (String(p).indexOf("*") < 0 && !isKnownModel(p)) {
+          add("info", "MODEL_NOT_IN_LIST", "モデルの名前 " + p + " は、公式の docs の一覧にありません（" + name + "）。綴りを確かめます。", t);
+        }
+      });
+    }
+  });
+
+  /* ---- when に書いた人とグループの数（[REF]「Limits」。ポリシー全体で 200 まで） ---- */
+  var principals = {};
+  rules.forEach(function(r){
+    if (typeof r.when !== "string") return;
+    (r.when.match(/"[^"]*"/g) || []).forEach(function(q){ principals[q] = true; });
+  });
+  var principalCount = Object.keys(principals).length;
+  if (principalCount > 200) {
+    add("error", "TOO_MANY_PRINCIPALS", "when に書いたユーザーとグループの ID が、重なりを除いて " + principalCount + " 個あります。上限は、ポリシー全体で 200 個です。公開すると TOO_MANY_PRINCIPALS になります。ユーザーを並べる代わりに、グループを書きます。", null);
+  }
+
+  /* ---- 当たらない使い方は全員で拒否 ---- */
+  var by = rulesByCapability(state);
+  DEFAULT_DENY_CAPS.forEach(function(key){
+    var rs = by[key] || [];
+    if (!rs.length) return;
+    var broadOpen = rs.filter(function(r){ return isOpen(r) && !list(r.match).length; }); /* match の無い ask か allow */
+    var broad = broadOpen.filter(function(r){ return !r.when; });
+    var broadDeny = rs.some(function(r){ return r.effect === "deny" && !list(r.match).length && !r.when; });
+    if (broadDeny) return; /* 全員で拒否にする形は、書いたとおり */
+    if (broad.some(function(r){ return !list(r.exclude).length; })) return;
+    /* 組（Baseline のファイルの形）: 全員向けで match の無いルールの exclude の各パターンを、全員向けの ask か allow の match が、同じ文字で受けている。
+       条件（when）つきのルールは数えない。受けていないパターン（stray）が 1 つでもあれば、組と見ない */
+    var caught = [];
+    rs.forEach(function(r){
+      if (isOpen(r) && !r.when) addUnique(caught, list(r.match).filter(function(p){ return list(r.exclude).indexOf(p) < 0; }));
+    });
+    var stray = [];
+    broad.forEach(function(r){ addUnique(stray, list(r.exclude).filter(function(p){ return caught.indexOf(p) < 0; })); });
+    if (broad.length && !stray.length) return;
+    /* 互いに裏の条件 2 本（E と !(E)）は、どの人もどちらかに当たる（docs の例 12 の形） */
+    var whens = broadOpen.filter(function(r){ return r.when && !list(r.exclude).length; }).map(function(r){ return String(r.when).trim(); });
+    if (whens.some(function(w){ return whens.indexOf("!(" + w + ")") >= 0; })) return;
+    var c = findCapability(key);
+    var need = c.canAsk ? "「" + EFFECT_WORDS.ask + "（ask）」か「" + EFFECT_WORDS.allow + "（allow）」" : "「" + EFFECT_WORDS.allow + "（allow）」";
+    var message;
+    if (broad.length) {
+      /* 受けているのが条件つきのルールだけのパターンは、条件に合う人だけが使える */
+      var caughtByWhen = rs.some(function(r){
+        return isOpen(r) && r.when && stray.some(function(p){ return list(r.match).indexOf(p) >= 0 && list(r.exclude).indexOf(p) < 0; });
+      });
+      message = key + " の全員向けで match の無いルールに、exclude があります。exclude に書いた " + stray.join("、") + " は、全員向けのルールの match に同じ文字のパターンが無いので、" +
+        (caughtByWhen ? "条件（when）つきのルールに合う人のほかは、拒否になります。" : "どのルールにも当たらず、プロファイルの全員で拒否になります。");
+    } else if (broadOpen.length) {
+      message = key + " の match の無い" + need + "は、条件（when）つきのルールだけです。条件のどれにも合わない人は、すべて拒否になります。" +
+        (c.canAsk ? "グループだけ確認なしにするときは、ほかの人向けに、裏の条件のルールを書きます（docs の例 9）。" : "") +
+        "2 つの条件が互いの裏で、どの人もどちらかに合うなら、このままでかまいません。点検が見分けるのは、E と !(E) の形だけです。";
+    }
+    else message = key + " のルールに、全員向けで match の無い" + need + "がありません。ルールに当たらない使い方は、プロファイルの全員で拒否になります。";
+    add("behavior", "DEFAULT_DENY", message, { kind: "capability", key: key });
+  });
+  if (!allowRules.length) {
+    add("behavior", "NO_MODEL_ALLOW", "model_use の allow のルールがありません。モデルは、ルールが無ければ拒否です。誰もモデルを使えなくなります。", { kind: "capability", key: "model_use" });
+  } else if (value("model_governance.enabled") !== true) {
+    add("info", "MODEL_GOVERNANCE_OFF", "model_governance.enabled が true ではありません。model_use のルールは、開発者に見えるモデルの一覧を絞りません。", settingTarget("model_governance.enabled"));
+  }
+  if (!by.apikey_create) {
+    add("info", "NO_APIKEY_RULE", "apikey_create のルールがありません。API キーの作成は拒否になります。", { kind: "capability", key: "apikey_create" });
+  }
+  if (by.sandbox_network || settings.some(function(s){ return s.key.indexOf("sandbox.") === 0; })) {
+    add("info", "SANDBOX_VERSION", "sandbox.* の設定か sandbox_network のルールを使っています。Kiro CLI 3.7.0 以降（V3 のセッション）、Kiro IDE 1.6.2 以降が要ります。", null);
+  }
+  return SEVERITY_ORDER.reduce(function(acc, sev){
+    return acc.concat(out.filter(function(f){ return f.severity === sev; }));
+  }, []);
+}
+
+/* ============ この操作はどうなるか ============ */
+var UNMATCHED_WHAT = {
+  "path": "どのルールにも当たらないファイル",
+  "command": "どのルールにも当たらないコマンド",
+  "domain": "どのルールにも当たらないドメイン",
+  "server-tool": "どのルールにも当たらない MCP のツール",
+  "host": "どのルールにも当たらないホスト",
+  "model": "どのルールにも当たらないモデル",
+  "none": "すべての使い方"
+};
+var PATTERN_WHAT = {
+  "path": " に当たるファイル",
+  "command": " に当たるコマンド",
+  "domain": " に当たるドメイン",
+  "server-tool": " に当たる MCP のツール",
+  "host": " に当たるホスト",
+  "model": " に当たるモデル"
+};
+var NO_RULE_TEXT = {
+  "ungoverned": "Kiro の既定のまま",
+  "sandbox-default": "ネットワークのモードと、開発者のホストのルールで決まる",
+  "denied": EFFECT_WORDS.deny
+};
+function strongest(rs){
+  var best = null;
+  rs.forEach(function(r){
+    if (EFFECT_RANK[r.effect] && (!best || EFFECT_RANK[r.effect] > EFFECT_RANK[best])) best = r.effect;
+  });
+  return best;
+}
+function ruleIds(rs){
+  return rs.map(function(r){ return r.id || ""; });
+}
+/* ask にできない capability（モデル、API キー、サンドボックスの通信先）の allow は「使える」と書く */
+function effectText(c, effect){
+  if (effect === "allow" && !c.canAsk) return "使える";
+  return EFFECT_WORDS[effect] || String(effect);
+}
+/* 条件つきのルールを、同じ行の全員向けのルール（everyone）と重ねる。条件に合う人にも、全員向けのルールは当たる（deny > ask > allow）。
+   changes は、重ねた結果が全員向けと違うか。全員向けのほうが強いときは、note に「何も変えません」と書く */
+function conditionalOf(c, rs, everyone){
+  var base = strongest(everyone);
+  var baseRule = base ? everyone.filter(function(e){ return e.effect === base; })[0] : null;
+  return rs.map(function(r){
+    var weaker = !!base && EFFECT_RANK[base] > EFFECT_RANK[r.effect];
+    var effect = weaker ? base : r.effect;
+    return { when: r.when, effect: effect, effectText: effectText(c, effect), ruleId: r.id || "", changes: effect !== base,
+      note: weaker ? "全員向けの" + (baseRule.id ? " " + baseRule.id : "ルール") + "（" + effectText(c, base) + "）のほうが強く効くので、このルールは何も変えません。" : "" };
+  });
+}
+
+/**
+ * capability ごとに、「どのルールにも当たらない使い方」と「ルールに書いたパターンそのもの」がどうなるかを出す。
+ * パターンの当たり方は計算しない（同じ文字のパターンを持つルールと、match の無いルールを、deny > ask > allow で重ねるだけ）。
+ * 戻り値: [{ capability, label, kind: "unmatched" | "pattern", pattern, what, effect, effectText, everyoneNote, ruleIds, conditional, note }]
+ * effect は allow、ask、deny、default（ルールが無く、Kiro の既定のまま）、
+ * conditional（match の無いルールが when つきだけ。条件で決まる）、uncomputed（全員向けのルールに、そのパターンそのものが無い。計算しない）。
+ * conditional は、when つきのルール（条件に合う人だけ）: [{ when, effect, effectText, ruleId, changes, note }]。
+ * effect は、同じ行の全員向けのルールと重ねた結果（全員向けの ask に条件つきの allow を足しても、ask が勝つ）。
+ */
+function explainOutcomes(state){
+  var by = rulesByCapability(state);
+  var governanceOff = !(findStateSetting(state, "model_governance.enabled") || {}).value;
+  var rows = [];
+  CATALOG.capabilities.forEach(function(c){
+    if (!c.inForm) return;
+    var rs = by[c.key] || [];
+    var note = c.key === "model_use" && governanceOff && rs.length ? "model_governance.enabled が true でないので、ルールは開発者に見えるモデルの一覧を絞りません。" : "";
+    function row(kind, pattern, everyone, conditional){
+      var effect, text, everyoneNote = "";
+      if (!rs.length) {
+        effect = c.noRule === "denied" ? "deny" : "default";
+        text = NO_RULE_TEXT[c.noRule];
+      } else if (!everyone.length && kind === "pattern") {
+        /* ほかのパターンを持つ全員向けのルールが当たるかは、計算しない。だから「拒否」とは書かない */
+        effect = "uncomputed";
+        text = "";
+        everyoneNote = "全員向けのルールに、このパターンそのものはありません。ほかのパターンが当たるかは、計算しません。";
+      } else if (!everyone.length && conditional.length) {
+        effect = "conditional";
+        text = "条件で決まる";
+        everyoneNote = "どの条件にも合わない人は、拒否になります。";
+      } else {
+        effect = strongest(everyone) || "deny";
+        text = effectText(c, effect);
+      }
+      rows.push({ capability: c.key, label: c.label, kind: kind, pattern: pattern,
+        what: kind === "pattern" ? pattern + PATTERN_WHAT[c.matchKind] : UNMATCHED_WHAT[c.matchKind],
+        effect: effect, effectText: text, everyoneNote: everyoneNote, ruleIds: ruleIds(everyone), conditional: conditionalOf(c, conditional, everyone), note: note });
+    }
+    /* どのルールにも当たらない使い方: match の無いルールだけが効く */
+    var broad = rs.filter(function(r){ return !list(r.match).length; });
+    row("unmatched", "", broad.filter(function(r){ return !r.when; }), broad.filter(function(r){ return !!r.when; }));
+    /* ルールに書いたパターンそのもの */
+    var patterns = [];
+    rs.forEach(function(r){ addUnique(patterns, list(r.match)); });
+    patterns.forEach(function(p){
+      var hit = rs.filter(function(r){
+        if (list(r.exclude).indexOf(p) >= 0) return false;
+        return !list(r.match).length || r.match.indexOf(p) >= 0;
+      });
+      row("pattern", p, hit.filter(function(r){ return !r.when; }), hit.filter(function(r){ return !!r.when; }));
+    });
+  });
+  return rows;
+}
+
+/* ============ 公開の準備のチェックリスト（12 項目） ============ */
+/**
+ * 戻り値: [{ no, text, auto, done, detail }]。auto が true の項目は、点検の結果から done（true / false）を決める。
+ * auto が false の項目は done が null（人が確かめる）。
+ */
+function checklist(state){
+  var found = lint(state);
+  function count(test){ return found.filter(test).length; }
+  var placeholders = count(function(f){ return f.severity === "placeholder"; });
+  var modelErrors = count(function(f){ return f.code === "POLICY_BOUNDARY_VIOLATION" || f.code === "POLICY_BOUNDARY_CONDITIONAL" || f.code === "NO_MODEL_ALLOW"; });
+  var unpaired = count(function(f){ return f.code === "DEFAULT_DENY"; });
+  function auto(no, text, bad, okText, badText){
+    return { no: no, text: text, auto: true, done: bad === 0, detail: bad === 0 ? okText : badText };
+  }
+  function manual(no, text){
+    return { no: no, text: text, auto: false, done: null, detail: "" };
+  }
+  return [
+    auto(1, "仮の値を、自社の値に置き換えた。グループとユーザーは、名前ではなく ID で書いた。", placeholders,
+      "仮の値は残っていません。", "仮の値が " + placeholders + " 件残っています。"),
+    auto(2, "モデル: 許すモデルを、自社で使う名前にした。既定のモデルが、許したモデルの中にある。model_governance.enabled を決めた。", modelErrors,
+      "既定のモデルは、許したモデルの中にあります。自動で見たのは、この点だけです。", "許したモデルが無いか、既定のモデルが、全員に許したモデルの中にありません。"),
+    auto(3, "ファイル、シェル、Web、MCP、サンドボックスの通信のルールは、capability ごとに「全員向けの ask か allow」と「狭い deny」の組にした。", unpaired,
+      "ルールに当たらない使い方や人が拒否になる capability は、見つかりませんでした。", "ルールに当たらない使い方や人が拒否になる capability が " + unpaired + " 個あります。くわしくは、点検の「動きの注意」に出ています。"),
+    manual(4, "シェルを「確認なしで実行」にするか「確認する」にするかを決めた。git push など、止めたいコマンドを deny に足した。"),
+    manual(5, "ワークスペースの中の .env や *.pem を deny に入れるかを決めた。"),
+    manual(6, "MCP: 自社で使うサーバーとツールの実際の名前で、ルールを書いた。ルールに無いサーバーが使えなくなることを、開発者に伝えた。"),
+    manual(7, "サンドボックスの通信先の allow を、実際に要るホストだけにした。"),
+    manual(8, "S3 のバケット: プロファイルと同じアカウント、同じリージョンにある。バケットポリシーで q.amazonaws.com の書き込みを許した。保管する期間と、見られる人を決めた。"),
+    manual(9, "OpenTelemetry: 受け口（コレクタ）を決めた。通信方式と数え方を、コレクタに合わせた。イベントも見るなら、realtime_event_export.* と、イベント用の別のシークレットを足した。"),
+    manual(10, "クライアントの版を確かめた。Kiro CLI 3.1.0 以降（V3 のセッションだけ）、Kiro IDE 1.4.154 以降。対話なしの実行（--no-interactive）は、何も指定しなければ V2 で始まる。V2 を止めるなら、managed-settings.json の cli_v2.enabled を false にした。サンドボックスを使うなら、CLI 3.7.0 以降、IDE 1.6.2 以降。"),
+    manual(11, "開発者に、連絡先を伝えた（拒否の理由は、開発者に出ない）。公開の前に、Actions > View changes で差分を見た。"),
+    manual(12, "検証用のプロファイルで、先に試した。")
+  ];
+}
+
+/* ============ 設定の印の言い方（「解説」の表「開発者が変えられるか」） ============ */
+function tagText(tag, key){
+  if (tag === "locked") return key === "default_model" ? "グループやユーザーからは変えられない（!locked）。開発者は、ほかのモデルを選べる" : "変えられない（!locked）";
+  return tag === "replace" ? "変えられる既定（!replace）" : "タグなし";
+}
+
+/* ============ 開発者へのお知らせ文 ============ */
+var NOTICE_BASE = {
+  "default": "これまでどおりです（Kiro の既定のまま）。",
+  "allow": "確認なしで動きます。",
+  "ask": "使う前に、確認が出ます。",
+  "deny": "使えません（拒否されます）。"
+};
+/**
+ * 開発者に送るお知らせ文を作る（拒否の理由は開発者に出ないので、連絡先を伝える）。連絡先は <連絡先> の仮の値。
+ */
+function buildNotice(state){
+  var rows = explainOutcomes(state);
+  var lines = [];
+  function value(key){ return (findStateSetting(state, key) || {}).value; }
+  function tagOf(key){ return (findStateSetting(state, key) || {}).tag; }
+  lines.push("【お知らせ】Kiro の組織のルールが変わります");
+  lines.push("");
+  lines.push("Kiro の管理者が、組織のルール（Enterprise Management のポリシー）を公開します。");
+  lines.push("公開のあと、約 5 分で届きます。すぐに反映したいときは、Kiro を再起動してください。");
+  lines.push("Kiro CLI を V2 で使っているときは、Kiro CLI を起動し直すと届きます。");
+  lines.push("");
+  lines.push("■ 変わること");
+  CATALOG.capabilities.forEach(function(c){
+    if (!c.inForm) return;
+    var mine = rows.filter(function(r){ return r.capability === c.key; });
+    var base = mine[0];
+    var line = "- " + c.label + "（" + c.key + "）: ";
+    var patterns = mine.slice(1);
+    var allowWord = effectText(c, "allow");
+    if (base.effect === "conditional") line += "グループやユーザーによって決まります。";
+    else if (base.effect === "deny" && patterns.some(function(r){ return r.effect === "allow" || r.effect === "ask"; })) line += "下に書いたものだけ使えます。ほかは拒否されます。";
+    else if (base.effect === "allow" && !c.canAsk) line += "使えます。";
+    else if (base.effect === "default" && c.noRule === "sandbox-default") line += "ポリシーのルールはありません。ネットワークのモードと、自分のホストのルールで決まります。";
+    else line += NOTICE_BASE[base.effect];
+    lines.push(line);
+    if (base.effect === "conditional") {
+      var words = [];
+      base.conditional.forEach(function(k){ addUnique(words, [k.effectText]); });
+      lines.push("  - 条件に合う人: " + words.join("、"));
+      lines.push("  - どの条件にも合わない人: " + EFFECT_WORDS.deny);
+    }
+    ["deny", "ask", "allow"].forEach(function(effect){
+      /* 土台と同じ効果の行は省く。拒否のパターンは、土台の効果にかかわらず出す */
+      if (effect === base.effect && effect !== "deny") return;
+      var names = patterns.filter(function(r){ return r.effect === effect; }).map(function(r){ return r.pattern; });
+      if (names.length) lines.push("  - " + (effect === "allow" ? allowWord : EFFECT_WORDS[effect]) + ": " + names.join("、"));
+    });
+    if (base.effect !== "conditional" && mine.some(function(r){ return r.conditional.some(function(k){ return k.changes; }); })) lines.push("  - グループやユーザーによって、違う所があります。");
+  });
+  var settingLines = [];
+  if (filled(value("default_model"))) {
+    settingLines.push("- 既定のモデル: " + value("default_model") + (tagOf("default_model") === "locked" ? "（管理者が固定の印を付けています。今の Kiro は、許されたほかのモデルを選ぶ操作を止めません）" : tagOf("default_model") === "replace" ? "（許されたモデルの中で、変えられます）" : ""));
+  }
+  if (value("sandbox.required") === "required") settingLines.push("- コマンドとローカルの MCP サーバーは、必ずサンドボックスの中で動きます。オフにできません。");
+  if (value("prompt_logging.enabled") === true) settingLines.push("- プロンプトと Kiro の応答が、組織の S3 のバケットに記録されます。");
+  if (value("user_activity_report.enabled") === true) settingLines.push("- ユーザーごとの日次の利用メトリクスが集められます。");
+  if (value("realtime_event_export.enabled") === true) settingLines.push("- 操作ごとのイベントが、組織の OpenTelemetry のコレクタに送られます。");
+  if (value("web_tools.enabled") === false) settingLines.push("- Web の検索と取得のツールは出ません。");
+  if (value("mcp_tools.enabled") === false) settingLines.push("- MCP のツールは出ません。");
+  if (value("overages") === false) settingLines.push("- 月の上限を超えると、使えません。");
+  if (settingLines.length) {
+    lines.push("");
+    lines.push("■ 設定");
+    settingLines.forEach(function(l){ lines.push(l); });
+  }
+  lines.push("");
+  lines.push("■ 使うクライアントの版");
+  lines.push("- ファイル、シェル、MCP のルールは、Kiro CLI 3.1.0 以降（V3 のセッション）と Kiro IDE 1.4.154 以降で効きます。");
+  if (rulesByCapability(state).sandbox_network || (state.settings || []).some(function(s){ return s.key.indexOf("sandbox.") === 0; })) {
+    lines.push("- サンドボックスの設定は、Kiro CLI 3.7.0 以降（V3 のセッション）と Kiro IDE 1.6.2 以降で効きます。");
+  }
+  lines.push("");
+  lines.push("■ Kiro が操作を拒否したとき");
+  lines.push("- 画面には、Kiro の標準の拒否の文だけが出ます。管理者が決めた理由は出ません。");
+  lines.push("- 仕事に要る操作が拒否されたときは、<連絡先> に連絡してください。");
+  return lines.join("\n") + "\n";
+}
+
+/* ============ 1 台で試す版（managed-settings.json の形） ============ */
+var MANAGED_CAPS = ["fs_read", "fs_write", "shell", "web_fetch", "web_search", "mcp"];
+/**
+ * 同じ状態から、1 台で試すための managed-settings.json の形を作る。KGL の代わりにはならない。
+ * 入れるのは、effect が deny か ask で、when が無く、capability がファイル、シェル、Web、MCP のルールだけ。
+ * 出す項目は capability、match、exclude、effect だけ（ほかの項目があると、Kiro はファイル全体を拒否する）。
+ * 戻り値: { text, skipped: [{ id, reason }] }
+ */
+function buildManagedJson(state){
+  var rules = [];
+  var skipped = [];
+  (state.rules || []).forEach(function(r){
+    function skip(reason){ skipped.push({ id: r.id || "", reason: reason }); }
+    var targets = ruleTargets(r);
+    if (targets.some(function(t){ return MANAGED_CAPS.indexOf(t) < 0; })) {
+      if (r.capability === "model_use" || r.capability === "apikey_create") return skip(r.capability + " は、managed-settings.json では決められません（Kiro のサービスが決めます）。");
+      return skip(r.capability + " は、1 台で試す版に入れていません。");
+    }
+    if (r.effect !== "deny" && r.effect !== "ask") return skip("「" + (EFFECT_WORDS[r.effect] || r.effect) + "（" + r.effect + "）」は、managed-settings.json に書けません。書けるのは deny と ask だけです。");
+    if (r.when) return skip("条件（when）つきのルールは、managed-settings.json に書けません。");
+    targets.forEach(function(t){
+      var item = { capability: t };
+      if (list(r.match).length) item.match = r.match.slice();
+      if (list(r.exclude).length) item.exclude = r.exclude.slice();
+      item.effect = r.effect;
+      rules.push(item);
+    });
+  });
+  return { text: JSON.stringify({ rules: rules }, null, 2) + "\n", skipped: skipped };
+}
+
+/* ============ 設定アプリから渡されたデータ（案 4） ============ */
+var HANDOFF_KIND = "kiro-conf-app/kgl-handoff";
+var HANDOFF_VERSION = 1;
+function stringList(v){
+  return Array.isArray(v) ? v.filter(function(x){ return typeof x === "string" && x !== ""; }) : [];
+}
+/**
+ * 設定アプリの「コピー」で写した JSON を読む。知っている項目だけを取り出し、ほか（env など）は捨てる。
+ * 戻り値: { ok, data, error }。data は { note, mcpServers: [{ name, source, kind, disabled, tools }], shellAllow, sandbox, dropped }。
+ */
+function readHandoff(text){
+  function fail(error){ return { ok: false, data: null, error: error }; }
+  var doc;
+  try { doc = JSON.parse(String(text)); } catch (e) { return fail("JSON として読めません。設定アプリの「コピー」で写した内容を、そのまま貼ってください。"); }
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) return fail("設定アプリの「コピー」で写した内容ではありません。");
+  if (doc.kind !== HANDOFF_KIND) return fail("設定アプリの「コピー」で写した内容ではありません（kind が " + HANDOFF_KIND + " ではありません）。");
+  if (doc.version !== HANDOFF_VERSION) return fail("このジェネレータが読めない版です（version は " + HANDOFF_VERSION + " だけ読めます）。");
+  var servers = (Array.isArray(doc.mcpServers) ? doc.mcpServers : []).filter(function(s){
+    return s && typeof s === "object" && typeof s.name === "string" && s.name !== "";
+  }).map(function(s){
+    return { name: s.name, source: typeof s.source === "string" ? s.source : "", kind: typeof s.kind === "string" ? s.kind : "",
+      disabled: s.disabled === true, tools: stringList(s.tools) };
+  });
+  var sb = doc.sandbox && typeof doc.sandbox === "object" && !Array.isArray(doc.sandbox) ? doc.sandbox : null;
+  function simple(v){ return typeof v === "boolean" || typeof v === "string" ? v : null; }
+  var dropped = doc.dropped && typeof doc.dropped === "object" && typeof doc.dropped.shellAllow === "number" ? doc.dropped.shellAllow : 0;
+  return { ok: true, error: "", data: {
+    note: typeof doc.note === "string" ? doc.note : "",
+    mcpServers: servers,
+    shellAllow: stringList(doc.shellAllow),
+    sandbox: sb ? { enabled: simple(sb.enabled), networkAccess: simple(sb.networkAccess), mcpSandboxing: simple(sb.mcpSandboxing) } : null,
+    dropped: { shellAllow: dropped }
+  } };
+}
+
+var MCP_IMPACT_TEXT = {
+  "default": "Kiro の既定のまま（mcp のルールがありません）",
+  "usable": "使える",
+  "usable-by-tool": "使える（ツールによる）",
+  "conditional": "条件に合う人だけ使える見込み",
+  "blocked": "使えなくなる見込み",
+  "unknown": "判定しない（サーバーの名前の部分に * があるパターンがあります）"
+};
+/**
+ * 「このポリシーを公開すると、今使っている MCP サーバーがどうなるか」を、文字の比べだけで出す。
+ * handoff は readHandoff の data。戻り値: [{ name, disabled, result, text }]。
+ */
+function mcpImpact(state, handoff){
+  var rs = rulesByCapability(state).mcp || [];
+  var servers = handoff && handoff.mcpServers ? handoff.mcpServers : [];
+  return servers.map(function(s){
+    var prefix = s.name + "/";
+    function names(r){ return list(r.match).some(function(p){ return String(p).indexOf(prefix) === 0; }); }
+    function wholeServer(r){ return !list(r.match).length || r.match.indexOf(prefix + "*") >= 0; }
+    /* exclude がサーバーごと除く（<名前>/*）ルールは、このサーバーには当たらない。exclude がこのサーバーの一部を除くか、サーバーの名前の部分に * があるときは「ツールによる」 */
+    function dropsServer(r){ return list(r.exclude).indexOf(prefix + "*") >= 0; }
+    function dropsSome(r){ return list(r.exclude).some(function(p){ return String(p).indexOf(prefix) === 0 || String(p).split("/")[0].indexOf("*") >= 0; }); }
+    var result;
+    if (!rs.length) result = "default";
+    else if (rs.some(function(r){ return r.effect === "deny" && !r.when && wholeServer(r) && !dropsServer(r); })) result = "blocked";
+    else if (rs.some(function(r){ return isOpen(r) && !r.when && !list(r.match).length && !dropsSome(r); })) result = "usable";
+    else if (rs.some(function(r){ return isOpen(r) && !r.when && (!list(r.match).length || names(r)) && !dropsServer(r); })) result = "usable-by-tool";
+    else if (rs.some(function(r){ return isOpen(r) && r.when && (!list(r.match).length || names(r)) && !dropsServer(r); })) result = "conditional";
+    else if (rs.some(function(r){ return isOpen(r) && list(r.match).some(function(p){ return String(p).split("/")[0].indexOf("*") >= 0; }); })) result = "unknown";
+    else result = "blocked";
+    return { name: s.name, disabled: s.disabled === true, result: result, text: MCP_IMPACT_TEXT[result] };
+  });
+}
+
+return {
+  CATALOG: CATALOG,
+  BASELINE_RAW: BASELINE_RAW,
+  BASELINE_SOURCE: BASELINE_SOURCE,
+  PRESET_LIST: PRESET_LIST,
+  TIGHTEN_LIST: TIGHTEN_LIST,
+  EFFECT_WORDS: EFFECT_WORDS,
+  SEVERITY_ORDER: SEVERITY_ORDER,
+  SEVERITY_WORDS: SEVERITY_WORDS,
+  makePreset: makePreset,
+  buildYaml: buildYaml,
+  lint: lint,
+  explainOutcomes: explainOutcomes,
+  checklist: checklist,
+  buildNotice: buildNotice,
+  tagText: tagText,
+  buildManagedJson: buildManagedJson,
+  readHandoff: readHandoff,
+  mcpImpact: mcpImpact
+};
+})();
+/* KGL-CORE-END */
+</script>
+<script>
+/*
+ * KGL ポリシージェネレータの画面。フォームと表示だけを受け持つ。
+ * 一覧、プリセット、YAML、点検、解説のもとは、すべて上の KGL_CORE から取る（ここに決まりを書かない）。
+ * 入力と、設定アプリから貼った内容は、この画面のメモリの中だけに置く。保存しない。外へ送らない。
+ */
+(function(){
+"use strict";
+var C = KGL_CORE;
+var CAT = C.CATALOG;
+
+/* ============ DOM の道具 ============ */
+function $(s, r){ return (r || document).querySelector(s); }
+function append(node, child){
+  if (child === null || child === undefined || child === false) return;
+  if (Array.isArray(child)) { child.forEach(function(c){ append(node, c); }); return; }
+  node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+}
+/* el(タグ, 属性, 子…)。text は中の文字、value は子を入れたあとに入れる（select のため） */
+function el(tag, attrs){
+  var node = document.createElement(tag);
+  var value;
+  Object.keys(attrs || {}).forEach(function(k){
+    var v = attrs[k];
+    if (v === null || v === undefined || v === false) return;
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k === "value") value = v;
+    else node.setAttribute(k, v === true ? "" : v);
+  });
+  for (var i = 2; i < arguments.length; i++) append(node, arguments[i]);
+  if (value !== undefined) node.value = value;
+  return node;
+}
+function cols(){
+  return el("colgroup", null, Array.prototype.map.call(arguments, function(w){ return el("col", { style: "width:" + w + "%" }); }));
+}
+function pill(color, text){ return el("span", { class: "pill " + color, text: text }); }
+function field(label, control){ return el("label", { class: "fld" }, el("span", { text: label }), control); }
+function byKey(list, key){
+  for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+  return null;
+}
+function byId(list, id){
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function lines(text){
+  return String(text).split(/\r?\n/).map(function(s){ return s.trim(); }).filter(function(s){ return s !== ""; });
+}
+
+/* ============ 状態（メモリの中だけ） ============ */
+var state = C.makePreset("standard");
+var view = "form";        /* "form" = フォームの内容を出す。"raw" = Baseline の原文をそのまま出す */
+var tighten = [];         /* Baseline の「締める所」 */
+var whenOpen = new WeakSet(); /* 「条件を書く」を選んだが、まだ式が空のルール */
+var otherOpen = false;    /* 「そのほかの設定」を開いているか */
+var handoffText = "";     /* 設定アプリから貼った文字 */
+var handoff = null;       /* 読めた内容（KGL_CORE.readHandoff の data） */
+var handoffError = "";
+var manualDone = {};      /* チェックリストの、自分で付けた印 */
+
+/* ============ フォームの箱（決める順） ============ */
+var DEFAULT_DENY_HINT = "ルールを 1 本でも書くと、どのルールにも当たらない使い方は、プロファイルの全員で拒否になります。公式の基本の形は、「全員向けで match の無い ask」と「狭い deny」の組です。";
+var BOXES = [
+  { id: "models", caps: ["model_use"], defaultEffect: "allow", broad: [],
+    hint: "開発者が使えるモデルを決めます。モデルは、ルールが無ければ拒否です。使わせるモデルを、allow のルールの match に書きます。モデルのルールでは、「確認なしで実行（allow）」は「使える」の意味です。モデルの名前の一覧は、公式 docs から " + CAT.fetchedAt + " に取りました。" },
+  { id: "apikey", caps: ["apikey_create"], defaultEffect: "deny", broad: [],
+    hint: "Kiro CLI をスクリプトや CI で動かすための API キーを、開発者が作れるかを決めます。ルールが無ければ拒否です。「確認する（ask）」は選べません。ここでは、「確認なしで実行（allow）」は「作れる」の意味です。" },
+  { id: "files", caps: ["fs_read", "fs_write", "filesystem"], defaultEffect: "ask", broad: ["fs_read", "fs_write"],
+    hint: "Kiro がファイルを読むときと、書くときの扱いを決めます。match は、ファイルのパスのパターンです。** は、どの階層のフォルダにも当たります。" + DEFAULT_DENY_HINT + "match の無い fs_read の「確認なしで実行（allow）」は、SSH の鍵などの守られた資格情報のファイルを、サンドボックスの中のコマンドに開きます。" },
+  { id: "shell", caps: ["shell"], defaultEffect: "ask", broad: ["shell"],
+    hint: "Kiro がシェルのコマンドを実行するときの扱いを決めます。match は、コマンドのパターンです。\"git push *\" は、引数の無い git push にも当たります。" + DEFAULT_DENY_HINT },
+  { id: "web", caps: ["web_search", "web_fetch"], defaultEffect: "ask", broad: ["web_search", "web_fetch"],
+    hint: "Web の検索（web_search）と、Web のページの取得（web_fetch）の扱いを決めます。web_search は、match を取りません。web_fetch のルールは、検索結果には Kiro のサービスが当てます。ページを取るツールには、クライアントが当てます（CLI では V3 のセッションだけ）。web_search を「確認する」にしても、CLI の V2 のセッションでは確認が出ずに検索が動きます。" + DEFAULT_DENY_HINT },
+  { id: "mcp", caps: ["mcp"], defaultEffect: "ask", broad: ["mcp"],
+    hint: "MCP（Model Context Protocol。Kiro に外部のツールをつなぐ仕組み）のツールの扱いを決めます。match は「サーバー/ツール」の形で書きます。" + DEFAULT_DENY_HINT + "mcp の「拒否（deny）」には、調査中の不具合があります。公式 docs は、ask か allow にしておくように書いています。" },
+  { id: "sandbox", caps: ["sandbox_network"], defaultEffect: "allow", broad: [],
+    hint: "ローカルのサンドボックス（コマンドとローカルの MCP サーバーを入れる、OS の囲い）を決めます。sandbox_network のルールは、囲いの中から届くホストを決めます。ルールを書くと、当たらないホストは全員で拒否になります。「確認する（ask）」は選べません。Kiro CLI 3.7.0 以降（V3 のセッション）、Kiro IDE 1.6.2 以降が要ります。" },
+  { id: "logging", caps: [], broad: [],
+    hint: "プロンプトの記録と、利用状況のレポートを決めます。プロンプトの記録は、プロンプトと Kiro の応答の両方を、出力先に残します。オンにするときは、出力先も書きます。出力先が無いと、公開のときにエラーになります。" },
+  { id: "cost", caps: [], broad: [],
+    hint: "超過利用、クレジットの上限、サインインのしかた、Kiro Cloud Sessions を決めます。" },
+  { id: "other", caps: [], broad: [],
+    hint: "あまり変えない設定です。OpenTelemetry の細かい設定、メモリーの同期、紹介コード、Kiro Crew のサンドボックスがあります。" }
+];
+var STRING_PLACEHOLDERS = {
+  "default_model": "例: auto",
+  "prompt_logging.destination": "例: s3://<バケット>/<プレフィックス>/",
+  "user_activity_report.csv_destination": "例: s3://<バケット>/<プレフィックス>/"
+};
+/* 実物の Settings catalog の Developer override の列。見えた 26 個のうち、Can update は 2 つ。12 個は写っていない */
+var DEV_OVERRIDE_CAN_UPDATE = ["default_model", "credit_pool.usage_limit"];
+var DEV_OVERRIDE_UNSEEN = [
+  "user_activity_report.otel_endpoint_service_name", "user_activity_report.otel_endpoint_service_region",
+  "user_activity_report.otel_resource_configuration_arn", "user_activity_report.otel_collector_hostname",
+  "realtime_event_export.enabled", "realtime_event_export.secret_arn", "realtime_event_export.private_mode",
+  "realtime_event_export.endpoint_service_name", "realtime_event_export.endpoint_service_region",
+  "realtime_event_export.resource_configuration_arn", "realtime_event_export.collector_hostname", "usage_dashboard"
+];
+
+/* ============ 一覧からの読み取り ============ */
+function capOf(key){ return byKey(CAT.capabilities, key) || byKey(CAT.groups, key); }
+function matchKindOf(key){ var c = byKey(CAT.capabilities, key); return c ? c.matchKind : "path"; } /* グループ filesystem はパス */
+function canAskOf(key){ var c = byKey(CAT.capabilities, key); return c ? c.canAsk : true; }
+function targetsOf(r){ var g = byKey(CAT.groups, r.capability); return g && g.members ? g.members : [r.capability]; }
+function sectionOfCap(key){
+  var c = byKey(CAT.capabilities, key);
+  if (c) return c.section;
+  for (var i = 0; i < BOXES.length; i++) if (BOXES[i].caps.indexOf(key) >= 0) return BOXES[i].id;
+  return null;
+}
+function rulesOfBox(box){
+  var out = [];
+  state.rules.forEach(function(r, i){ if (box.caps.indexOf(r.capability) >= 0) out.push({ r: r, i: i }); });
+  return out;
+}
+function stateSetting(key){ return byKey(state.settings, key); }
+
+/* ============ ルールの id（自動で付ける） ============ */
+function idBase(capability, effect){ return capability.replace(/_/g, "-") + "-" + effect; }
+function isAutoId(r){
+  var base = idBase(r.capability, r.effect);
+  return r.id === "" || r.id === base || (r.id.indexOf(base + "-") === 0 && /^\d+$/.test(r.id.slice(base.length + 1)));
+}
+function uniqueId(base, self){
+  function taken(id){ return state.rules.some(function(r){ return r !== self && r.id === id; }); }
+  if (!taken(base)) return base;
+  for (var n = 2; ; n++) if (!taken(base + "-" + n)) return base + "-" + n;
+}
+function newRule(capability, effect){
+  return { id: uniqueId(idBase(capability, effect), null), capability: capability, effect: effect, match: [], exclude: [], when: "", comment: "" };
+}
+/* 全員向けで match の無い ask か allow が、まだ無い capability */
+function missingBroad(box){
+  return box.broad.filter(function(cap){
+    return !state.rules.some(function(r){
+      return targetsOf(r).indexOf(cap) >= 0 && (r.effect === "ask" || r.effect === "allow") && !r.match.length && !r.exclude.length && !r.when;
+    });
+  });
+}
+
+/* ============ 設定の出し入れ ============ */
+function setSetting(key, value){
+  var cur = stateSetting(key);
+  if (value === undefined) {
+    if (cur) state.settings.splice(state.settings.indexOf(cur), 1);
+    return;
+  }
+  if (cur) { cur.value = value; return; }
+  /* 同じ箱の設定の後ろに入れる（無ければ最後） */
+  var section = byKey(CAT.settings, key).section;
+  var at = -1;
+  state.settings.forEach(function(s, i){
+    var def = byKey(CAT.settings, s.key);
+    if (def && def.section === section) at = i;
+  });
+  var item = { key: key, tag: "", value: value, comment: "" };
+  if (at < 0) state.settings.push(item); else state.settings.splice(at + 1, 0, item);
+}
+function settingValueFromControl(def, control){
+  var raw = control.value;
+  if (def.type === "bool") return raw === "" ? undefined : raw === "true";
+  if (def.type === "number") return raw.trim() === "" || !isFinite(Number(raw)) ? undefined : Number(raw);
+  return raw.trim() === "" ? undefined : raw.trim();
+}
+
+/* ============ フォームを作る ============ */
+function boxTitle(no, label){ return el("h2", null, el("span", { class: "num", text: String(no) }), label); }
+function confAppLink(){ return el("a", { href: "kiro-conf-app.html", text: "kiro-conf-app.html" }); }
+
+function renderStart(){
+  var cur = state.origin ? state.origin.presetId : "";
+  var preset = byId(C.PRESET_LIST, cur);
+  function group(title, official){
+    return [
+      el("p", { class: "preset-group", text: title }),
+      el("div", { class: "presets", role: "group", "aria-label": title }, C.PRESET_LIST.filter(function(p){ return p.official === official; }).map(function(p){
+        return el("button", { type: "button", class: "preset", "data-preset": p.id, "aria-pressed": String(p.id === cur) },
+          el("b", { text: p.label }), el("span", { text: p.description }));
+      }))
+    ];
+  }
+  return el("section", { class: "card box", "data-box": "start" },
+    boxTitle(1, "出発点"),
+    el("p", { class: "hint", text: "出発点を選ぶと、フォームの内容が入れ替わります。あとから、項目ごとに変えられます。" }),
+    group("公式 docs の 3 つの出発点", true),
+    group("ブログのサンプルと、そのほか", false),
+    preset ? el("p", { class: "note", "data-preset-source": "", text: "今の出発点: " + preset.label + "。もとにしたもの: " + preset.source + "。" +
+      (preset.placeholders.length ? "置き換える仮の値: " + preset.placeholders.join("、") + "。" : "仮の値はありません。") }) : null,
+    cur === "baseline" ? renderBaselinePanel() : null);
+}
+function renderBaselinePanel(){
+  return el("div", { class: "baseline", "data-baseline": "" },
+    el("p", { class: "hint", text: "Baseline は、2 つの見方ができます。「見本を読む」は、ブログの原文を 1 文字も変えずに右に出します。「ここから作る」は、同じ意味の内容をフォームに広げます。どちらも、フォームの内容を入れ替えます。" }),
+    el("div", { class: "row" },
+      el("button", { type: "button", class: "btn", "data-action": "baseline-raw", "aria-pressed": String(view === "raw"), text: "見本を読む" }),
+      el("button", { type: "button", class: "btn", "data-action": "baseline-form", "aria-pressed": String(view === "form"), text: "ここから作る" })),
+    el("p", { class: "sub-title", text: "締める所を選ぶ" }),
+    el("p", { class: "hint", text: "原文は、開発者が動きやすい形です。締めたい所に印を付けると、「ここから作る」の内容に入ります。初めは、どれも原文のままです。" }),
+    C.TIGHTEN_LIST.map(function(t){
+      return el("label", { class: "check" },
+        el("input", { type: "checkbox", "data-tighten": t.id, checked: tighten.indexOf(t.id) >= 0 }),
+        el("span", null, t.label, el("small", { text: t.detail })));
+    }));
+}
+
+function consoleNamesOfBox(box){
+  var names = box.caps.map(function(k){ return byKey(CAT.capabilities, k); }).filter(Boolean).map(function(c){
+    return c.consoleSection + " > " + c.consoleLabel;
+  });
+  return "コンソール: " + names.join("、");
+}
+
+function modelGroup(label, source){
+  return el("optgroup", { label: label }, CAT.models.filter(function(m){ return m.source === source; }).map(function(m){
+    return el("option", { value: m.id, text: m.id });
+  }));
+}
+function renderRule(box, r, index){
+  var kind = matchKindOf(r.capability);
+  var mk = CAT.matchKinds[kind];
+  var withCap = box.caps.length > 1;
+  var effects = ["allow", "ask", "deny"].filter(function(e){ return e !== "ask" || canAskOf(r.capability); });
+  var mode = r.when || whenOpen.has(r) ? "when" : "all";
+  var parts = [];
+  parts.push(el("div", { class: "rule-line head" + (withCap ? " with-cap" : "") },
+    withCap ? field("操作（capability）", el("select", { "data-field": "capability", value: r.capability }, box.caps.map(function(k){
+      return el("option", { value: k, text: (byKey(CAT.capabilities, k) ? capOf(k).label : "読み書き") + "（" + k + "）" });
+    }))) : null,
+    field("効果", el("select", { "data-field": "effect", value: r.effect }, effects.map(function(e){
+      return el("option", { value: e, text: C.EFFECT_WORDS[e] + "（" + e + "）" });
+    }))),
+    field("対象", el("select", { "data-field": "target", value: mode },
+      el("option", { value: "all", text: "全員" }), el("option", { value: "when", text: "条件を書く" }))),
+    el("button", { type: "button", class: "btn small", "data-action": "remove-rule", "aria-label": "ルール " + r.id + " を消す", text: "消す" })));
+  if (kind === "none") {
+    parts.push(el("p", { class: "note", text: r.capability + " は、match と exclude を取りません。ルールは、すべての使い方に当たります。" }));
+  } else {
+    parts.push(el("div", { class: "rule-line two" },
+      field("match（ルールが当たるもの。1 行に 1 件。空なら、すべてに当たります）", el("textarea", { "data-field": "match", rows: String(Math.max(2, r.match.length)), spellcheck: "false", value: r.match.join("\n") })),
+      field("exclude（match から除くもの。1 行に 1 件）", el("textarea", { "data-field": "exclude", rows: String(Math.max(2, r.exclude.length)), spellcheck: "false", value: r.exclude.join("\n") }))));
+    parts.push(el("p", { class: "note", text: "書くもの: " + mk.label + "。例: " + mk.example }));
+  }
+  if (r.capability === "model_use") {
+    parts.push(field("モデルの名前を、候補から match に足す", el("select", { "data-action": "add-model" },
+      el("option", { value: "", text: "選ぶ…" }),
+      modelGroup("公式 docs の一覧（" + CAT.fetchedAt + " に取得）", "docs"),
+      modelGroup("実物のコンソールの出力で見た名前。" + CAT.consoleSeenAt, "console"))));
+  }
+  if (mode === "when") {
+    parts.push(field("条件（when の式を、そのまま書きます）", el("input", { type: "text", class: "mono", "data-field": "when", value: r.when, spellcheck: "false", placeholder: "groups in [\"<グループの ID>\"]" })));
+    parts.push(el("p", { class: "note", text: "例: groups in [\"<グループの ID>\"]、user == \"<ユーザーの ID>\"、!(groups in [\"<グループの ID>\"])。&&、||、!、かっこで組み合わせます。名前ではなく、ID で書きます。ID は、コンソールの Form ビューでルールにユーザーやグループを選ぶと入り、YAML ビューで読めます。IAM Identity Center では、Users か Groups の画面の User ID、Group ID でも分かります。Okta は、Form ビューだけです。条件に合わない人にも、「当たらない使い方は拒否」は効きます。" }));
+  }
+  parts.push(el("div", { class: "rule-line two" },
+    field("メモ（YAML にコメントとして出ます）", el("input", { type: "text", "data-field": "comment", value: r.comment })),
+    field("id（自動で付きます。変えられます）", el("input", { type: "text", class: "mono", "data-field": "id", value: r.id, spellcheck: "false" }))));
+  return el("div", { class: "rule", "data-rule-index": String(index), "data-rule-cap": r.capability, "data-rule-id": r.id }, parts);
+}
+
+function defaultWord(def){
+  if (def.shippedDefault === null) return "";
+  if (def.type === "bool") return ": " + (def.shippedDefault ? "オン" : "オフ");
+  return ": " + def.shippedDefault;
+}
+function renderSetting(def){
+  var cur = stateSetting(def.key);
+  var unset = "書かない（Kiro の既定のまま" + defaultWord(def) + "）";
+  var control;
+  if (def.type === "bool") {
+    control = el("select", { "data-field": "value", "aria-label": def.label, value: cur ? String(cur.value) : "" },
+      el("option", { value: "", text: unset }), el("option", { value: "true", text: "オン（true）" }), el("option", { value: "false", text: "オフ（false）" }));
+  } else if (def.type === "enum") {
+    control = el("select", { "data-field": "value", "aria-label": def.label, value: cur ? String(cur.value) : "" },
+      el("option", { value: "", text: unset }), def.values.map(function(v){ return el("option", { value: v, text: v }); }));
+  } else {
+    control = el("input", { type: def.type === "number" ? "number" : "text", class: "mono", "data-field": "value", "aria-label": def.label,
+      min: def.type === "number" ? "0" : null, list: def.key === "default_model" ? "modelNames" : null, spellcheck: "false",
+      placeholder: STRING_PLACEHOLDERS[def.key] || "空なら、YAML に書きません", value: cur ? String(cur.value) : "" });
+  }
+  var tag;
+  if (def.replaceOk) {
+    tag = el("select", { "data-field": "tag", "aria-label": def.label + " のタグ", disabled: !cur, value: cur ? cur.tag : "" },
+      el("option", { value: "", text: "タグなし" }),
+      el("option", { value: "replace", text: "!replace（開発者が変えられる既定）" }),
+      el("option", { value: "locked", text: "!locked（グループやユーザーのコントロールからは変えられない）" }));
+  } else if (!def.lockOk) {
+    tag = el("span", { class: "lock", "data-lock-na": "1", text: "この設定には !locked を付けられません（公式 docs）。" });
+  } else {
+    tag = el("label", { class: "lock" },
+      el("input", { type: "checkbox", "data-field": "locked", disabled: !cur, checked: !!cur && cur.tag === "locked" }),
+      "開発者に変えさせない（!locked）");
+  }
+  return el("div", { class: "setting", "data-setting": def.key },
+    el("div", { class: "setting-head" }, def.label, el("code", { text: def.key })),
+    el("div", { class: "setting-controls" }, control, tag),
+    el("p", { class: "note", text: def.note + (def.shippedDefaultNote ? "既定の値について: " + def.shippedDefaultNote + "。" : "") }),
+    el("p", { class: "console-name", text: def.consoleSection ? "コンソール: " + def.consoleSection + " > " + def.consoleLabel : "コンソール: " + def.consoleLabel + "（区分は、画面に写っていません）" }));
+}
+
+function renderHandoff(){
+  return el("div", { class: "handoff", "data-handoff": "" },
+    el("h3", { text: "設定アプリからコピーした内容を貼る（任意）" }),
+    el("p", { class: "hint" }, "姉妹アプリの設定アプリ（", confAppLink(), "）の「管理者の設定」のページでコピーした内容を、ここに貼ります。この PC で使っている MCP サーバーの名前が、候補として出ます。コピーには、env や headers の値は入っていません。シェルのパターンは、貼る前に目で確かめてください。貼った内容は、この画面のメモリの中だけに置きます。保存しません。"),
+    el("textarea", { "data-handoff-input": "", rows: "3", spellcheck: "false", "aria-label": "設定アプリからコピーした内容", placeholder: "{ \"kind\": \"kiro-conf-app/kgl-handoff\", … }", value: handoffText }),
+    el("div", { "data-handoff-result": "" }));
+}
+/* 「<名前>/* を足す」の行き先: 条件が無く、match のある、mcp のルール。「確認する（ask）」のルールがあれば、そちらを先に選ぶ（うっかり確認なしにしない）。
+   ask が無ければ、allow の最初のルール。どちらも無ければ null（ask のルールを新しく作る） */
+function mcpImportTarget(){
+  var open = state.rules.filter(function(r){
+    return r.capability === "mcp" && (r.effect === "allow" || r.effect === "ask") && !r.when && r.match.length > 0;
+  });
+  return open.filter(function(r){ return r.effect === "ask"; })[0] || open[0] || null;
+}
+function refreshHandoff(){
+  var box = $("[data-handoff-result]");
+  if (!box) return;
+  box.textContent = "";
+  if (handoffError) { box.appendChild(el("p", { class: "error-text", "data-handoff-error": "", text: handoffError })); return; }
+  if (!handoff) return;
+  var impact = C.mcpImpact(state, handoff);
+  var dest = mcpImportTarget();
+  var destText = dest
+    ? "行き先: ルール " + (dest.id || "（id なし）") + "（" + C.EFFECT_WORDS[dest.effect] + "）の match に足します。"
+    : "行き先: 「" + C.EFFECT_WORDS.ask + "（ask）」のルールを新しく作って、足します。";
+  append(box, el("p", { class: "note" }, pill("gray", "この PC の例"), " 1 台の PC の設定です。組織の全員の設定ではありません。" + (handoff.note ? "（" + handoff.note + "）" : "")));
+  if (!handoff.mcpServers.length) append(box, el("p", { class: "note", text: "MCP サーバーは、入っていませんでした。" }));
+  else append(box, el("table", { "data-handoff-servers": "" }, cols(36, 36, 28),
+    el("thead", null, el("tr", null, el("th", { text: "MCP サーバー" }), el("th", { text: "このポリシーを公開すると" }), el("th", { text: "match に足す" }))),
+    el("tbody", null, handoff.mcpServers.map(function(s, i){
+      return el("tr", { "data-handoff-server": s.name },
+        el("td", null, el("code", { text: s.name }), s.disabled ? "（端末側で無効）" : "", s.tools.length ? el("div", { class: "note", text: "端末側の設定にあるツールの名前: " + s.tools.join("、") }) : null),
+        el("td", { text: impact[i].text }),
+        el("td", null, el("button", { type: "button", class: "btn small", "data-action": "add-mcp", "data-name": s.name, text: s.name + "/* を足す" }),
+          el("div", { class: "note", "data-handoff-target": dest ? dest.id || "" : "", "data-handoff-target-effect": dest ? dest.effect : "ask", text: destText })));
+    }))));
+  if (handoff.shellAllow.length || handoff.dropped.shellAllow) {
+    append(box, el("p", { class: "note", text: "端末側で allow にしているシェルのパターン（参考）: " + (handoff.shellAllow.join("、") || "なし") + "。" +
+      (handoff.dropped.shellAllow ? "秘密らしい語や形を含むパターン " + handoff.dropped.shellAllow + " 件は、設定アプリが落としました。" : "") }));
+  }
+  if (handoff.sandbox) {
+    append(box, el("p", { class: "note", text: "端末側の sandbox.json（参考）: enabled = " + handoff.sandbox.enabled + "、networkAccess = " + handoff.sandbox.networkAccess + "、mcpSandboxing = " + handoff.sandbox.mcpSandboxing }));
+  }
+}
+
+function renderBox(box, no){
+  var label = byId(CAT.sections, box.id).label;
+  var defs = CAT.settings.filter(function(s){ return s.inForm && s.section === box.id; });
+  var hasRules = box.caps.length > 0;
+  var top = [boxTitle(no, label), el("p", { class: "hint", text: box.hint })];
+  if (hasRules) {
+    top.push(el("p", { class: "console-name", text: consoleNamesOfBox(box) }));
+    top.push(el("ul", { class: "box-state", "data-box-state": "" }));
+  }
+  top.push(el("ul", { class: "box-findings", "data-box-findings": "" }));
+  var body = [];
+  if (hasRules) {
+    body.push(el("div", { class: "rules", "data-rules": "" }, rulesOfBox(box).map(function(x){ return renderRule(box, x.r, x.i); })));
+    body.push(el("div", { class: "row" },
+      el("button", { type: "button", class: "btn small", "data-action": "add-rule", text: "ルールを足す" }),
+      box.broad.length ? el("button", { type: "button", class: "btn small", "data-action": "add-broad-ask", text: "全員向けの ask を足す" }) : null));
+  }
+  if (box.id === "mcp") body.push(renderHandoff());
+  if (defs.length) body.push(el("div", { class: "settings" }, hasRules ? el("h3", { text: "設定" }) : null, defs.map(renderSetting)));
+  if (box.id === "other") {
+    body = el("details", { class: "fold", "data-fold": "other", open: otherOpen },
+      el("summary", { text: "設定を開く（" + defs.length + " 個）" }), body);
+  }
+  return el("section", { class: "card box", "data-box": box.id }, top, body);
+}
+
+function renderMeta(no){
+  return el("section", { class: "card box", "data-box": "meta" },
+    boxTitle(no, "メモ（metadata）"),
+    el("p", { class: "hint", text: "YAML の metadata に入る、自分たちのためのメモです。サービスは無視します。" }),
+    field("名前（name）", el("input", { type: "text", "data-field": "meta-name", value: state.meta.name || "" })),
+    el("div", { style: "height:6px" }),
+    field("説明（description）", el("input", { type: "text", "data-field": "meta-description", value: state.meta.description || "", placeholder: "例: 開発チームの標準のポリシー" })));
+}
+
+/* 作り直しても、キーボードの位置を保つ */
+function focusSelector(node){
+  if (!node || !node.closest || !node.closest("#form")) return null;
+  function attr(name){ return node.getAttribute(name); }
+  var self = attr("data-preset") ? "[data-preset=\"" + attr("data-preset") + "\"]"
+    : attr("data-tighten") ? "[data-tighten=\"" + attr("data-tighten") + "\"]"
+    : attr("data-field") ? "[data-field=\"" + attr("data-field") + "\"]"
+    : attr("data-action") ? "[data-action=\"" + attr("data-action") + "\"]" : null;
+  if (!self) return null;
+  var rule = node.closest("[data-rule-index]");
+  var setting = node.closest("[data-setting]");
+  var box = node.closest("[data-box]");
+  var list = [];
+  if (rule) list.push("[data-rule-index=\"" + rule.getAttribute("data-rule-index") + "\"] " + self);
+  if (setting) list.push("[data-setting=\"" + setting.getAttribute("data-setting") + "\"] " + self);
+  if (box) list.push("[data-box=\"" + box.getAttribute("data-box") + "\"] " + (rule ? "[data-action=\"add-rule\"]" : self));
+  return list;
+}
+function renderForm(){
+  var keep = focusSelector(document.activeElement);
+  var form = $("#form");
+  form.textContent = "";
+  form.appendChild(renderStart());
+  BOXES.forEach(function(box, i){ form.appendChild(renderBox(box, i + 2)); });
+  form.appendChild(renderMeta(BOXES.length + 2));
+  (keep || []).some(function(sel){
+    var node = $(sel, form);
+    if (node) node.focus();
+    return !!node;
+  });
+}
+
+/* ============ 出力 ============ */
+/* 計画 2.5: 「公開エラー」と「未確認（公開が失敗する見込み）」は赤 */
+var COLOR = { "error": "red", "likely-error": "red", "placeholder": "yellow", "behavior": "yellow", "caution": "yellow", "info": "gray" };
+var EFFECT_COLOR = { allow: "green", ask: "yellow", deny: "red", "default": "gray", conditional: "gray" };
+function countFindings(findings){
+  var n = { red: 0, yellow: 0, gray: 0, likely: 0 };
+  findings.forEach(function(f){
+    n[COLOR[f.severity]]++;
+    if (f.severity === "likely-error") n.likely++;
+  });
+  return n;
+}
+/* 赤の件数の文。「未確認（公開が失敗する見込み）」があるときは、その数を添える */
+function redText(n){
+  return "公開エラー " + n.red + " 件" + (n.likely ? "（うち、未確認の見込み " + n.likely + " 件）" : "");
+}
+function lintItem(f){
+  return el("li", { class: "lint-item", "data-severity": f.severity, "data-code": f.code, "data-color": COLOR[f.severity] },
+    pill(COLOR[f.severity], C.SEVERITY_WORDS[f.severity]), el("span", { text: f.message }));
+}
+function currentText(){ return view === "raw" ? C.BASELINE_RAW : C.buildYaml(state); }
+
+function renderYaml(findings){
+  var n = countFindings(findings);
+  $("#rawNotice").hidden = view !== "raw";
+  $("#yamlOut").textContent = currentText();
+  var box = $("#lintBox");
+  box.setAttribute("data-lint-red", String(n.red));
+  box.setAttribute("data-lint-yellow", String(n.yellow));
+  box.setAttribute("data-lint-gray", String(n.gray));
+  var sum = $("#lintSummary");
+  sum.textContent = "";
+  append(sum, [pill(n.red ? "red" : "green", redText(n)), " ", pill(n.yellow ? "yellow" : "gray", "注意 " + n.yellow + " 件"), " ", pill("gray", "情報 " + n.gray + " 件")]);
+  var list = $("#lintList");
+  list.textContent = "";
+  if (!findings.length) list.appendChild(el("li", { class: "note", text: "公式 docs の決まりに照らして、問題は見つかりませんでした。保証ではありません。" }));
+  findings.forEach(function(f){ list.appendChild(lintItem(f)); });
+  var counts = $("#lintCounts");
+  counts.textContent = "";
+  counts.setAttribute("data-red", String(n.red));
+  counts.setAttribute("data-yellow", String(n.yellow));
+  append(counts, [pill(n.red ? "red" : "green", redText(n)), " ", pill(n.yellow ? "yellow" : "gray", "注意 " + n.yellow + " 件")]);
+}
+
+function renderExplain(findings){
+  var box = $("#explainDynamic");
+  var n = countFindings(findings);
+  var preset = state.origin ? byId(C.PRESET_LIST, state.origin.presetId) : null;
+  var tight = (state.origin ? state.origin.tighten : []).map(function(id){ return byId(C.TIGHTEN_LIST, id).label; });
+  var rows = C.explainOutcomes(state);
+  box.textContent = "";
+  append(box, [
+    el("h3", { style: "margin-top:0", text: "要約" }),
+    el("ul", { "data-section": "summary" },
+      view === "raw" ? el("li", { text: "右の YAML は、ブログの原文です。この解説は、原文と同じ意味の内容から作っています。" }) : null,
+      el("li", { text: "出発点: " + (preset ? preset.label : "なし") + (tight.length ? "。締めた所: " + tight.join("、") : "") + "。" }),
+      el("li", { text: "ルール " + state.rules.length + " 本、設定 " + state.settings.length + " 項目。" }),
+      el("li", { text: "点検: " + redText(n) + "、注意 " + n.yellow + " 件、情報 " + n.gray + " 件。くわしくは「YAML」のタブにあります。" })),
+    el("h3", { text: "この操作はどうなるか" }),
+    el("p", { class: "hint", text: "効果は、拒否（deny）、確認する（ask）、確認なしで実行（allow）の順に強く効きます。ルールの並び順は関係ありません。この表は、パターンの当たり方を計算しません。出すのは、「どのルールにも当たらない使い方」と「ルールに書いたパターンそのもの」だけです。" }),
+    el("table", { "data-section": "outcomes" }, cols(20, 28, 32, 20),
+      el("thead", null, el("tr", null, el("th", { text: "操作" }), el("th", { text: "使い方" }), el("th", { text: "全員" }), el("th", { text: "条件に合う人だけ" }))),
+      el("tbody", null, rows.map(function(row, i){
+        var first = i === 0 || rows[i - 1].capability !== row.capability;
+        return el("tr", { "data-outcome-cap": row.capability, "data-outcome-kind": row.kind, "data-outcome-effect": row.effect },
+          el("td", null, first ? [row.label, " ", el("code", { text: row.capability }), row.note ? el("div", { class: "note", text: row.note }) : null] : null),
+          el("td", null, row.kind === "pattern" ? [el("code", { text: row.pattern }), row.what.slice(row.pattern.length)] : row.what),
+          el("td", null, row.effect === "uncomputed" ? null : pill(EFFECT_COLOR[row.effect], row.effectText),
+            row.everyoneNote ? el("div", { class: "note", text: row.everyoneNote }) : null,
+            row.ruleIds.length ? el("div", { class: "note", text: "もとのルール: " + row.ruleIds.map(function(id){ return id || "（id なし）"; }).join("、") }) : null),
+          el("td", null, row.conditional.map(function(c){
+            return el("div", null, pill(EFFECT_COLOR[c.effect], c.effectText), " ", el("code", { text: c.when }), c.ruleId ? el("span", { class: "note", text: "（" + c.ruleId + "）" }) : null,
+              c.note ? el("div", { class: "note", "data-outcome-note": "", text: c.note }) : null);
+          })));
+      }))),
+    el("h3", { text: "設定の状態" }),
+    state.settings.length ? el("table", { "data-section": "settings-state" }, cols(50, 26, 24),
+      el("thead", null, el("tr", null, el("th", { text: "設定" }), el("th", { text: "値" }), el("th", { text: "開発者が変えられるか" }))),
+      el("tbody", null, state.settings.map(function(s){
+        var def = byKey(CAT.settings, s.key);
+        return el("tr", null, el("td", null, def ? def.label + " " : "", el("code", { text: s.key })), el("td", null, el("code", { text: String(s.value) })), el("td", { text: C.tagText(s.tag, s.key) }));
+      }))) : null,
+    el("p", { class: "note", text: "ここに無い設定は、YAML に書いていません。Kiro の既定のままです。" })
+  ]);
+}
+
+function renderPublish(){
+  var list = $("#checklist");
+  list.textContent = "";
+  C.checklist(state).forEach(function(item){
+    if (item.auto) {
+      list.appendChild(el("li", { "data-check-no": String(item.no), "data-done": String(item.done) },
+        pill(item.done ? "green" : "yellow", item.done ? "できています" : "まだです"), " " + item.text,
+        el("div", { class: "note", text: "自動で見た結果: " + item.detail })));
+    } else {
+      list.appendChild(el("li", { "data-check-no": String(item.no) },
+        el("label", { class: "check" }, el("input", { type: "checkbox", "data-manual": String(item.no), checked: !!manualDone[item.no] }), el("span", { text: item.text }))));
+    }
+  });
+  $("#noticeOut").textContent = C.buildNotice(state);
+}
+
+function renderLocal(){
+  var made = C.buildManagedJson(state);
+  $("#managedOut").textContent = made.text;
+  var list = $("#managedSkipped");
+  list.textContent = "";
+  if (!made.skipped.length) list.appendChild(el("li", { text: "入れなかったルールは、ありません。" }));
+  made.skipped.forEach(function(s){
+    list.appendChild(el("li", null, el("code", { text: s.id || "（id なし）" }), ": " + s.reason));
+  });
+}
+
+/* 箱の頭: 今の状態の 1 行、その箱の点検の結果、ボタンの使える・使えない */
+function boxOfFinding(f){
+  if (!f.target) return null;
+  if (f.target.kind === "rule") return state.rules[f.target.index] ? sectionOfCap(state.rules[f.target.index].capability) : null;
+  if (f.target.kind === "capability") return sectionOfCap(f.target.key);
+  var def = byKey(CAT.settings, f.target.key);
+  return def && def.inForm ? def.section : null;
+}
+function capStatus(key, outcomes){
+  var row = outcomes.filter(function(r){ return r.capability === key && r.kind === "unmatched"; })[0];
+  var count = state.rules.filter(function(r){ return targetsOf(r).indexOf(key) >= 0; }).length;
+  if (!count) return "ルールなし = " + row.effectText;
+  if (row.effect === "conditional") return "ルール " + count + " 本。" + row.what + "は、条件で決まります（どの条件にも合わない人は" + C.EFFECT_WORDS.deny + "）。";
+  return "ルール " + count + " 本。" + row.what + "は「" + row.effectText + "」" + (row.conditional.some(function(k){ return k.changes; }) ? "（条件に合う人は、別の扱い）" : "") + "。";
+}
+function refreshBoxes(findings){
+  var outcomes = C.explainOutcomes(state);
+  BOXES.forEach(function(box){
+    var node = $("[data-box=\"" + box.id + "\"]");
+    var st = $("[data-box-state]", node);
+    if (st) {
+      st.textContent = "";
+      box.caps.filter(function(k){ return !!byKey(CAT.capabilities, k); }).forEach(function(k){
+        st.appendChild(el("li", { "data-cap-state": k }, el("code", { text: k }), ": " + capStatus(k, outcomes)));
+      });
+    }
+    var fl = $("[data-box-findings]", node);
+    fl.textContent = "";
+    findings.filter(function(f){ return f.severity !== "info" && boxOfFinding(f) === box.id; }).forEach(function(f){ fl.appendChild(lintItem(f)); });
+    var broad = $("[data-action=\"add-broad-ask\"]", node);
+    if (broad) broad.disabled = missingBroad(box).length === 0;
+  });
+  var raw = $("[data-action=\"baseline-raw\"]");
+  if (raw) {
+    raw.setAttribute("aria-pressed", String(view === "raw"));
+    $("[data-action=\"baseline-form\"]").setAttribute("aria-pressed", String(view === "form"));
+  }
+}
+
+function renderOut(){
+  var findings = C.lint(state);
+  renderYaml(findings);
+  renderExplain(findings);
+  renderPublish();
+  renderLocal();
+  refreshBoxes(findings);
+  refreshHandoff();
+}
+/* フォームを変えたあとに呼ぶ。structural は、行の数や欄の出し方が変わるとき */
+function changed(structural){
+  view = "form";
+  if (structural) renderForm();
+  renderOut();
+}
+function applyPreset(id, nextView){
+  state = C.makePreset(id, { tighten: id === "baseline" ? tighten : [] });
+  view = nextView || "form";
+  renderForm();
+  renderOut();
+}
+
+/* ============ フォームの操作 ============ */
+var form = $("#form");
+function ruleOf(node){
+  var wrap = node.closest("[data-rule-index]");
+  return wrap ? state.rules[Number(wrap.getAttribute("data-rule-index"))] : null;
+}
+function boxOf(node){
+  var wrap = node.closest("[data-box]");
+  return wrap ? byId(BOXES, wrap.getAttribute("data-box")) : null;
+}
+function isChoice(node){ return node.tagName === "SELECT" || node.type === "checkbox"; }
+
+/* 文字を打つ欄: 状態だけを変える（フォームは作り直さない） */
+form.addEventListener("input", function(e){
+  var t = e.target;
+  if (t.hasAttribute("data-handoff-input")) {
+    handoffText = t.value;
+    var read = handoffText.trim() === "" ? { ok: true, data: null, error: "" } : C.readHandoff(handoffText);
+    handoff = read.ok ? read.data : null;
+    handoffError = read.ok ? "" : read.error;
+    refreshHandoff();
+    return;
+  }
+  var f = t.getAttribute("data-field");
+  if (!f || isChoice(t)) return;
+  var r = ruleOf(t);
+  if (r) {
+    if (f === "match" || f === "exclude") r[f] = lines(t.value);
+    else r[f] = t.value.trim();
+    changed(false);
+    return;
+  }
+  var row = t.closest("[data-setting]");
+  if (row) {
+    var def = byKey(CAT.settings, row.getAttribute("data-setting"));
+    setSetting(def.key, settingValueFromControl(def, t));
+    var tag = $("[data-field=\"tag\"], [data-field=\"locked\"]", row);
+    if (tag) {
+      tag.disabled = !stateSetting(def.key);
+      if (tag.disabled) { if (tag.type === "checkbox") tag.checked = false; else tag.value = ""; }
+    }
+    changed(false);
+    return;
+  }
+  if (f === "meta-name") { state.meta.name = t.value.trim(); changed(false); }
+  if (f === "meta-description") { state.meta.description = t.value.trim(); changed(false); }
+});
+
+/* 選ぶ欄: 欄の出し方が変わるので、フォームを作り直す */
+form.addEventListener("change", function(e){
+  var t = e.target;
+  if (t.hasAttribute("data-tighten")) {
+    tighten = C.TIGHTEN_LIST.map(function(x){ return x.id; }).filter(function(id){ return $("[data-tighten=\"" + id + "\"]", form).checked; });
+    applyPreset("baseline");
+    return;
+  }
+  var r = ruleOf(t);
+  if (t.getAttribute("data-action") === "add-model") {
+    if (r && t.value && r.match.indexOf(t.value) < 0) r.match.push(t.value);
+    changed(true);
+    return;
+  }
+  var f = t.getAttribute("data-field");
+  if (!f || !isChoice(t)) return;
+  if (r) {
+    var auto = isAutoId(r);
+    if (f === "effect") r.effect = t.value;
+    if (f === "capability") {
+      r.capability = t.value;
+      if (matchKindOf(r.capability) === "none") { r.match = []; r.exclude = []; }
+      if (r.effect === "ask" && !canAskOf(r.capability)) r.effect = "deny";
+    }
+    if (f === "target") {
+      if (t.value === "when") whenOpen.add(r);
+      else { whenOpen.delete(r); r.when = ""; }
+    }
+    if (auto && (f === "effect" || f === "capability")) r.id = uniqueId(idBase(r.capability, r.effect), r);
+    changed(true);
+    return;
+  }
+  var row = t.closest("[data-setting]");
+  if (row) {
+    var def = byKey(CAT.settings, row.getAttribute("data-setting"));
+    if (f === "value") setSetting(def.key, settingValueFromControl(def, t));
+    var cur = stateSetting(def.key);
+    if (cur && f === "tag") cur.tag = t.value;
+    if (cur && f === "locked" && def.lockOk) cur.tag = t.checked ? "locked" : "";
+    changed(true);
+  }
+});
+
+form.addEventListener("click", function(e){
+  var b = e.target.closest("button");
+  if (!b) return;
+  if (b.hasAttribute("data-preset")) {
+    tighten = [];
+    applyPreset(b.getAttribute("data-preset"));
+    return;
+  }
+  var action = b.getAttribute("data-action");
+  var box = boxOf(b);
+  if (action === "baseline-raw") { tighten = []; applyPreset("baseline", "raw"); }
+  else if (action === "baseline-form") applyPreset("baseline");
+  else if (action === "add-rule") { state.rules.push(newRule(box.caps[0], box.defaultEffect)); changed(true); }
+  else if (action === "add-broad-ask") { missingBroad(box).forEach(function(cap){ state.rules.push(newRule(cap, "ask")); }); changed(true); }
+  else if (action === "remove-rule") { state.rules.splice(state.rules.indexOf(ruleOf(b)), 1); changed(true); }
+  else if (action === "add-mcp") {
+    var pattern = b.getAttribute("data-name") + "/*";
+    var target = mcpImportTarget();
+    if (!target) {
+      target = newRule("mcp", "ask");
+      target.comment = "設定アプリから取り込んだ MCP サーバー（この PC の例）。";
+      state.rules.push(target);
+    }
+    if (target.match.indexOf(pattern) < 0) target.match.push(pattern);
+    changed(true);
+  }
+});
+form.addEventListener("submit", function(e){ e.preventDefault(); });
+form.addEventListener("toggle", function(e){
+  if (e.target.getAttribute && e.target.getAttribute("data-fold") === "other") otherOpen = e.target.open;
+}, true);
+
+/* ============ タブ ============ */
+var TABS = ["yaml", "explain", "publish", "local"];
+function selectTab(id, focus){
+  TABS.forEach(function(t){
+    var on = t === id;
+    var tab = $("#tab-" + t);
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+    $("#pane-" + t).hidden = !on;
+    if (on && focus) tab.focus();
+  });
+}
+$(".tabs").addEventListener("click", function(e){
+  var b = e.target.closest("[data-tab]");
+  if (b) selectTab(b.getAttribute("data-tab"), false);
+});
+$(".tabs").addEventListener("keydown", function(e){
+  var b = e.target.closest("[data-tab]");
+  if (!b || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+  var i = TABS.indexOf(b.getAttribute("data-tab")) + (e.key === "ArrowRight" ? 1 : -1);
+  selectTab(TABS[(i + TABS.length) % TABS.length], true);
+  e.preventDefault();
+});
+
+/* ============ コピーとダウンロード ============ */
+function copyText(text, msg){
+  function done(ok){
+    msg.textContent = ok ? "コピーしました" : "コピーできませんでした。文字を選んで、手でコピーしてください";
+    setTimeout(function(){ msg.textContent = ""; }, 2500);
+  }
+  function byCommand(){
+    var area = el("textarea", { style: "position:fixed;left:-9999px;top:0", value: text });
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    area.remove();
+    done(ok);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, byCommand);
+  else byCommand();
+}
+$("#btnCopy").addEventListener("click", function(){ copyText(currentText(), $("#copyMsg")); });
+$("#btnCopyNotice").addEventListener("click", function(){ copyText($("#noticeOut").textContent, $("#copyNoticeMsg")); });
+$("#btnCopyManaged").addEventListener("click", function(){ copyText($("#managedOut").textContent, $("#copyManagedMsg")); });
+$("#btnDl").addEventListener("click", function(){
+  var url = URL.createObjectURL(new Blob([currentText()], { type: "text/yaml;charset=utf-8" }));
+  var a = el("a", { href: url, download: $("#btnDl").getAttribute("data-filename") });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+});
+$("#checklist").addEventListener("change", function(e){
+  var no = e.target.getAttribute("data-manual");
+  if (no) manualDone[no] = e.target.checked;
+});
+
+/* ============ 変わらない所を、一覧から作る（1 回だけ） ============ */
+function devOverride(key){
+  if (DEV_OVERRIDE_UNSEEN.indexOf(key) >= 0) return "写っていない";
+  return DEV_OVERRIDE_CAN_UPDATE.indexOf(key) >= 0 ? "Can update" : "Not allowed";
+}
+function fillStatic(){
+  var src = C.BASELINE_SOURCE;
+  var link = $("#rawSourceLink");
+  link.href = src.url;
+  link.textContent = src.title;
+  $("#rawSourceSection").textContent = src.section;
+  $("#rawSourcePublished").textContent = src.published;
+  $("#rawSourceFetched").textContent = src.fetchedAt;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-console-seen]"), function(n){ n.textContent = CAT.consoleSeenAt; });
+  append($("#modelNames"), CAT.models.map(function(m){ return el("option", { value: m.id }); }));
+  var out = CAT.outsideCatalog[0];
+  append($("[data-outside-catalog]"), [el("code", { text: out.key }), ": " + out.note + "このジェネレータでは作れません。"]);
+
+  var body = $("#consoleTable tbody");
+  function capRow(section, c){
+    return el("tr", { "data-console-key": c.key }, el("td", { text: section }), el("td", { text: c.consoleLabel }), el("td", null, el("code", { text: c.key })),
+      el("td", { text: "ルール" }), el("td", { text: c.inForm ? "作れる" : "作れない（Kiro Crew 向け。一覧に載せるだけ）" }), el("td", { text: "-" }));
+  }
+  function settingRow(section, s){
+    var name = s.consoleLabel + (s.consoleCatalogLabel !== s.consoleLabel ? "（Settings catalog では " + s.consoleCatalogLabel + "）" : "");
+    return el("tr", { "data-console-key": s.key }, el("td", { text: section }), el("td", { text: name }), el("td", null, el("code", { text: s.key })),
+      el("td", { text: "設定" }), el("td", { text: s.inForm ? "作れる" : "作れない（公式 docs の一覧に無い）" }), el("td", { text: devOverride(s.key) }));
+  }
+  CAT.consoleSections.forEach(function(section){
+    CAT.capabilities.filter(function(c){ return c.consoleSection === section; }).forEach(function(c){ body.appendChild(capRow(section, c)); });
+    CAT.settings.filter(function(s){ return s.consoleSection === section; }).forEach(function(s){ body.appendChild(settingRow(section, s)); });
+  });
+  CAT.settings.filter(function(s){ return s.consoleSection === null; }).forEach(function(s){ body.appendChild(settingRow("（区分は写っていない）", s)); });
+}
+
+/* ============ 始める ============ */
+fillStatic();
+renderForm();
+renderOut();
+/* 画面の試験が、今の状態を読むための入口（書き換える口は出さない） */
+window.__kglGen = { state: function(){ return state; }, view: function(){ return view; } };
+})();
+</script>
+</body>
+</html>

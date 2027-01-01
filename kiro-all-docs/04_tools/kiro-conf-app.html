@@ -260,6 +260,20 @@ th {
   min-width: 7em;
 }
 
+/* 幅が広い画面（表がカードに変わらない画面）: フォルダ、name、呼び方は途中で折らない（pr-review が「pr- / review」にならない）。見出しも 1 行（「description」が途中で切れない）。説明の列だけが折り返す。表が画面より広いときは、表の枠が横にスクロールする */
+@media (min-width: 721px) {
+  .skills-table th,
+  .skills-table td:nth-child(1),
+  .skills-table td:nth-child(2),
+  .skills-table td:nth-child(5) {
+    white-space: nowrap;
+  }
+
+  .skills-table td:nth-child(4) {
+    min-width: 14em;
+  }
+}
+
 .skills-table .skill-place-dir,
 .skills-table [data-skill-shadowed] .badge {
   white-space: nowrap;
@@ -2512,6 +2526,36 @@ section > .write-stop {
   margin-top: 14px;
 }
 
+/* 読み込むフォルダ: 判定した OS の行は常に見え、薄い青の枠で目立たせる。コピーのボタンは強調しない（強調ボタンは 1 個のまま） */
+.kiro-folder-box {
+  margin-top: 12px;
+  text-align: left;
+}
+
+.kiro-folder-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.kiro-folder-row {
+  padding: 4px 8px;
+}
+
+.kiro-folder-row.is-current {
+  background: var(--blue-l);
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+}
+
+.kiro-folder-row code {
+  overflow-wrap: anywhere;
+}
+
+.kiro-folder-more {
+  margin: 0;
+}
+
 .status-welcome .load-message {
   text-align: left;
   margin-top: 10px;
@@ -2756,6 +2800,285 @@ section > .write-stop {
   .status-welcome {
     margin-top: 12px;
     padding: 20px 14px;
+  }
+}
+
+/* サイトマップ（画面遷移図）。箱は 4 辺同じ線。「いまここ」は線を太くし、薄い青の背景と札を付ける */
+.sm-part-title {
+  margin: 0 0 8px;
+}
+
+.sm-note {
+  color: var(--sub);
+  font-size: 0.9em;
+  margin: 0 0 10px;
+}
+
+.sm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sm-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 40px;
+  justify-content: center;
+  border: 1px solid #b9cdf0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+  padding: 6px 10px;
+}
+
+a.sm-box,
+button.sm-box {
+  cursor: pointer;
+}
+
+a.sm-box:hover,
+button.sm-box:hover {
+  border-color: var(--blue);
+  background: var(--blue-l);
+}
+
+a.sm-box:hover .sm-box-name,
+button.sm-box:hover .sm-box-name {
+  text-decoration: underline;
+}
+
+.sm-box-name {
+  font-weight: bold;
+  color: var(--blue);
+}
+
+.sm-box-lead {
+  font-size: 0.85em;
+  color: var(--sub);
+}
+
+.sm-box.is-here {
+  border: 2px solid var(--blue);
+  background: var(--blue-l);
+  padding: 5px 9px;
+}
+
+.sm-box.is-here .sm-box-name {
+  color: var(--ink);
+}
+
+.sm-here {
+  display: inline-block;
+  font-size: 0.75em;
+  font-weight: bold;
+  line-height: 1.6;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #ffffff;
+  padding: 0 8px;
+}
+
+.sm-group-label,
+.sm-page-group-label,
+.sm-menu-head,
+.sm-pages-head {
+  display: block;
+  font-size: 0.85em;
+  font-weight: bold;
+  color: var(--sub);
+  margin: 0 0 4px;
+}
+
+/* (a) サイトのページ */
+.sm-top {
+  display: flex;
+  justify-content: center;
+}
+
+.sm-arrow {
+  text-align: center;
+  color: var(--sub);
+  font-size: 1.2em;
+  line-height: 1.2;
+  margin: 4px 0;
+}
+
+.sm-groups {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sm-group {
+  flex: 1 1 200px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 0;
+}
+
+.sm-top .sm-box {
+  min-width: min(100%, 260px);
+}
+
+/* まとまりの中は縦に並べ、お互いにリンクがあるページの間に ⇅ を置く */
+.sm-group .sm-row {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.sm-both {
+  align-self: center;
+  color: var(--sub);
+  font-size: 1.1em;
+  line-height: 1.2;
+}
+
+.sm-band-note {
+  font-size: 0.9em;
+  margin: 0 0 8px;
+}
+
+.sm-links {
+  display: grid;
+  grid-template-columns: minmax(8em, max-content) minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.sm-links dt {
+  font-weight: bold;
+}
+
+.sm-links dd {
+  margin: 0;
+}
+
+/* (b) 設定アプリの画面 */
+.sm-menu {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.sm-menu-group {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: start;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.sm-menu-group > .sm-group-label {
+  margin: 10px 0 0;
+}
+
+.sm-pages {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px dashed #b9cdf0;
+  border-radius: 8px;
+}
+
+.sm-page-group + .sm-page-group {
+  margin-top: 6px;
+}
+
+.sm-page-group-label {
+  font-weight: normal;
+}
+
+.sm-sub-title {
+  margin: 12px 0 4px;
+}
+
+.sm-anywhere {
+  margin: 0 0 10px;
+  padding-left: 1.4em;
+}
+
+.sm-moves {
+  display: grid;
+  grid-template-columns: minmax(9em, max-content) minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.sm-moves dt,
+.sm-moves dd {
+  margin: 0;
+}
+
+.sm-moves dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sm-chip {
+  display: inline-block;
+  border: 1px solid #b9cdf0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--blue);
+  font: inherit;
+  font-size: 0.85em;
+  line-height: 1.8;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.sm-chip:hover {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.sm-chip.sm-from {
+  font-weight: bold;
+}
+
+.sm-none {
+  color: var(--sub);
+  font-size: 0.85em;
+}
+
+@media (max-width: 720px) {
+  .sm-menu-group,
+  .sm-moves,
+  .sm-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sm-menu-group > .sm-group-label {
+    margin: 0;
+  }
+
+  .sm-moves dd {
+    margin-bottom: 6px;
+  }
+
+  .sm-box {
+    flex: 1 1 140px;
+  }
+
+  /* まとまりの中は縦に並ぶので、箱の高さを中身に合わせる（flex の 140px が高さにならないように） */
+  .sm-group .sm-row > .sm-box {
+    flex: 0 0 auto;
   }
 }
 </style>
@@ -3918,20 +4241,122 @@ class FsAccessSource {
   }
 }
 
+// ---- 入力欄方式の絞り込み（許可リストフィルタ） ----
+// 選んだフォルダの全ファイル（~/.kiro で約25万件）をそのまま保持すると、
+// 保持そのものと、フォルダ一覧を引くたびの全件走査が重くなる。
+// ルートの種類が分かっているときは、許可リストに当たるファイルだけを実体として残し、
+// それ以外は「許可リストの親フォルダ配下の名前」だけを残す。
+// 名前だけ残すのは、SKILL.md が無いフォルダの記録（eachDir）と、同じフォルダにある
+// バックアップ名の検出が、ファイルの実体でなく名前の情報に依存しているため。
+// フィルタの正本は許可リスト（ALLOWLIST）自身で、パターンが増えれば自動で追随する。
+const SRC_STARSTAR_MAX = 4; // srcExpand の ** の深さ（4 階層まで）に合わせる
+
+const srcSegRegExpCache = new Map();
+function srcSegRegExpCached(seg) {
+  if (!srcSegRegExpCache.has(seg)) srcSegRegExpCache.set(seg, srcSegRegExp(seg));
+  return srcSegRegExpCache.get(seg);
+}
+
+/** ファイルのパス（セグメント列）が許可リストのパターンに当たるか。 */
+function srcFileMatchesPattern(patternSegs, segs, starDepth) {
+  if (patternSegs.length === 0) return segs.length === 0;
+  if (segs.length === 0) return false;
+  const p = patternSegs[0];
+  if (p === '**') {
+    return srcFileMatchesPattern(patternSegs.slice(1), segs, 0)
+      || (starDepth < SRC_STARSTAR_MAX && srcFileMatchesPattern(patternSegs, segs.slice(1), starDepth + 1));
+  }
+  return srcSegRegExpCached(p).test(segs[0]) && srcFileMatchesPattern(patternSegs.slice(1), segs.slice(1), 0);
+}
+
+/** フォルダのパス（セグメント列）が、パターンの作るパスの親フォルダになり得るか。 */
+function srcDirIsPatternPrefix(patternSegs, segs, starDepth) {
+  if (segs.length === 0) return patternSegs.length >= 1;
+  if (patternSegs.length === 0) return false;
+  const p = patternSegs[0];
+  if (p === '**') {
+    return srcDirIsPatternPrefix(patternSegs.slice(1), segs, 0)
+      || (starDepth < SRC_STARSTAR_MAX && srcDirIsPatternPrefix(patternSegs, segs.slice(1), starDepth + 1));
+  }
+  return srcSegRegExpCached(p).test(segs[0]) && srcDirIsPatternPrefix(patternSegs.slice(1), segs.slice(1), 0);
+}
+
+/**
+ * 許可リストから作る絞り込み。
+ * keepFile(segs): 実体を残すファイルか。
+ * noteNames(source, segs): 許可リストの親フォルダ配下について、名前だけを source へ記録する。
+ * パターンは最初のセグメントで振り分けておき、大半の対象外は最初の名前だけで落とす。
+ */
+function srcInputFilter(specs) {
+  const patterns = specs.map((s) => s.pattern.split('/'));
+  const byFirst = new Map();
+  const wildFirst = [];
+  for (const segs of patterns) {
+    if (segs[0].includes('*')) wildFirst.push(segs);
+    else {
+      if (!byFirst.has(segs[0])) byFirst.set(segs[0], []);
+      byFirst.get(segs[0]).push(segs);
+    }
+  }
+  const candidates = (segs) => (byFirst.get(segs[0]) || []).concat(wildFirst);
+  const dirCache = new Map();
+  const dirRelevant = (segs) => {
+    if (segs.length === 0) return patterns.length > 0;
+    const key = segs.join('/');
+    if (!dirCache.has(key)) dirCache.set(key, candidates(segs).some((p) => srcDirIsPatternPrefix(p, segs, 0)));
+    return dirCache.get(key);
+  };
+  return {
+    keepFile(segs) {
+      if (segs.length === 0) return false;
+      return candidates(segs).some((p) => srcFileMatchesPattern(p, segs, 0));
+    },
+    noteNames(source, segs) {
+      for (let k = 0; k < segs.length; k++) {
+        const dirSegs = segs.slice(0, k);
+        // 親フォルダが許可リストの道筋に無ければ、その下も無い（名前の記録はここで止める）
+        if (!dirRelevant(dirSegs)) break;
+        const dir = dirSegs.join('/');
+        source.dirs.add(dir);
+        let m = source.names.get(dir);
+        if (!m) source.names.set(dir, (m = new Map()));
+        const kind = k === segs.length - 1 ? 'file' : 'directory';
+        if (kind === 'directory' || !m.has(segs[k])) m.set(segs[k], kind);
+      }
+    },
+  };
+}
+
 /** <input type="file" webkitdirectory> のファイル一覧（Safari など）。読み取り専用。 */
 class InputFilesSource {
+  // opts.rootKind（global / project / crew / agentsHome）を渡すと、許可リストで絞り込む。
+  // 渡さないときは従来どおり全件を保持する（1 つのファイルを読む loadSingleFile など）。
   constructor(fileList, opts = {}) {
     this.kind = 'input';
     this.writable = false;
     this.files = new Map();
     this.dirs = new Set(['']);
+    this.names = null; // 絞り込みのときだけ使う、名前だけの記録（フォルダ → 名前 → 種類）
+    this.totalCount = 0; // 選ばれたファイルの総数（絞り込み前）
+    let filter = null;
+    if (opts.rootKind) {
+      const specs = ALLOWLIST[opts.rootKind];
+      if (!specs) throw new Error(`知らないルートの種類です: ${opts.rootKind}`);
+      filter = srcInputFilter(specs);
+      this.names = new Map();
+    }
     let rootName = '';
     for (const f of Array.from(fileList || [])) {
+      this.totalCount += 1;
       const relPath = String(f.webkitRelativePath || f.name);
       const segs = relPath.split('/').filter(Boolean);
       if (segs.length > 1) {
         rootName = rootName || segs[0];
         segs.shift();
+      }
+      if (filter) {
+        filter.noteNames(this, segs);
+        if (!filter.keepFile(segs)) continue;
       }
       const p = segs.join('/');
       this.files.set(p, f);
@@ -3943,6 +4368,11 @@ class InputFilesSource {
   async list(dirPath) {
     const d = srcSplit(dirPath).join('/');
     if (!this.dirs.has(d)) return null;
+    if (this.names) {
+      const m = this.names.get(d);
+      const entries = m ? [...m.entries()].map(([name, kind]) => ({ name, kind })) : [];
+      return entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    }
     const prefix = d === '' ? '' : `${d}/`;
     const seen = new Map();
     for (const p of this.files.keys()) {
@@ -11089,6 +11519,28 @@ function defaultLocations(os) {
   };
 }
 
+// フォルダ選択の窓へパスを入れる方法（OS の系統ごと）
+function pasteHintFor(fam) {
+  return fam === 'windows' ? '開いた窓の上のアドレス欄（フォルダの名前が並ぶ欄）をクリックし、貼り付けて Enter を押します。' : fam === 'mac' ? '開いた窓で Command + Shift + G を押し、出た欄に貼り付けて Enter を押します。' : '開いた窓で Ctrl + L を押すとパスを入れる欄が出ます。貼り付けて Enter を押します。';
+}
+
+const KIRO_FOLDER_OS = [
+  { id: 'windows', label: 'Windows', example: 'C:\\Users\\<名前>\\.kiro', os: 'windows' },
+  { id: 'mac', label: 'macOS', example: '/Users/<名前>/.kiro', os: 'mac' },
+  { id: 'linux', label: 'Linux / WSL', example: '/home/<名前>/.kiro', os: 'linux' },
+];
+
+/**
+ * スタート画面の「読み込むフォルダ」。3 つの OS の ~/.kiro（defaultLocations の kiroHome）を、判定した OS を先頭にして返す。
+ * 戻り値: { rows: [{ id, label, path, example, pasteHint, current }], envNote }
+ */
+function kiroFolderGuide(os) {
+  const cur = pathOsFamily(os);
+  const rows = KIRO_FOLDER_OS.map((o) => ({ id: o.id, label: o.label, path: defaultLocations(o.os).kiroHome.path, example: o.example, pasteHint: pasteHintFor(o.id), current: o.id === cur }));
+  rows.sort((a, b) => Number(b.current) - Number(a.current));
+  return { rows, envNote: `環境変数 ${defaultLocations(os).kiroHomeEnv} を使っているときは、そのフォルダを選びます。` };
+}
+
 /**
  * 1 ファイルを選ぶ手順の文（IDE のユーザー設定 / 管理者の設定）。kind: 'ideUser' | 'managed'。
  * 戻り値: { label, fileName, path, pasteHint, hiddenNote }
@@ -11098,7 +11550,7 @@ function singleFileGuide(os, kind) {
   const loc = defaultLocations(os);
   const isUser = kind === 'ideUser';
   const picked = isUser ? loc.ideUserSettings : loc.managedSettings;
-  const pasteHint = fam === 'windows' ? '開いた窓の上のアドレス欄（フォルダの名前が並ぶ欄）をクリックし、貼り付けて Enter を押します。' : fam === 'mac' ? '開いた窓で Command + Shift + G を押し、出た欄に貼り付けて Enter を押します。' : '開いた窓で Ctrl + L を押すとパスを入れる欄が出ます。貼り付けて Enter を押します。';
+  const pasteHint = pasteHintFor(fam);
   const hiddenNote = fam === 'windows' && isUser ? 'AppData は隠しフォルダなので、窓の中をたどっても見つかりにくいです。アドレス欄に貼り付けると、そのまま開けます。' : fam === 'mac' && isUser ? 'Library は隠れていることがあります。Command + Shift + G で貼り付けると、そのまま開けます。' : fam === 'linux' && isUser ? '.config は隠しフォルダです。パスを貼り付けると、そのまま開けます。' : '';
   return { label: isUser ? 'IDE のユーザー設定' : '管理者の設定', fileName: isUser ? 'settings.json' : 'managed-settings.json', path: picked.path, pasteHint, hiddenNote };
 }
@@ -11812,7 +12264,7 @@ function pickerErrorMessage(err) {
       title: 'このフォルダはブラウザが開かせません',
       message:
         'ブラウザは、システムや個人データのフォルダ（Linux の ~/.config・~/.cache・/etc、Windows の %APPDATA%・C:\\ProgramData や WSL のホーム直下のドットで始まるフォルダ、macOS の ~/Library など）を、安全のため選ばせません。' +
-        '代わりの方法: 1 つのファイルなら、「読み込み」の「IDE のユーザー設定」か「管理者の設定」の行の「ファイルを選ぶ」で読めます（読み取り専用）。WSL の ~/.kiro は Windows の Edge ではなく、WSL の Chrome で開いてください。フォルダごと別の場所に写してから選ぶこともできます。',
+        '代わりの方法: フォルダごと読むなら「フォルダを読む（読み取り専用）」を使ってください（Mac の Chrome で ~/.kiro などドットで始まるフォルダが開けないときも同じです）。1 つのファイルなら、「読み込み」の「IDE のユーザー設定」か「管理者の設定」の行の「ファイルを選ぶ」で読めます（読み取り専用）。WSL の ~/.kiro は Windows の Edge ではなく、WSL の Chrome で開いてください。フォルダごと別の場所に写してから選ぶこともできます。',
     };
   }
   if (name === 'NotAllowedError') {
@@ -12401,6 +12853,1039 @@ function legacyProposalPaths(targetPath, hash) {
 function legacyProposalMessage(file, found) {
   const rows = found.map((f) => `${f.index + 1} 番目（match: ${f.rule.match.slice(0, 4).join(', ')}${f.rule.match.length > 4 ? ' など' : ''}）`).join('、');
   return `${file} に、前の版のこのアプリの提案で入れたシェルのワイルドカードの allow が ${found.length} 件あります: ${rows}。新しい提案を重ねても、このルールは消えません。残っていると、ls *、npm run *、git diff* などに当たる形のすり抜け（& でつないだ形、find -delete、オプションのまとめ書きなど。レビュー R-10〜R-24）が元のまま残ります。消し方: 上の「範囲ごとのルール」で、このファイルの「ルールを表で編集する」を開き、その番号の行を消して「表の内容を保存」を押してください（差分を見てから保存します）。`;
+}
+
+// ---- src/data/sitemap.js ----
+// サイトマップ（画面遷移図）のデータ（DOM なし）。設定アプリの「サイトマップ」の画面と、サイトの about のページ（site/build.mjs が組み立てる）の 2 か所で使う。
+// 図は 2 段: (a) サイトのページのつながり、(b) このアプリの中の画面のつながり。
+// つながりは推測で書かない。今のページと画面に合っているかを、試験で確かめる:
+//   SITE_LINKS と SITE_BAND は site/test/build.test.mjs（組み立てたページのリンクと比べる）と site の check:browser（開いたページのリンクと比べる）、
+//   APP_MOVES は app の e2e の T-MAP-05（画面のボタンの行き先と比べる）。
+// 画面の名前は APP_TABS の title、メニューの並びは data/nav.js を使う（ここには書かない）。
+
+// サイトの URL。サイトに置く版では、site/build.mjs がこの 1 行を '' に置き換え、リンクはサイトの中の絶対パス（/guide/project/ など）になる。
+// GitHub 版と手元の 1 ファイル版では、サイトの URL を指したまま（新しいタブで開く）。
+const SITE_ORIGIN = 'https://kiro-conf.kamogashira.net';
+
+// サイトのページ（並びは入口のページと同じ順）。href があるものは、アプリの中からはそのリンクを使う
+// （KGL は、GitHub 版では同じフォルダの kgl-policy-generator.html。サイトに置く版では site/build.mjs が /tools/kgl/ に置き換える）
+const SITE_PAGES = [
+  { id: 'top', path: '/', title: '入口', lead: 'サイトの入口です。上から順に読みます。' },
+  { id: 'ide-howto', path: '/guide/ide-howto/', title: 'サイトの使い方（Kiro IDE）', lead: '確かめる順番と、確認を安全に減らす方法です。' },
+  { id: 'project', path: '/guide/project/', title: 'プロジェクト構成', lead: 'プロジェクトの .kiro/ に置くものです。' },
+  { id: 'global', path: '/guide/global/', title: 'グローバル設定', lead: '~/.kiro/ に置くものと、どちらが勝つかです。' },
+  { id: 'conf-app', path: '/tools/conf-app/', title: '設定アプリ', lead: '自分の設定ファイルを読んで確かめます。' },
+  { id: 'kgl', path: '/tools/kgl/', title: 'KGL ポリシージェネレーター', lead: '組織のポリシーの下書きを作ります（試作版）。', href: 'kgl-policy-generator.html' },
+  { id: 'about', path: '/about/', title: 'about', lead: '成り立ち、データの扱い、このサイトマップです。' },
+];
+
+// 図 (a) の並び。入口の下に 4 つのまとまりを置く（入口のページの「はじめての人へ」「1 学ぶ」「2 確かめる」「3 作る」と、about）
+const SITE_MAP_GROUPS = [
+  { label: 'はじめての人へ', pages: ['ide-howto'] },
+  { label: '1 学ぶ', pages: ['project', 'global'] },
+  { label: '2 確かめる・3 作る', pages: ['conf-app', 'kgl'] },
+  { label: 'このサイトについて', pages: ['about'] },
+];
+
+// どのページにもある上の帯（site/src/band.html）のリンクの行き先。帯にはこのほかに「サイトマップ」（about の #sitemap）がある
+const SITE_BAND = ['top', 'project', 'global', 'conf-app', 'kgl', 'about'];
+
+// about のページの中の、サイトマップの欄の id（帯と入口の「サイトマップ」のリンクは /about/#sitemap を指す）
+const SITE_SITEMAP_ANCHOR = 'sitemap';
+
+// ページの本文のリンクの行き先（上の帯とサイトマップの図そのもののリンクは入れない）。
+// 設定アプリは「組織の管理」の画面の KGL への案内、KGL は設定アプリへの案内（3 か所と、作った後の受け渡し）
+const SITE_LINKS = {
+  top: ['ide-howto', 'project', 'global', 'conf-app', 'kgl', 'about'],
+  'ide-howto': ['top', 'project', 'global', 'conf-app', 'kgl', 'about'],
+  project: ['global'],
+  global: ['project'],
+  'conf-app': ['kgl'],
+  kgl: ['conf-app'],
+  about: ['top', 'ide-howto', 'project', 'global', 'conf-app', 'kgl'],
+};
+
+// アプリの中の画面ごとの「画面の中のボタンから移れる先」（その画面自身は入れない）。
+// 数え方（e2e の T-MAP-05 と同じ）: 読み込む前とサンプルを読み込んだ後の 2 回、画面の折りたたみをすべて開き、
+// 移り先を持つボタン（data-goto など）の行き先を集めて合わせる。表の行の「関連を見る」の中の札（.guide-more-body）は、
+// 読み込んだ中身で変わるので数えない（図では「どの画面からも」の欄に一言で書く）。
+// 「読み込みへ」（読み込む前の案内）と「← 設定の一覧へ戻る」（13 ページ）も、ここに入る。サイトマップの画面は数えない。
+const APP_MOVES = {
+  start: ['admin', 'approval', 'checks', 'cli-settings', 'crew', 'ide', 'load', 'mcp', 'security'],
+  checks: ['admin', 'approval', 'cli-settings', 'load', 'mcp', 'overview', 'security'],
+  approval: ['admin', 'ide', 'load', 'security', 'web'],
+  overview: ['admin', 'agents', 'approval', 'cli-settings', 'crew', 'hooks', 'ide', 'load', 'mcp', 'powers', 'security', 'skills', 'steering', 'web', 'workflows'],
+  structure: ['admin', 'agents', 'approval', 'cli-settings', 'crew', 'hooks', 'ide', 'mcp', 'powers', 'security', 'skills', 'steering', 'workflows'],
+  load: [],
+  backup: ['load'],
+  security: ['approval', 'crew', 'load', 'mcp', 'overview'],
+  mcp: ['agents', 'load', 'overview', 'powers', 'security'],
+  steering: ['agents', 'load', 'overview', 'skills', 'web'],
+  skills: ['load', 'overview', 'powers', 'steering'],
+  hooks: ['crew', 'load', 'overview', 'security'],
+  agents: ['approval', 'load', 'mcp', 'overview'],
+  'cli-settings': ['approval', 'load', 'overview', 'security'],
+  ide: ['approval', 'load', 'overview', 'security'],
+  crew: ['hooks', 'load', 'mcp', 'overview', 'security'],
+  powers: ['load', 'mcp', 'overview', 'skills'],
+  workflows: ['cli-settings', 'ide', 'load', 'overview', 'security'],
+  web: ['approval', 'mcp', 'overview'],
+  admin: ['approval', 'load', 'overview', 'steering'],
+};
+
+// 「どの画面からも」の欄（画面の外の、いつも使える移り方）
+const APP_ANYWHERE = [
+  '左のメニューで、メニューの画面へ移れます。狭い画面では、上の「開く画面」の一覧を使います。',
+  '上の帯の「読み込み N / 6」を押すと、「読み込み」へ移ります。',
+  'ブラウザーの「戻る」で、前に見た画面へ戻れます。',
+  '「設定をくわしく見る」から開く 13 ページには、上に「← 設定の一覧へ戻る」があります。',
+  '表の行の「関連を見る」を押すと、その行に関係するページの札が出ます。札を押すと、そのページへ移ります。',
+];
+
+/** サイトのページを id で探す（なければ null）。 */
+function sitePage(id) {
+  return SITE_PAGES.find((p) => p.id === id) || null;
+}
+
+/** 2 つのページが、本文のリンクでお互いを指しているか（図 (a) で ⇅ を出す）。 */
+function siteLinkedBothWays(a, b) {
+  return (SITE_LINKS[a] || []).includes(b) && (SITE_LINKS[b] || []).includes(a);
+}
+
+// ---- src/data/nav.js ----
+// 左のメニューの並び（DOM なし）。メニューは 4 つのまとまりで 8 項目。名前は APP_TABS の title を使う。
+// 「サイトマップ」は「バックアップと復元」のすぐ下に、見出し「案内」を付けて置く（仮の置き方。見出し「ファイル」の下に入れる案もある）。
+// メニューに出ない 13 ページ（NAV_PAGES）は「設定をくわしく見る」（overview）の一覧から開き、開いている間はメニューの overview を選んだ表示にする。
+
+const NAV_GROUPS = [
+  { id: 'look', label: 'まず見る' },
+  { id: 'detail', label: 'くわしく' },
+  { id: 'files', label: 'ファイル' },
+  { id: 'guide', label: '案内' },
+];
+
+const NAV_ITEMS = [
+  { id: 'start', group: 'look' },
+  { id: 'checks', group: 'look' },
+  { id: 'approval', group: 'look' },
+  { id: 'overview', group: 'detail' },
+  { id: 'structure', group: 'detail' },
+  { id: 'load', group: 'files' },
+  { id: 'backup', group: 'files' },
+  { id: 'sitemap', group: 'guide' },
+];
+
+const NAV_PAGES = ['security', 'mcp', 'steering', 'skills', 'hooks', 'agents', 'cli-settings', 'ide', 'crew', 'powers', 'workflows', 'web', 'admin'];
+
+/** その画面を開いているときに選んだ表示にするメニューの項目の id（メニューの項目ならそのまま、13 ページなら overview、知らない id は null）。 */
+function navOwner(id) {
+  if (NAV_ITEMS.some((it) => it.id === id)) return id;
+  if (NAV_PAGES.includes(id)) return 'overview';
+  return null;
+}
+
+// ---- src/data/tabs.js ----
+// 画面の 21 個。先頭の 4 つ（start = いまの状態、checks = 気を付ける点、structure = しくみと置き場所、load = 読み込み）と最後の sitemap（サイトマップ）は軽い枠（light: true。見出しと一言だけで、札の帯を出さない）。
+// あいだの 16 個は優先度の順（まず確かめる / 必要に応じて / 参考・表示のみ）。左のメニューの並びは data/nav.js。試験の ID T-TAB-NN は昔の番号のまま。
+// 各画面: id、title（メニューと一覧に出す名前）、heading（見出し）、lead（ひとことで）、products（対応製品の表 CLI / IDE / Web / Crew）、
+// howItWorks（「この設定でどう動くか」の解説）、files（関係するファイル）、links（kiro.dev の説明ページ）、
+// home（起動したときの画面だけ true）、light（軽い枠）、needs（軽い枠の画面で、読み込みが要るもの）、group（TAB_GROUPS の id。軽い枠の 5 つにはない）、
+// guide（札の目安: impact、relevance、relatedTabs、points、effect、needs = 読み込みが要るもの。軽い枠の 5 つにはない）。
+// 解説は kiro.dev の写し（2026-11-25）に合わせ、kiro.dev にないことは「kiro.dev に説明なし」か「推定」と書く。
+// 「このアプリの決め事」と書いたものは Kiro の動きではなく、このアプリの動き。
+
+
+const PRODUCT_COLUMNS = [
+  { id: 'cli', label: 'Kiro CLI' },
+  { id: 'ide', label: 'Kiro IDE' },
+  { id: 'web', label: 'Kiro Web' },
+  { id: 'crew', label: 'Kiro Crew' },
+];
+
+// 対応の度合い
+const PRODUCT_LEVELS = {
+  yes: { label: '対応', mark: '○' },
+  partial: { label: '一部', mark: '△' },
+  no: { label: 'なし', mark: '—' },
+  info: { label: '説明のみ', mark: 'i' },
+};
+
+// ページのグループ（priority はページの優先度。作業側の目安）。軽い枠の 5 つ（start、checks、structure、load、sitemap）はどのグループにも入れない
+const TAB_GROUPS = [
+  { id: 'first', label: 'まず確かめる', priority: 1 },
+  { id: 'asneeded', label: '必要に応じて', priority: 2 },
+  { id: 'reference', label: '参考・表示のみ', priority: 3 },
+];
+
+const APP_TABS = [
+  {
+    id: 'start',
+    title: 'いまの状態',
+    home: true,
+    light: true,
+    heading: 'いまの状態',
+    lead: '行を押すと説明が出ます。',
+    // ひとことは読み込んだ後だけ出す（読み込む前は押す行が無い）
+    leadAfterLoad: true,
+  },
+  {
+    id: 'checks',
+    title: '気を付ける点',
+    light: true,
+    heading: '気を付ける点',
+    lead: '行を押すと、説明と「〜 を開く」が出ます。',
+    needs: ['global', 'project', 'crew', 'managed', 'ideUser'],
+  },
+  {
+    id: 'structure',
+    title: 'しくみと置き場所',
+    light: true,
+    heading: 'しくみと置き場所',
+    lead: '設定ファイルの置き場所と、重なったときの勝ち方です。',
+  },
+  {
+    id: 'load',
+    title: '読み込み',
+    light: true,
+    heading: '読み込み',
+    lead: '読み込むフォルダとファイルを選びます。グローバルから始めます。',
+    products: {
+      cli: { level: 'yes', text: '~/.kiro（グローバル）と、プロジェクトの .kiro を読みます。' },
+      ide: { level: 'yes', text: 'CLI と同じ ~/.kiro と .kiro に加え、.vscode/settings.json と、選んだユーザーの settings.json を読みます。' },
+      web: { level: 'info', text: 'Web の設定は手元にファイルがないので、説明とリンクだけを出します。' },
+      crew: { level: 'yes', text: '~/.kiro/crew の config.json と config.local.json を読みます（.env、.vault、.local_secret は開きません）。' },
+    },
+    howItWorks: [
+      { title: '選ぶフォルダ', body: 'グローバルは ~/.kiro（Windows は %USERPROFILE%\\.kiro）、ローカルはプロジェクトのフォルダ（中に .kiro がある所）を選びます。プロジェクトの絶対パスを入れると、ワークスペースの権限ファイル（~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml）を見つけられます。' },
+      { title: 'KIRO_HOME', body: '環境変数 KIRO_HOME に絶対パスを入れて Kiro を動かしていると、~/.kiro の代わりにそのフォルダが使われます（V3）。その場合は、そのフォルダをグローバルとして選んでください。' },
+      { title: '1 ファイルだけ読む欄', body: '管理者の設定（managed-settings.json）と IDE のユーザー設定（settings.json）は、ブラウザが入っているフォルダを開かせないため、ファイルを 1 つ選んで読み取り専用で表示します（このアプリの決め事）。' },
+      { title: 'ブラウザ', body: 'ドットで始まるフォルダ（~/.kiro など）は、どのブラウザでも「フォルダを読む」で読みます。Mac の Chrome で ~/.kiro を「フォルダを選ぶ」で開くと警告が出て止まるためです。プロジェクトのフォルダは、Chrome と Edge では「フォルダを選ぶ」でも読めます。今の配布版は保存を止めているので、どの方法で読んでも読み取り専用です。Windows の Edge から WSL のホームのドットフォルダ（~/.kiro）は開けないので、WSL の Chrome で開いてください（このアプリの決め事）。' },
+      { title: '保存のしかた', body: '今の配布版では保存を止めています。書き込みを戻した版では、保存の前に、読み込んだときから中身が変わっていないかを確かめ、差分を見せ、同じフォルダに <名前>.bak-YYYYMMDD-HHMM のバックアップを作ってから書きます。ただし「フォルダを読む」で読んだフォルダへは直接書けないので、保存は「新しいファイル」と「バックアップ」の 2 つのダウンロードになり、手で置き換えます。ファイルを消すことはありません（このアプリの決め事）。' },
+    ],
+    files: ['~/.kiro/', '<プロジェクト>/.kiro/', '<プロジェクト>/.vscode/settings.json', '~/.kiro/crew/config.json'],
+    links: [
+      { label: '設定の範囲（Configuration scopes）', url: DOCS.configuration },
+      { label: '環境変数（KIRO_HOME など）', url: DOCS.cliSettingsEnv },
+      { label: 'Kiro のしくみ（How Kiro works）', url: DOCS.howKiroWorks },
+    ],
+  },
+  {
+    id: 'overview',
+    title: '設定をくわしく見る',
+    heading: '設定をくわしく見る',
+    lead: '設定の種類ごとのページです。下の一覧から開きます。',
+    products: {
+      cli: { level: 'yes', text: 'グローバル（~/.kiro）、プロジェクト（.kiro）、エージェントの 3 つの範囲があります。' },
+      ide: { level: 'yes', text: 'CLI と同じ 3 つの範囲を使います（同じエージェントの仕組みを共有）。' },
+      web: { level: 'partial', text: 'リポジトリのプロジェクトの .kiro だけを読みます。~/.kiro は読みません。' },
+      crew: { level: 'partial', text: 'Crew は ~/.kiro/crew に自分の設定を持ちます。' },
+    },
+    howItWorks: [
+      { title: '3 つの範囲', body: 'グローバル（~/.kiro/）はすべてのプロジェクトに、プロジェクト（<プロジェクト>/.kiro/）はそのワークスペースに、エージェント（agents の定義の中）はそのエージェントに効きます。近い範囲の設定が優先されます。' },
+      { title: '重なったときの勝ち方', body: 'MCP サーバーはエージェント > プロジェクト > グローバル。権限は範囲に関係なく deny が勝つ（deny > ask > allow）。サンドボックスはグローバルで有効なら、それが下限で、プロジェクトは強めることはできても弱められない。カスタムエージェントは同じ名前ならプロジェクトが勝つ。Steering、Skills、Hooks はすべての範囲を合わせて使う。Workflows はプロジェクト > グローバル > アカウントのレシピ > 組み込み。' },
+      { title: 'ひとつの仕組み', body: 'IDE、CLI、Web は同じエージェントの仕組み（unified agent harness）を使うので、permissions.yaml や Steering は製品が違っても同じように効きます。CLI ではこの仕組みを V3 と呼びます。' },
+    ],
+    files: ['~/.kiro/', '<プロジェクト>/.kiro/'],
+    links: [
+      { label: '設定の範囲と優先順位', url: DOCS.configurationConflicts },
+      { label: 'ファイルの場所の一覧', url: DOCS.configurationFilePaths },
+      { label: 'Kiro のしくみ', url: DOCS.howKiroWorks },
+    ],
+    group: 'first',
+    guide: {
+      impact: 'safety',
+      relevance: 'high',
+      relatedTabs: ['approval', 'mcp', 'security'],
+      points: [
+        'グローバル、プロジェクト、エージェントの 3 つの範囲があり、近い範囲の設定が優先されます。',
+        '権限は範囲に関係なく deny が勝ちます（deny > ask > allow）。',
+        'IDE、CLI、Web は同じエージェントの仕組みを使うので、permissions.yaml や Steering は製品が違っても同じように効きます。',
+      ],
+      effect: '範囲ごとの設定は重ねて効きます。権限は deny が勝ち、MCP サーバーはエージェント > プロジェクト > グローバルの順に勝ちます。',
+      needs: ['global', 'project', 'crew', 'managed', 'ideUser'],
+    },
+  },
+  {
+    id: 'approval',
+    title: '承認を減らす',
+    heading: '承認を減らす: Approve for me と権限のルール',
+    lead: '毎回の確認を減らすには、権限のルール（permissions.yaml）で決まった操作を allow にし、残りを Approve for me に任せ、危ない操作は deny と ask で止めます。',
+    products: {
+      cli: { level: 'yes', text: 'CLI 2.36 以降の対話の V3 セッション: /permissions → Policies → approve for me。ワークスペースの permissions.yaml に policies: [approve-for-me] が入ります。' },
+      ide: { level: 'yes', text: 'チャットの入力欄の権限モードで Approve for me を選びます。新しいチャットの既定は What\'s new かコマンドパレットで決めます。' },
+      web: { level: 'yes', text: 'Agent Config > Tool approvals の Approve for me のスイッチ。新しく始めるセッションから効き、自律（autonomous）のセッションには効きません。' },
+      crew: { level: 'partial', text: 'Crew は自分の承認の仕組み（Automatic / Interactive / Autopilot）を持ちます。Approve for me との関係は kiro.dev に説明なし。' },
+    },
+    howItWorks: [
+      { title: 'Approve for me のしくみ', body: 'ルールで決まらない操作だけを、判定役のモデル（trust classifier）が判断します。安全なら承認、危険なら止め、迷えば聞きます。承認した操作には「Approved for you」と出ます。中身は permissions.yaml の policies: [approve-for-me] で、効果の強さはいちばん弱い evaluate です。' },
+      { title: 'ルールが先に効く', body: '効果の強さは deny > ask > allow > evaluate。範囲（管理者、ユーザー、ワークスペース、エージェント、セッション）の間に優先はなく、当たったルールのうちいちばん厳しいものが勝ちます。だから deny や ask のルールは Approve for me でも越えられません。どれにも当たらない操作はふだん ask です。' },
+      { title: 'プリセットが足す allow', body: 'approve-for-me のプリセットは、ワークスペースの中の読み書き（edit-workspace）と読み取りだけのシェルのコマンド（read-only-shell）を allow にし、残りのすべてに evaluate を足します。判定役が使えないときは何も足さず、Kiro は聞き続けます。' },
+      { title: '効かない場面', body: 'ワークスペースの外のファイル操作は Approve for me の判定に回らず、ふだんの確認が出ます。Kiro の固定の ask（.git/** などへの書き込み）は残ります。対話のない実行（--no-interactive）は、ハーネスを指定しないと V2 で動きます。V2 は permissions.yaml を使わないので、ここのルールも Approve for me も効きません。--v3 を付けた対話のない実行では、ask は拒否になります。' },
+      { title: 'trust-all との違い', body: 'CLI の --trust-all-tools と /tools trust-all は、deny されていないすべてのツールの操作を信頼します。Approve for me は、モデルの判断で止めたり聞いたりすることがあります。' },
+      { title: 'オンとオフ（CLI）', body: 'オン: /permissions → Policies → approve for me（ワークスペースのファイルに入る）。オフ: /permissions → Policies → ask for approval（ワークスペースのファイルから消える）。ユーザーの ~/.kiro/settings/permissions.yaml に入れたプリセットは、手で消す必要があります。確かめるには Policies で approve for me に [active] が付いているかを見ます。' },
+      { title: 'Web の Approve for me', body: 'Web は、ふだんクラウドのサンドボックスの中のすべての操作を承認します。Agent Config > Tool approvals で Approve for me をオンにすると、モデルの確認が加わります。設定はセッションを作るときに読まれるので、新しく始めるセッションから効き、動いているセッションは変わりません。GitHub のコメントや予定のタスクから始まる自律（autonomous）のセッションには効きません。' },
+      { title: 'このアプリの 3 段階の提案', body: '「控えめ」は読むだけを allow、「中」はそれに加えてワークスペースの中の編集と開発のコマンドを allow、「強」は中に Approve for me を足します。シェルのコマンドは、形が決まったもの（git status、npm test のように引数まで決まった文）だけを allow にし、ワイルドカードの allow は使いません。ほかのシェルのコマンドは、控えめと中では確認、強ではモデルの判断です。どの段階にも、sudo、強制の push、根こそぎの削除、秘密のファイルの読み書き、Kiro が守る場所（.kiro/settings、.git/hooks など）への書き込みを deny、削除・デプロイ・push・AWS の書き込み・パッケージのインストールを ask にするルールを入れます。「中」では、動かすコマンドを決めるファイル（package.json、.npmrc、build.rs、conftest.py、.husky など）を書く前に確認します。サンドボックス（sandbox.json の enabled: true）を有効にすると、その deny はシェルのコマンドにも効くように作られています（kiro.dev。細かい効き方は書かれていないので、承認タブの手順で確かめます）。差分を見てから、外したい行を外して適用します（このアプリの決め事）。' },
+    ],
+    files: ['~/.kiro/settings/permissions.yaml（ユーザー）', '~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml（ワークスペース）', '<エージェント>.json の permissions（エージェント）'],
+    links: [
+      { label: 'Approve for me', url: DOCS.approveForMe },
+      { label: 'Kiro Web の Approve for me', url: DOCS.approveForMeWeb },
+      { label: '安全と信頼（Security and trust）', url: DOCS.approveForMeSecurity },
+      { label: 'プリセットの一覧', url: DOCS.permissionsAvailablePresets },
+      { label: '範囲（Scopes）', url: DOCS.permissionsScopes },
+      { label: 'IDE の権限モード', url: DOCS.ideAutopilot },
+      { label: 'Crew のツールの承認', url: DOCS.crewToolApproval },
+      { label: '対話のない実行（CI と headless）', url: DOCS.permissionsHeadless },
+      { label: 'V3 と V2 のハーネス', url: DOCS.cliAgentHarness },
+    ],
+    group: 'first',
+    guide: {
+      impact: 'safety',
+      relevance: 'high',
+      relatedTabs: ['security', 'ide', 'web', 'admin'],
+      points: [
+        '確認を減らすなら、承認タブの「やりたいことから選ぶ（逆引き）」で項目を選び、差分を見てから適用します。',
+        '効果の強さは deny > ask > allow > evaluate。deny と ask のルールは Approve for me でも越えられません。',
+        '対話のない実行（--no-interactive）は、ハーネスを指定しないと V2 で動き、ここのルールも Approve for me も効きません。',
+      ],
+      effect: 'allow を増やすと確認が減ります。deny と ask を外すと、危ない操作が止まらなくなります。',
+      needs: ['global'],
+    },
+  },
+  {
+    id: 'security',
+    title: 'セキュリティ',
+    heading: 'セキュリティ: サンドボックス、.kiroignore、ワークスペースの信頼',
+    lead: 'コマンドの届く範囲（サンドボックス）、エージェントに読ませないファイル（.kiroignore）、信頼していないプロジェクトの扱い、確認を飛ばす設定をまとめて見ます。',
+    products: {
+      cli: { level: 'yes', text: 'サンドボックスは CLI 2.31 以降のローカルの V3 セッション。.kiroignore は V3。ワークスペースの信頼の画面は CLI 2.33 以降。' },
+      ide: { level: 'yes', text: 'サンドボックスは IDE 1.3 以降。.kiroignore は Agent Ignore Files（kiroAgent.agentIgnoreFiles）に .kiroignore を入れると効きます。' },
+      web: { level: 'partial', text: 'Web はクラウドのサンドボックスで動きます。ローカルのサンドボックスと .kiroignore は使いません。' },
+      crew: { level: 'yes', text: 'Crew は自分の OS サンドボックス（agent.sandbox）と、拒否するコマンドの一覧を持ちます。' },
+    },
+    howItWorks: [
+      { title: 'ローカルのサンドボックス（sandbox.json）', body: 'エージェントが動かすシェルのコマンドと、その子プロセスを OS の囲いに入れ、届く範囲と通信を絞ります。エージェント本体、組み込みのファイルのツール、リモートの MCP サーバーは囲いの外です。既定はオフです。囲いは完全な隔離の保証ではないので、deny のルールは残してください。' },
+      { title: '動く条件', body: 'macOS は追加なし（sandbox-exec の Seatbelt）。Linux は bwrap（Bubblewrap）を入れ、PATH に通します。Kiro は入れません。Windows は COMMON_DEPENDENCIES と DEFAULT_ALLOWED の前に 1 回だけ管理者の準備が要ります（CLI は /sandbox setup）。' },
+      { title: 'サンドボックスと permissions.yaml', body: 'sandbox.json に書けるキーは enabled、networkAccess、fsMode、mcpSandboxing の 4 つです。fsMode（allow か block。既定は allow）は、Kiro CLI 3.7 以降のローカルの V3 のセッションで、権限のルールが当たらないパスの扱いを決めます。allow では、囲いの中のコマンドは、守られた場所と deny のルールが閉じた所を除いて読み書きできます。block では、Kiro を始めたフォルダ、道具のフォルダ、Git の設定、囲いの書き込み用のフォルダ、allow のルールが名指ししたパスだけを読めます。書けるのは、書き込み用のフォルダと、allow のルールが名指ししたパスだけです。IDE が、囲いの中のコマンドに fsMode をいつから当てるかは、kiro.dev に書かれていません。IDE について kiro.dev が fsMode に触れるのは、囲いに入れた stdio の MCP サーバーの文だけです（Kiro IDE 1.7.2 以降と Kiro CLI 3.10.0 以降、macOS と Linux、fsMode が block のとき）。kiro.dev は、permissions.yaml の fs_read と fs_write のルールが、囲いの中のコマンドの見える場所と書ける場所も形づくる（shape）と書いています。そのため、fs_read と fs_write の deny（秘密のファイルなど）は、サンドボックスが有効なときだけ、シェルのコマンドにも効くように作られています。パターンごとの細かい効き方は書かれていないので、承認タブの「kiro.dev に書かれていないこと」の手順で確かめてください。ルールがなくても、~/.ssh や ~/.aws/credentials などの資格情報は、囲いの中のコマンドから読めないように守られます（広い fs_read の allow を入れると、この守りが外れます）。' },
+      { title: 'グローバルとプロジェクト', body: 'グローバルで有効にしたサンドボックスが下限です。プロジェクトはオンにしたり強めたりできますが、弱めることはできません。組織が Enterprise Management で sandbox.required などを決めている場合は、それが利用者の設定より優先されます（CLI 3.7.0 以降の V3 のセッション、IDE 1.6.2 以降）。' },
+      { title: '.kiroignore', body: 'gitignore と同じ書き方で、エージェントに読ませないファイルを決めます。プロジェクトの .kiroignore と、グローバルの ~/.kiro/settings/kiroignore があります。CLI V3 では、当たるファイルを直接読めなくし、検索の結果からも外します。IDE は kiroAgent.agentIgnoreFiles に .kiroignore を入れないと効きません。Web はまだ使えません。' },
+      { title: 'ワークスペースの信頼', body: '信頼するまで、Kiro はそのワークスペースのカスタムエージェント、Steering、MCP サーバー、Skills、Workflows を読み込みません。シェルのコマンドと MCP のツールは、allow のルールがあっても毎回聞きます（deny は止めたまま）。信頼すると ~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml に workspaceTrusted が入ります。' },
+      { title: 'Kiro の固定のルール', body: 'いつも拒否: ~/.kiro/settings/、.kiro/settings/、~/.kiro/workspace-roots/、どこの .kiroignore、入れた Power の mcp.json、Kiro の状態の場所への書き込み。いつも確認: .git/**、.vscode/**、**/*.code-workspace、.kiro と ~/.kiro の agents、hooks、workflows、powers への書き込み。どの範囲の allow でも外せません。' },
+      { title: '確認を飛ばす設定', body: 'MCP の autoApprove: ["*"]、CLI の chat.disableTrustAllConfirmation: true、Crew の mcp.honour_auto_approve: true などは、確認の画面を飛ばします。このタブの一覧で、どこに入っているかを確かめられます。' },
+    ],
+    files: ['~/.kiro/settings/sandbox.json', '.kiro/settings/sandbox.json', '.kiroignore', '~/.kiro/settings/kiroignore', '~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml'],
+    links: [
+      { label: 'ローカルのサンドボックス', url: DOCS.sandbox },
+      { label: '動く条件（Platform requirements）', url: DOCS.sandboxPlatforms },
+      { label: '組織が決めるサンドボックス（Enterprise Management）', url: DOCS.emSandbox },
+      { label: 'Kiroignore', url: DOCS.kiroignore },
+      { label: 'ワークスペースの信頼', url: DOCS.permissionsWorkspaceTrust },
+      { label: '既定の動きと固定のルール', url: DOCS.permissionsDefault },
+    ],
+    group: 'first',
+    guide: {
+      impact: 'safety',
+      relevance: 'high',
+      relatedTabs: ['approval', 'mcp', 'crew'],
+      points: [
+        'サンドボックスは、エージェントが動かすシェルのコマンドを OS の囲いに入れ、届く範囲と通信を絞ります（既定はオフ）。',
+        '.kiroignore に当たるファイルは、エージェントに読ませません。',
+        'MCP の autoApprove: ["*"] などは、確認の画面を飛ばします。',
+      ],
+      effect: 'サンドボックスや .kiroignore を外すと、コマンドとエージェントの届く範囲が広がります。',
+      needs: ['global', 'project'],
+    },
+  },
+  {
+    id: 'mcp',
+    title: 'MCP サーバー',
+    heading: 'MCP サーバー: 外の道具をつなぐ',
+    lead: 'MCP サーバーは、エージェントが使える道具（ツール）を足します。mcp.json にサーバーごとの起動のしかたか URL を書きます。',
+    products: {
+      cli: { level: 'yes', text: 'ローカル（command）とリモート（url）のサーバー、リモートの OAuth のサインイン。' },
+      ide: { level: 'yes', text: 'CLI と同じ mcp.json を使います。' },
+      web: { level: 'partial', text: 'プロジェクトの .kiro/settings/mcp.json と、Web の設定で足すサンドボックスの MCP。OAuth は Powers だけ。' },
+      crew: { level: 'partial', text: 'Customize → MCP Servers で管理します。Discover & Sync で MCP の設定ファイルを探して取り込みます。' },
+    },
+    howItWorks: [
+      { title: 'ローカルとリモート', body: 'command を書くと手元でプロセスを起動し（ローカル）、url を書くと HTTP でつなぎます（リモート）。どちらもないサーバーは使えません。リモートの URL は https にします（localhost は除く）。' },
+      { title: '優先順位', body: '同じ名前のサーバーがいくつもあるときは、エージェントの mcpServers > プロジェクトの .kiro/settings/mcp.json > グローバルの ~/.kiro/settings/mcp.json の順に、上のものが使われます。' },
+      { title: '止める、確認を飛ばす', body: 'disabled: true でサーバーを止め、disabledTools でツールを止めます。autoApprove に入れたツールは確認なしで動きます。["*"] はすべてのツールを確認なしにするので注意してください。' },
+      { title: 'Powers の MCP', body: '入れた Power の mcp.json（~/.kiro/powers/installed/<名前>/mcp.json）は、Kiro が書き込みを拒否する場所です。このアプリでも表示だけにします。' },
+      { title: '秘密の値', body: 'env と headers の値は伏せて表示します（このアプリの決め事）。Web の Configuration Sync で mcp.json を上げると env の値もそのまま上がるので、秘密はサンドボックスの環境変数とシークレットに置くよう kiro.dev は勧めています。' },
+    ],
+    files: ['~/.kiro/settings/mcp.json', '.kiro/settings/mcp.json', '<エージェント>.json の mcpServers'],
+    links: [
+      { label: 'MCP の設定', url: DOCS.mcpConfiguration },
+      { label: '読み込みの優先順位', url: DOCS.mcpLoadingPriority },
+      { label: 'サーバーとツールを止める', url: DOCS.mcpDisabling },
+      { label: 'MCP の安全', url: DOCS.mcpSecurity },
+      { label: 'Crew の MCP', url: DOCS.crewMcp },
+    ],
+    group: 'first',
+    guide: {
+      impact: 'safety',
+      relevance: 'high',
+      relatedTabs: ['security', 'agents', 'powers'],
+      points: [
+        'command を書くと手元でプロセスを起動し、url を書くと HTTP でつなぎます。',
+        '同じ名前のサーバーは、エージェント > プロジェクト > グローバルの順に上のものが使われます。',
+        'autoApprove: ["*"] は、すべてのツールを確認なしにします。',
+      ],
+      effect: 'サーバーを足すと、エージェントが使える道具が増えます。autoApprove に入れたツールは確認なしで動きます。',
+      needs: ['global', 'project'],
+    },
+  },
+  {
+    id: 'steering',
+    title: 'Steering',
+    heading: 'Steering: エージェントへの決まりごと',
+    lead: 'Steering は、プロジェクトの決まりや方針を書いた Markdown です。いつ読み込むかを front matter の inclusion で決めます。',
+    products: {
+      cli: { level: 'yes', text: 'グローバルとワークスペースの Steering。inclusion は V3 ですべて、V1 / V2 は一部。' },
+      ide: { level: 'yes', text: 'グローバルとワークスペースの Steering と、基本のファイルを画面から作る機能。' },
+      web: { level: 'partial', text: 'リポジトリの .kiro/steering/ だけを読みます（~/.kiro/steering は読まない）。' },
+      crew: { level: 'partial', text: 'ワークスペースの .kiro/steering/*.md を、そのフォルダで始まるセッションがすべて受け継ぎます。' },
+    },
+    howItWorks: [
+      { title: 'inclusion の 4 つ', body: 'always（既定。front matter がないときも同じ）は、いつも読み込みます。fileMatch は fileMatchPattern（文字列か配列）に当たるファイルを扱うときだけ読み込みます。manual は、チャットで #ファイル名 と書いたときだけ読み込み、スラッシュコマンドにもなります。auto は、description が頼みごとに合うと自動で読み込みます。' },
+      { title: 'front matter は先頭に', body: 'inclusion の front matter（--- で囲んだ YAML）は、ファイルのいちばん最初に置きます。前に空行があると効きません。' },
+      { title: '出どころ', body: 'グローバル（~/.kiro/steering/）はすべてのプロジェクトに、ワークスペース（.kiro/steering/）はそのプロジェクトに効き、すべて合わせて使います。組織から届く Steering（~/.kiro/cloud-cache/resolved/config/organization/steering/）は読み取り専用です。CLI では、V3 のセッションにだけ届きます。' },
+      { title: 'AGENTS.md', body: 'AGENTS.md は inclusion を持たず、いつも読み込まれます。' },
+    ],
+    files: ['~/.kiro/steering/*.md', '.kiro/steering/*.md', 'AGENTS.md'],
+    links: [
+      { label: 'Steering', url: DOCS.steering },
+      { label: 'inclusion のモード', url: DOCS.steeringInclusion },
+      { label: 'AGENTS.md', url: DOCS.steeringAgentsMd },
+      { label: 'Crew の Steering', url: DOCS.crewSteering },
+    ],
+    group: 'asneeded',
+    guide: {
+      impact: 'behavior',
+      relevance: 'high',
+      relatedTabs: ['agents', 'skills', 'web'],
+      points: [
+        'いつ読み込むかを front matter の inclusion で決めます（always / fileMatch / manual / auto）。',
+        'front matter はファイルのいちばん最初に置きます。前に空行があると効きません。',
+        'グローバルとワークスペースの Steering は、すべて合わせて使います。',
+      ],
+      effect: '書いた決まりや方針をエージェントが読むので、作業のしかたが変わります。',
+      needs: ['global', 'project'],
+    },
+  },
+  {
+    id: 'skills',
+    title: 'Skills',
+    heading: 'Skills: 必要なときに読み込む手順書',
+    lead: 'スキルは SKILL.md を持つフォルダです。ふだんは名前と説明だけを読み、頼みごとが説明に合うと中身を読み込みます。',
+    products: {
+      cli: { level: 'yes', text: 'グローバル（~/.kiro/skills/）とワークスペース（.kiro/skills/）のスキル。Kiro CLI 3.7.1 以降は、~/.agents/skills/ と .agents/skills/ も読みます。' },
+      ide: { level: 'yes', text: '~/.kiro/skills/ と .kiro/skills/ のスキル。.agents/skills/ を読むかは、kiro.dev に書かれていません。' },
+      web: { level: 'partial', text: 'リポジトリの .kiro/skills/ だけを読みます。.agents/skills/ を読むかは、kiro.dev に書かれていません。' },
+      crew: { level: 'partial', text: 'Crew は ~/.kiro/crew/skills/ に自分のスキルを持ちます（Always-on / On-demand / Triggered）。' },
+    },
+    howItWorks: [
+      { title: '3 つの段階', body: '起動のときは各スキルの name と description だけを読みます（Discovery）。頼みごとが description に合うと、手順の全文を読みます（Activation）。手順に沿って、必要なときだけスクリプトや参考のファイルを読みます（Execution）。' },
+      { title: 'SKILL.md の front matter', body: 'name と description を front matter に書きます。front matter のない SKILL.md や、SKILL.md のないフォルダは、スキルとして読み込まれません。スラッシュコマンドはフォルダ名で呼ぶので、name はフォルダ名と同じにします。' },
+      { title: '置き場所と、同じ名前のとき', body: 'Kiro CLI 3.7.1 以降は、.kiro/skills/ のほかに、ワークスペースの .agents/skills/ と、ホームの ~/.agents/skills/ も読みます。同じ範囲の中に同じ名前のスキルがあると、.kiro/skills/ のものが勝ちます。範囲の間では、ワークスペースのスキルがグローバルのスキルに勝ちます。' },
+    ],
+    files: ['~/.kiro/skills/<名前>/SKILL.md', '.kiro/skills/<名前>/SKILL.md', '.agents/skills/<名前>/SKILL.md（Kiro CLI 3.7.1 以降）', '~/.agents/skills/<名前>/SKILL.md（Kiro CLI 3.7.1 以降）'],
+    links: [
+      { label: 'Agent Skills', url: DOCS.skills },
+      { label: 'スキルの置き場所と、同じ名前のとき（Skill scope）', url: DOCS.skillsScope },
+      { label: 'SKILL.md の形', url: DOCS.skillsFormat },
+      { label: 'Crew の Skills', url: DOCS.crewSkills },
+    ],
+    group: 'asneeded',
+    guide: {
+      impact: 'behavior',
+      relevance: 'high',
+      relatedTabs: ['steering', 'powers'],
+      points: [
+        'スキルは SKILL.md を持つフォルダです。',
+        'ふだんは name と description だけを読み、頼みごとが説明に合うと中身を読み込みます。',
+        'front matter のない SKILL.md は読み込まれません。name はフォルダ名と同じにします。',
+      ],
+      effect: '頼みごとが description に合うと、エージェントがそのスキルの手順を読み込んで使います。',
+      needs: ['global', 'project', 'agentsHome'],
+    },
+  },
+  {
+    id: 'hooks',
+    title: 'Hooks',
+    heading: 'Hooks: きっかけで動く処理',
+    lead: 'フックは、決まったきっかけ（trigger）でコマンドを動かすか、エージェントに指示を入れる仕組みです。',
+    products: {
+      cli: { level: 'yes', text: 'ワークスペースの .kiro/hooks/ に加え、V3 はグローバルの ~/.kiro/hooks/ も読みます。' },
+      ide: { level: 'yes', text: 'ワークスペースの .kiro/hooks/。' },
+      web: { level: 'partial', text: 'リポジトリの .kiro/hooks/ を読みます。' },
+      crew: { level: 'partial', text: 'Crew は ~/.kiro/crew/hooks.json を持ち、0.12.0 以降は ~/.kiro/hooks のスクリプトも Kiro Agent のターンで動かします。' },
+    },
+    howItWorks: [
+      { title: '形', body: '1 つのファイルに version（今は "v1"）と hooks の配列を書きます。各フックに name、trigger（きっかけ）、action（type が command ならシェルのコマンド、agent なら入れる指示の prompt）を書きます。matcher で、どのイベントで動くかを絞れます。' },
+      { title: '動き', body: 'command はプロジェクトのフォルダでシェルのコマンドを動かし、セッションの情報を JSON で標準入力に受け取ります。既定の制限時間は 60 秒（0 で無し）。enabled: false にすると、消さずに止められます。' },
+      { title: '注意', body: 'フックはコマンドを動かします。CLI 2.33 以降の対話の V3 セッションは、フォルダを信頼するまでそのフォルダのフックを読み込みません。.kiro/hooks と ~/.kiro/hooks への書き込みは、Kiro がいつも確認します。' },
+    ],
+    files: ['~/.kiro/hooks/*.json', '.kiro/hooks/*.json'],
+    links: [
+      { label: 'Hooks', url: DOCS.hooks },
+      { label: 'フックのファイルの形', url: DOCS.hooksSchema },
+      { label: 'きっかけの種類', url: DOCS.hooksTypes },
+      { label: 'Crew の Hooks', url: DOCS.crewHooks },
+    ],
+    group: 'asneeded',
+    guide: {
+      impact: 'safety',
+      relevance: 'mid',
+      relatedTabs: ['security', 'crew'],
+      points: [
+        '1 つのファイルに version と hooks の配列を書きます。',
+        'command は、プロジェクトのフォルダでシェルのコマンドを動かします（既定の制限時間は 60 秒）。',
+        'enabled: false にすると、消さずに止められます。',
+      ],
+      effect: 'きっかけが起きるたびに、決めたシェルのコマンドが動くか、エージェントに指示が入ります。',
+      needs: ['global', 'project'],
+    },
+  },
+  {
+    id: 'agents',
+    title: 'カスタムエージェント',
+    heading: 'カスタムエージェント: 道具と権限をまとめた設定',
+    lead: 'カスタムエージェントは、使うツール、MCP サーバー、権限のルール、読ませる資料をまとめた設定です。JSON か、front matter つきの Markdown で書きます。',
+    products: {
+      cli: { level: 'yes', text: 'グローバル（~/.kiro/agents/）とプロジェクト（.kiro/agents/）。画面から切り替えられます。' },
+      ide: { level: 'yes', text: 'CLI と同じ。' },
+      web: { level: 'partial', text: 'リポジトリの .kiro/agents/ を読みます（サブエージェントへの任せ）。切り替えの画面はありません。' },
+      crew: { level: 'partial', text: 'Crew の Customize → Agents で管理します。~/.kiro/agents/ に置いたものも使えます。' },
+    },
+    howItWorks: [
+      { title: '権限の範囲', body: 'permissions の欄に書いたルールは「エージェント」の範囲として、ユーザーやワークスペースのルールと一緒に判定されます（いちばん厳しいものが勝つ）。' },
+      { title: 'MCP', body: 'mcpServers の欄のサーバーは、同じ名前ならプロジェクトやグローバルの mcp.json より優先されます。includeMcpJson で mcp.json のサーバーも使えます。' },
+      { title: '同じ名前', body: 'プロジェクトとグローバルに同じ名前のエージェントがあると、プロジェクトのものが使われます（警告が出ます）。' },
+      { title: '読み込まれないとき', body: '信頼していないワークスペースの .kiro/agents/ は読み込まれません。壊れたファイルは、そのファイルだけがエラーになります。' },
+    ],
+    files: ['~/.kiro/agents/*.json / *.md', '.kiro/agents/*.json / *.md'],
+    links: [
+      { label: 'カスタムエージェント', url: DOCS.customAgents },
+      { label: '設定のリファレンス', url: DOCS.customAgentsReference },
+      { label: 'permissions の欄', url: DOCS.customAgentsPermissions },
+      { label: 'Crew のエージェント', url: DOCS.crewAgents },
+    ],
+    group: 'asneeded',
+    guide: {
+      impact: 'safety',
+      relevance: 'high',
+      relatedTabs: ['approval', 'mcp'],
+      points: [
+        '使うツール、MCP サーバー、権限のルール、読ませる資料をまとめた設定です。',
+        'permissions の欄のルールは、ユーザーやワークスペースのルールと一緒に判定されます（いちばん厳しいものが勝つ）。',
+        'プロジェクトとグローバルに同じ名前があると、プロジェクトのものが使われます。',
+      ],
+      effect: 'permissions の欄のルールはほかの範囲のルールと一緒に判定され、mcpServers の欄のサーバーは同じ名前なら mcp.json より優先されます。',
+      needs: ['global', 'project'],
+    },
+  },
+  {
+    id: 'cli-settings',
+    title: 'CLI の設定（/settings）',
+    heading: 'Kiro CLI の設定（/settings と cli.json）',
+    lead: 'Kiro CLI 3.10.0 の設定 152 項目と、/settings のメニュー 10 件を、説明、既定値、取りうる値、実際の動きつきで並べます。',
+    products: {
+      cli: { level: 'yes', text: '~/.kiro/settings/cli.json（グローバル）と、プロジェクトの .kiro/settings/cli.json（ワークスペース。--workspace で書く）。' },
+      ide: { level: 'no', text: 'IDE は cli.json を使いません（IDE の設定タブを見てください）。' },
+      web: { level: 'no', text: 'Web は cli.json を使いません。' },
+      crew: { level: 'no', text: 'Crew は自分の config.json を使います。' },
+    },
+    howItWorks: [
+      { title: 'グローバルとワークスペース', body: '/settings と kiro-cli settings は ~/.kiro/settings/cli.json に書きます。--workspace を付けるとプロジェクトの .kiro/settings/cli.json に書き、ワークスペースの値が優先されます。範囲が「グローバルのみ」の項目は、ワークスペースでは上書きできません。' },
+      { title: 'ファイルの形', body: 'cli.json は平らな JSON で、キーは chat.defaultModel のような点区切りの文字列のまま入ります。テーマだけは ~/.kiro/settings/kiro_cli_theme.json に入ります。' },
+      { title: '説明のない項目', body: 'CLI 3.10.0 の一覧にあって kiro.dev の設定のページにない 71 項目には「kiro.dev に説明なし（CLI 3.10.0 の説明より）」と出します。' },
+      { title: '値の検査', body: '型や選択肢に合わない値は保存できません。キー割り当ての正しくない値は、Kiro が既定に戻すだけなので警告にします。知らないキーは警告を出し、保存しても消しません（このアプリの決め事）。' },
+    ],
+    files: ['~/.kiro/settings/cli.json', '.kiro/settings/cli.json', '~/.kiro/settings/kiro_cli_theme.json'],
+    links: [
+      { label: '設定のリファレンス', url: DOCS.cliSettingsReference },
+      { label: '設定の範囲（Settings scopes）', url: DOCS.cliSettingsScopes },
+      { label: 'セッション内の設定（/settings）', url: DOCS.cliSessionSettings },
+      { label: '環境変数', url: DOCS.cliSettingsEnv },
+    ],
+    group: 'asneeded',
+    guide: {
+      impact: 'safety',
+      relevance: 'mid',
+      relatedTabs: ['security', 'approval'],
+      points: [
+        '/settings は ~/.kiro/settings/cli.json に書き、--workspace を付けるとプロジェクトの .kiro/settings/cli.json に書きます。',
+        'ワークスペースの値が優先されます。範囲が「グローバルのみ」の項目は、ワークスペースでは上書きできません。',
+        '型や選択肢に合わない値は保存できません。',
+      ],
+      effect: '値を変えると CLI の動きが変わります。chat.disableTrustAllConfirmation のように、確認の画面を飛ばす項目もあります。',
+      needs: ['global', 'project'],
+    },
+  },
+  {
+    id: 'ide',
+    title: 'IDE の設定',
+    heading: 'Kiro IDE の設定（kiroAgent.* と権限モード）',
+    lead: 'IDE の settings.json の kiroAgent.* のキーと、チャットの権限モード（Supervised / Accept file changes / Approve for me）を見ます。',
+    products: {
+      cli: { level: 'no', text: 'CLI は settings.json を使いません。' },
+      ide: { level: 'yes', text: 'プロジェクトの .vscode/settings.json（編集できる）と、ユーザーの settings.json（読み取り専用、保存はダウンロード）。' },
+      web: { level: 'no', text: 'Web は settings.json を使いません。' },
+      crew: { level: 'no', text: 'Crew は settings.json を使いません。' },
+    },
+    howItWorks: [
+      { title: '権限モード', body: 'Supervised はファイルを編集したターンのあとで止まり、変更を選んで受け入れます。Accept file changes（旧 Autopilot）はファイルの変更を確認なしで行い、コマンドの前には聞きます。Approve for me はルールで決まらない操作をモデルが判断します。' },
+      { title: 'kiroAgent.agentAutonomy', body: 'Settings → Agent → Agent Autonomy。Approve for me が出ないチャットで、新しいチャットを Autopilot（= Accept file changes）と Supervised のどちらで始めるかを決めます。権限のルールはこのモードのあとに当たります。' },
+      { title: 'Approve for me を既定にする', body: 'What\'s new の「Use Approve for me by default」か、コマンドパレットの「Kiro: Approve For Me (User)...」/「Kiro: Approve For Me (Workspace)...」。この既定がどのファイルに入るかは kiro.dev に記載がないので、このアプリでは変えません。' },
+      { title: 'コメント', body: 'settings.json はコメントつきの JSON です。フォームで保存するとコメントが消えるので、残したいときは直接編集を使ってください（このアプリの決め事）。' },
+    ],
+    files: ['.vscode/settings.json', 'Windows: %APPDATA%\\Kiro\\User\\settings.json', 'macOS: ~/Library/Application Support/Kiro/User/settings.json（推定）', 'Linux: ~/.config/Kiro/User/settings.json（推定）'],
+    links: [
+      { label: '権限モード（Permission modes）', url: DOCS.ideAutopilot },
+      { label: 'Approve for me', url: DOCS.approveForMe },
+      { label: 'IDE の権限（What\'s new）', url: DOCS.idePermissions },
+      { label: 'Kiroignore（Agent Ignore Files）', url: DOCS.kiroignore },
+    ],
+    group: 'asneeded',
+    guide: {
+      impact: 'safety',
+      relevance: 'mid',
+      relatedTabs: ['approval', 'security'],
+      points: [
+        'Supervised は編集したターンのあとで止まり、Accept file changes はファイルの変更を確認なしで行います。',
+        'kiroAgent.agentAutonomy で、新しいチャットを Autopilot と Supervised のどちらで始めるかを決めます。',
+        'フォームで保存するとコメントが消えます。残したいときは直接編集を使います。',
+      ],
+      effect: '権限モードを変えると、ファイルの変更やコマンドの前に聞くかどうかが変わります。',
+      needs: ['project', 'ideUser'],
+    },
+  },
+  {
+    id: 'crew',
+    title: 'Crew',
+    heading: 'Kiro Crew の設定（config.json）',
+    lead: 'Crew の config.json と config.local.json のうち、セキュリティに関わる項目を見ます。組織の上限を決める security_policy.json（任意）も、表示と確認だけします。',
+    products: {
+      cli: { level: 'info', text: 'Crew は初めての起動で kiro-cli の導入とサインインを案内します。設定のファイルは CLI と別です。' },
+      ide: { level: 'no', text: 'IDE は Crew の設定を使いません。' },
+      web: { level: 'no', text: 'Web は Crew の設定を使いません。' },
+      crew: { level: 'yes', text: '~/.kiro/crew/config.json と config.local.json（優先）。' },
+    },
+    howItWorks: [
+      { title: '2 つのファイル', body: 'config.local.json の値が config.json より優先され、更新しても残ります。書かないキーは、そのときの既定値になります。Gateway はファイルを見張っていて、ふつうの変更は保存するとすぐ効きます。' },
+      { title: '確認の順番', body: 'ツールの呼び出しは、Owner lock → 拒否するコマンド → 組織の上限 → 守られるパスとサンドボックス → ツールの承認 → 入力の検査 → OS のサンドボックス → 出力の伏せ字 の順に確かめられます。拒否するコマンドと守られるパスは Autopilot でも越えられません。' },
+      { title: '外から変えたとき', body: 'Linux のサンドボックスつきの環境（Crew 0.13.0 以降）では、Crew の外から変えた config.json と config.local.json は、Settings → Security で Apply か Discard を選ぶまで待たされます。このアプリで保存したときも同じです。' },
+      { title: '再起動が要る項目', body: 'mcp.honour_auto_approve の変更は Gateway の再起動が必要です。' },
+      { title: '組織の上限（security_policy.json）', body: '任意のファイルです。あると、config.json と config.local.json はその上限を越えられません。ないときは上限がかからないだけで、ほかの守りは効きます。壊れていると Crew は起動を止めます。このアプリは表示と確認だけで、書き換えません。' },
+      { title: '組織の統制の 2 つの経路', body: '1 つ目は security_policy.json です（Crew 自前のファイルで、端末に置きます）。2 つ目は Enterprise Management です。公式の文書は、Kiro Crew LTS が適用すると書いています（AWS のコンソールで Publish したルールと設定を、起動時に取得して適用します）。通常版の Crew が適用するかは、公式の文書に載っていません。LTS では model_use、shell、fs_read、fs_write、mcp のほか、messaging、permission_mode、cron、network_egress など Crew 向けのルールも使えます。Kiro Crew LTS では、ルールの中身にかかわらず、エージェントは ~/.aws と ~/.ssh を読み書きできません。2 つの経路を同時に使ったときの関係は、公式の文書に載っていません。' },
+    ],
+    files: ['~/.kiro/crew/config.json', '~/.kiro/crew/config.local.json', '~/.kiro/crew/security_policy.json（任意・表示のみ）'],
+    links: [
+      { label: 'Crew の設定', url: DOCS.crewConfiguration },
+      { label: 'Crew のセキュリティ', url: DOCS.crewSecurity },
+      { label: 'サンドボックスのモード', url: DOCS.crewSandboxModes },
+      { label: 'ツールの承認', url: DOCS.crewToolApproval },
+      { label: '外から変えた設定の確認', url: DOCS.crewExternalEdits },
+      { label: 'Kiro Crew LTS', url: DOCS.crewLts },
+    ],
+    group: 'asneeded',
+    guide: {
+      impact: 'safety',
+      relevance: 'mid',
+      relatedTabs: ['security', 'mcp', 'hooks'],
+      points: [
+        'config.local.json の値が config.json より優先されます。',
+        'Gateway はファイルを見張っていて、ふつうの変更は保存するとすぐ効きます。',
+        'mcp.honour_auto_approve の変更は Gateway の再起動が必要です。',
+      ],
+      effect: '拒否するコマンドやサンドボックスの項目を変えると、Crew のツールの呼び出しを止める範囲が変わります。',
+      needs: ['crew', 'global'],
+    },
+  },
+  {
+    id: 'powers',
+    title: 'Powers',
+    heading: 'Powers（表示のみ）',
+    lead: 'Power は、MCP サーバーと説明の資料をひとまとめにしたものです。会話の言葉に合うときだけ読み込まれます。このアプリでは表示だけで、編集しません。',
+    products: {
+      cli: { level: 'yes', text: 'V3 で入れて使えます。' },
+      ide: { level: 'yes', text: '入れて使え、自分で作ることもできます。' },
+      web: { level: 'yes', text: 'Agent Config > Powers & MCP で管理します。' },
+      crew: { level: 'partial', text: 'Crew 0.13.0 以降は ~/.kiro/powers の Power を一覧に出すだけで、スキルや MCP サーバーはまだセッションに届きません。' },
+    },
+    howItWorks: [
+      { title: '読み込まれ方', body: 'すべての MCP のツールを最初から読み込む代わりに、会話の言葉から関係のある Power だけを有効にします。文脈（context）の使いすぎを防ぎます。' },
+      { title: '表示のみ', body: '入れた Power の mcp.json は、Kiro が書き込みを拒否する場所です。Power の入れ替えは Kiro の画面で行ってください（このアプリの決め事）。' },
+    ],
+    files: ['~/.kiro/powers/installed.json', '~/.kiro/powers/installed/<名前>/POWER.md', '~/.kiro/powers/installed/<名前>/mcp.json'],
+    links: [
+      { label: 'Powers', url: DOCS.powers },
+      { label: 'Power を入れる', url: DOCS.powersInstallation },
+    ],
+    group: 'reference',
+    guide: {
+      impact: 'behavior',
+      relevance: 'mid',
+      relatedTabs: ['mcp', 'skills'],
+      points: [
+        'Power は、MCP サーバーと説明の資料をひとまとめにしたものです。',
+        '会話の言葉に合うときだけ読み込まれ、文脈（context）の使いすぎを防ぎます。',
+        'このアプリでは表示だけで、編集しません。',
+      ],
+      effect: 'Power を入れると、会話に合うときだけ、その MCP サーバーと資料が読み込まれます。入れ替えは Kiro の画面で行います。',
+      needs: ['global'],
+    },
+  },
+  {
+    id: 'workflows',
+    title: 'Workflows',
+    heading: 'Workflows（表示のみ）',
+    lead: 'ワークフローは、いくつものエージェントの手順を、順番、くり返し、並行の組み合わせで裏で動かす計画（レシピ）です。このアプリでは表示と書式の検査だけで、編集しません。',
+    products: {
+      cli: { level: 'yes', text: '/settings → Features → Workflows（chat.enableWorkflows）でオンにし、/workflow run で動かします。' },
+      ide: { level: 'yes', text: 'Workspace Configuration → Workflows（kiroAgent.workflows.enabled）でオンにします。' },
+      web: { level: 'yes', text: 'クラウドのセッションで使えます。Agent Config > Workflows でレシピを上げます。' },
+      crew: { level: 'no', text: 'KiroCrew の Workflows は別の仕組みです（kiro.dev による）。' },
+    },
+    howItWorks: [
+      { title: 'オプトイン', body: 'どの製品でも、オンにするまでワークフローは始まりません。V3 では、手順を動かす前に計画を見せて承認を求めます。' },
+      { title: '優先順位', body: '同じ名前のレシピは、プロジェクト > グローバル > アカウントに上げたもの > 組み込み の順に使われます。' },
+      { title: '信頼', body: '信頼していないワークスペースのワークフローのファイルは読み込まれません。.kiro/workflows と ~/.kiro/workflows への書き込みは Kiro がいつも確認します。' },
+    ],
+    files: ['~/.kiro/workflows/*.workflow.json / .yaml', '.kiro/workflows/*.workflow.json / .yaml'],
+    links: [
+      { label: 'Workflows', url: DOCS.workflows },
+      { label: 'レシピの書き方', url: DOCS.workflowsAuthoring },
+      { label: '動かし方と管理', url: DOCS.workflowsManage },
+    ],
+    group: 'reference',
+    guide: {
+      impact: 'behavior',
+      relevance: 'mid',
+      relatedTabs: ['security', 'cli-settings', 'ide'],
+      points: [
+        'どの製品でも、オンにするまでワークフローは始まりません。',
+        '同じ名前のレシピは、プロジェクト > グローバル > アカウントに上げたもの > 組み込み の順に使われます。',
+        'このアプリでは表示と書式の検査だけで、編集しません。',
+      ],
+      effect: 'オンにすると、いくつものエージェントの手順を裏で動かせます。V3 では、動かす前に計画を見せて承認を求めます。',
+      needs: ['global', 'project'],
+    },
+  },
+  {
+    id: 'web',
+    title: 'Web',
+    heading: 'Kiro Web（説明とリンクのみ）',
+    lead: 'Kiro Web の設定はブラウザの Kiro Web の画面にあり、手元にファイルがありません。このタブは説明とリンクだけです。',
+    products: {
+      cli: { level: 'info', text: 'CLI はクラウドのセッションを作って、つなぐことができます。' },
+      ide: { level: 'info', text: 'IDE もクラウドのセッションを作って、つなぐことができます。' },
+      web: { level: 'info', text: '設定は Kiro Web の Settings と Agent Config で行います。' },
+      crew: { level: 'no', text: 'Crew は Web の設定を使いません。' },
+    },
+    howItWorks: [
+      { title: 'サンドボックス', body: 'Web のエージェントは、タスクごとに隔てられたクラウドのサンドボックスで動きます。リポジトリをそこに写して作業し、変更はプルリクエストで返します。手元のマシンでは何も動きません。Settings > Environments で設定します。' },
+      { title: 'インターネット接続', body: '3 つの段階から選びます: Connections access only（GitHub と GitLab への接続だけ。いちばん安全）、Common dependencies（よく使うパッケージの置き場も）、Open internet。自分で許す一覧も作れます。' },
+      { title: '環境変数とシークレット', body: 'タスクの間に使う環境変数と、暗号化して保管するシークレットを置けます。エージェントはコードの変更やログで秘密を外に出すことがあるので、必要なものだけを、信頼するリポジトリで使ってください。' },
+      { title: 'Approve for me', body: 'Agent Config > Tool approvals の Approve for me をオンにすると、モデルの確認が加わります。新しく始めるセッションから効き、自律（autonomous）のセッションには効きません。サンドボックスの接続、環境変数、MCP、AWS のロールは変わりません。' },
+      { title: 'Configuration Sync', body: 'Agent Config > Cloud Config で、手元の ~/.kiro の steering、agents、hooks、skills、powers、settings（mcp.json の MCP サーバー）、workflows を 1 フォルダずつ上げられます。上げた分はクラウドのセッションで使われ、選べば新しいローカルのセッションにも効きます。手元のファイルは書き換えません。' },
+      { title: 'Web が読むプロジェクトの .kiro', body: '読む: .kiro/steering、.kiro/skills、.kiro/settings/mcp.json、.kiro/agents（サブエージェントへの任せ）、.kiro/hooks。読まない: permissions.yaml と対話の承認（Web はサンドボックスで守る）。~/.kiro は読みません。' },
+    ],
+    files: [],
+    links: [
+      { label: 'Kiro Web', url: DOCS.web },
+      { label: 'サンドボックス', url: DOCS.webSandbox },
+      { label: 'インターネット接続', url: DOCS.webInternetAccess },
+      { label: '環境変数とシークレット', url: DOCS.webEnvironmentVariables },
+      { label: 'Kiro Web の Approve for me', url: DOCS.approveForMeWeb },
+      { label: 'Configuration Sync', url: DOCS.webCloudConfiguration },
+      { label: 'Web と Mobile が読む設定', url: DOCS.configurationWebMobile },
+    ],
+    group: 'reference',
+    guide: {
+      impact: 'safety',
+      relevance: 'mid',
+      relatedTabs: ['approval', 'mcp'],
+      points: [
+        'Kiro Web の設定はブラウザの Kiro Web の画面にあり、手元にファイルがありません。',
+        'Web のエージェントは、タスクごとに隔てられたクラウドのサンドボックスで動きます。',
+        'Web はプロジェクトの .kiro の一部を読みます。permissions.yaml と ~/.kiro は読みません。',
+      ],
+      effect: 'このアプリでは変えられません。Kiro Web の画面で変えると、サンドボックスの接続や承認のしかたが変わります。',
+      needs: [],
+    },
+  },
+  {
+    id: 'admin',
+    title: '管理者の設定',
+    heading: '管理者の設定（読み取り専用）',
+    lead: '組織の管理者が配る設定です。managed-settings.json と Enterprise Management の状態を、読み取り専用で表示します。',
+    products: {
+      cli: { level: 'yes', text: 'managed-settings.json を読みます。Enterprise Management は CLI 3.1.0 以降。ファイル、シェル、MCP の組織のルールは、V3 のセッションだけで効きます。' },
+      ide: { level: 'yes', text: 'CLI と同じ managed-settings.json を読みます。Enterprise Management は IDE 1.4.154 以降。' },
+      web: { level: 'partial', text: 'Enterprise Management のうち、model_use、apikey_create、web_search など Kiro のサービスが決めるルールは Web にも効きます。ファイル、シェル、MCP のクライアント側のルールが Web に効くかは、公式の文書に載っていません。managed-settings.json は端末に置くファイルなので、Web は読みません（推定）。' },
+      crew: { level: 'partial', text: 'Crew は自分の組織の上限（Governance ceiling）を持ちます。Kiro Crew LTS は、さらに Enterprise Management のルールと設定を起動時に取得して適用します。通常版の Crew が Enterprise Management を適用するかと、Crew と managed-settings.json の関係は、公式の文書に載っていません。' },
+    },
+    howItWorks: [
+      { title: 'managed-settings.json', body: '端末の OS で守られた場所（macOS は /Library/Application Support/Kiro/、Windows は C:\\ProgramData\\Kiro\\、Linux は /etc/kiro/）に、管理者が置く JSON です。IDE と CLI が同じファイルを読みます。ファイルが無い端末は、管理者のルールが置かれていないだけで、普通です。C:\\ProgramData\\Kiro\\ に pool フォルダーだけがあるときは、Kiro 自身が作る内部フォルダーで、管理者のファイルではないと思われます（用途は公式に記載なし）。WSL の Kiro は WSL の中の /etc/kiro/ を読み、Windows の ProgramData は WSL に効きません。' },
+      { title: '利用者の設定より優先', body: '管理者のルールは deny と ask だけで、allow は書けません。管理者の deny は利用者の allow があっても止め、管理者の ask は利用者の allow があっても確認を出します。allow を含むファイル、知らないフィールド、壊れた JSON は、ファイル全体が拒否され、Kiro はすべてのツールを止めます。' },
+      { title: 'Enterprise Management', body: 'AWS のコンソールで決めたルール、設定、ファイルが、Kiro のサービスから IDE、CLI、Web に届きます。ルールと設定は約 5 分ごと（クライアントを再起動すると、すぐ）に、ファイル（Steering、Skills、Powers）は次にセッションが始まるときに 1 回届きます。CLI では、ファイルは V3 のセッションにだけ届きます。V2 のセッションは、組織の設定を Kiro CLI の起動のときにだけ読みます。managed-settings.json と Enterprise Management は別の仕組みで、両方あれば両方が効き、どちらかの deny が勝ちます（公式 FAQ）。このアプリは ~/.kiro/enterprise-management の製品と状態だけを出し、プロファイルの ARN は出しません。' },
+      { title: 'Enterprise Management の強制（サービス側とクライアント側）', body: '強制のしかたは大きく 2 種類あります。サービス側（model_use、apikey_create、web_search、検索結果に対する web_fetch）は、Kiro のサービスが決めるので、どのクライアントでも守られます。サービスは、許すか拒否するかだけを決め、確認は出しません。ask の確認を出すのは、クライアント側のルールを守るクライアントです。CLI の V2 のセッションでは、ask のルールが当たる操作は、確認なしで動きます。クライアント側（mcp、fs_read、fs_write、shell、ページを取るツールに対する web_fetch）は、CLI 3.1.0 以降、IDE 1.4.154 以降、Crew LTS が守ります。CLI では、V3 のセッションだけが守ります。手元の対話なしの実行（--no-interactive）は、何も指定しなければ V2 で始まるので、守られません。V2 を止めるには、端末の managed-settings.json で cli_v2.enabled を false にします。端末の管理者権限を持つ人は、クライアント側のルールを回避できます。ローカルのサンドボックスの sandbox.* と sandbox_network も端末で守る仕組みなので、同じです。CLI 3.7.0 以降の V3 のセッション、IDE 1.6.2 以降が要ります。' },
+      { title: 'Enterprise Management を使える範囲', body: 'us-east-1 と eu-central-1 の Kiro プロファイルで使えます。新しく作ったプロファイルでは有効で、既存のプロファイルは、Kiro の Settings ページの Migrate to the new experience で移行すると有効になります。ID ソースは IAM Identity Center、Okta、Microsoft Entra ID です。~/.kiro/enterprise-management が無いことと、組織が使っていないことの関係は、公式の文書に載っていません。' },
+      { title: '組織の Steering', body: '組織から届く Steering（~/.kiro/cloud-cache/resolved/config/organization/steering/）は読み取り専用です。CLI では、V3 のセッションにだけ届きます。' },
+    ],
+    files: ['macOS: /Library/Application Support/Kiro/managed-settings.json', 'Windows: C:\\ProgramData\\Kiro\\managed-settings.json', 'Linux: /etc/kiro/managed-settings.json', '~/.kiro/enterprise-management/*/entry.json'],
+    links: [
+      { label: '管理者の権限のポリシー', url: DOCS.managedPermissions },
+      { label: 'サインインの制御', url: DOCS.managedSignIn },
+      { label: 'Enterprise Management', url: DOCS.enterpriseManagement },
+      { label: 'Enterprise Management の強制の状態', url: DOCS.emEnforcement },
+      { label: '組織の統制とハーネス（V3 と V2）', url: DOCS.cliAgentHarnessOrg },
+      { label: '範囲（administration）', url: DOCS.permissionsScopes },
+    ],
+    group: 'reference',
+    guide: {
+      impact: 'safety',
+      relevance: 'high',
+      relatedTabs: ['approval', 'steering'],
+      points: [
+        '管理者のルールは deny と ask だけで、allow は書けません。',
+        'allow を含むファイル、知らないフィールド、壊れた JSON は、ファイル全体が拒否され、Kiro はすべてのツールを止めます。',
+        'Enterprise Management は、managed-settings.json と別の仕組みです。',
+      ],
+      effect: '管理者の deny と ask は、利用者の allow があっても効きます。このアプリでは変えられません（読み取り専用）。',
+      needs: ['managed', 'global'],
+    },
+  },
+  {
+    id: 'backup',
+    title: 'バックアップと復元',
+    heading: 'バックアップと復元',
+    lead: 'このアプリが保存の前に作ったバックアップを一覧にし、元に戻します。Kiro 自身にはこの機能はありません（このアプリの決め事）。',
+    products: {
+      cli: { level: 'yes', text: '~/.kiro と .kiro の設定ファイルのバックアップ。' },
+      ide: { level: 'yes', text: '.vscode/settings.json のバックアップ（ユーザーの settings.json はダウンロード）。' },
+      web: { level: 'no', text: '手元にファイルがないので対象外です。' },
+      crew: { level: 'yes', text: '~/.kiro/crew/config.json と config.local.json のバックアップ。' },
+    },
+    howItWorks: [
+      { title: 'バックアップの名前', body: '保存の直前に、同じフォルダへ <名前>.bak-YYYYMMDD-HHMM を作ります。同じ分に 2 回目を作るときは -2 を付けます。バックアップを作れなかったときは、本体を書きません。' },
+      { title: '元に戻す', body: 'バックアップを選んで「元に戻す」を押すと、今の中身をもう一度バックアップしてから、選んだ中身で本体を書き換えます。' },
+      { title: '消さない', body: 'このアプリはファイルを消しません。要らないバックアップは自分で消してください。' },
+      { title: 'Kiro からの見え方', body: 'Kiro が .bak- の付いたファイルをどう扱うかは、kiro.dev に説明がありません。' },
+    ],
+    files: ['<設定ファイル>.bak-YYYYMMDD-HHMM'],
+    links: [
+      { label: 'ファイルの場所の一覧', url: DOCS.configurationFilePaths },
+      { label: '設定の範囲', url: DOCS.configuration },
+    ],
+    group: 'reference',
+    guide: {
+      impact: 'behavior',
+      relevance: 'high',
+      relatedTabs: ['load'],
+      points: [
+        '保存の直前に、同じフォルダへ <名前>.bak-YYYYMMDD-HHMM を作ります。',
+        '元に戻す前に、今の中身をもう一度バックアップします。',
+        'このアプリはファイルを消しません。',
+      ],
+      effect: '元に戻すと、設定ファイルの中身が選んだバックアップの時点に戻ります。',
+      needs: ['global', 'project', 'crew'],
+    },
+  },  {
+    id: 'sitemap',
+    title: 'サイトマップ',
+    light: true,
+    heading: 'サイトマップ',
+    lead: 'サイトのページと、このアプリの画面のつながりです。箱を押すと、そこへ移ります。',
+  },
+];
+
+/** 起動したときに出す画面（いまの状態）。 */
+const HOME_TAB = APP_TABS.find((t) => t.home);
+
+/** タブの ID からタブを引く（なければ null）。 */
+function findTab(id) {
+  return APP_TABS.find((t) => t.id === id) || null;
+}
+
+// ---- src/core/sitemap-tree.js ----
+// サイトマップ（画面遷移図）の形を作る（DOM なし）。要素の作り方 h を受け取るので、設定アプリ（ui/views/sitemap.js が DOM の el を渡す）と
+// サイトの about のページ（site/build.mjs が HTML の文字列を作る h を渡す）で、同じ形の図になる。
+// 図は 2 段: (a) サイトのページ（入口の下に 4 つのまとまり）、(b) 設定アプリの画面（左のメニューと、一覧から開く 13 ページ）。
+// 補足（ページの中のリンク、画面の中のボタンから移れる先）は折りたたみに入れる。
+
+
+
+
+function smTabTitle(id) {
+  const t = findTab(id);
+  return t ? t.title : id;
+}
+
+function smHereBadge(h) {
+  return h('span', { class: 'sm-here' }, 'いまここ');
+}
+
+// サイトのページの箱。今いるページは押せない箱にして「いまここ」を付ける
+function smSiteBox(ctx, page) {
+  const { h } = ctx;
+  const here = page.id === ctx.hereSite;
+  const body = [h('span', { class: 'sm-box-name' }, page.title), here ? smHereBadge(h) : null, h('span', { class: 'sm-box-lead' }, page.lead)];
+  const link = here ? null : ctx.sitePageLink(page);
+  if (!link) return h('span', { class: `sm-box sm-site-box${here ? ' is-here' : ''}`, 'data-sitemap-page': page.id, 'aria-current': here ? 'page' : null }, body);
+  return h('a', { ...link, class: 'sm-box sm-site-box', 'data-sitemap-page': page.id }, body);
+}
+
+// アプリの画面の箱（押すとその画面へ移る）
+function smTabBox(ctx, id) {
+  const { h } = ctx;
+  const here = id === ctx.hereTab;
+  const { tag, attrs } = ctx.tabLink(id);
+  return h(tag, { ...attrs, class: `sm-box sm-tab-box${here ? ' is-here' : ''}`, 'data-sitemap-tab': id, 'aria-current': here ? 'page' : null }, h('span', { class: 'sm-box-name' }, smTabTitle(id)), here ? smHereBadge(h) : null);
+}
+
+// 移れる先の小さな札（押すとその画面へ移る）
+function smTabChip(ctx, id, cls) {
+  const { tag, attrs } = ctx.tabLink(id);
+  return ctx.h(tag, { ...attrs, class: `sm-chip${cls ? ` ${cls}` : ''}`, 'data-sitemap-move': id }, smTabTitle(id));
+}
+
+function smJoin(names) {
+  return names.map((n) => `「${n}」`).join('');
+}
+
+/** 図 (a): サイトのページ。 */
+function sitemapSitePart(ctx) {
+  const { h } = ctx;
+  const top = sitePage('top');
+  const groups = SITE_MAP_GROUPS.map((g) => {
+    const row = [];
+    g.pages.forEach((id, i) => {
+      if (i > 0 && siteLinkedBothWays(g.pages[i - 1], id)) row.push(h('span', { class: 'sm-both', role: 'img', 'aria-label': 'お互いにリンクがあります' }, '⇅'));
+      row.push(smSiteBox(ctx, sitePage(id)));
+    });
+    return h('li', { class: 'sm-group' }, h('span', { class: 'sm-group-label' }, g.label), h('div', { class: 'sm-row' }, row));
+  });
+  // 帯に無いページ（サイトの使い方）は、どのページから開けるか
+  const offBand = SITE_PAGES.filter((p) => !SITE_BAND.includes(p.id)).map((p) => {
+    const from = SITE_PAGES.filter((q) => (SITE_LINKS[q.id] || []).includes(p.id)).map((q) => q.title);
+    return `「${p.title}」は、${smJoin(from)}から開きます。`;
+  });
+  return h(
+    'section',
+    { class: 'card sm-part', 'data-sm-part': 'site' },
+    h('h3', { class: 'sm-part-title' }, 'サイトのページ'),
+    ctx.siteNote ? h('p', { class: 'sm-note' }, ctx.siteNote) : null,
+    h(
+      'div',
+      { class: 'sm-site' },
+      h('div', { class: 'sm-top' }, smSiteBox(ctx, top)),
+      h('p', { class: 'sm-arrow', 'aria-hidden': 'true' }, '↓'),
+      h('ul', { class: 'sm-groups', 'aria-label': `「${top.title}」から移れるページ` }, groups),
+    ),
+    h('p', { class: 'sm-band-note' }, `どのページにも、いちばん上の帯に${smJoin(SITE_BAND.map((id) => sitePage(id).title))}「サイトマップ」のリンクがあります。`, offBand.join('')),
+    ctx.fold(
+      'sitemap:site-links',
+      'ページの中のリンク（上の帯のほか）',
+      h(
+        'dl',
+        { class: 'sm-links' },
+        SITE_PAGES.map((p) => [h('dt', null, p.title), h('dd', { 'data-sm-links': p.id }, (SITE_LINKS[p.id] || []).map((id) => sitePage(id).title).join('、'))]),
+      ),
+    ),
+  );
+}
+
+// 「設定をくわしく見る」の下に出す 13 ページ（グループごと）
+function smPagesBlock(ctx) {
+  const { h } = ctx;
+  return h(
+    'div',
+    { class: 'sm-pages', 'data-sm-pages': String(NAV_PAGES.length) },
+    h('p', { class: 'sm-pages-head' }, h('span', { class: 'sm-arrow-inline', 'aria-hidden': 'true' }, '↳ '), `「${smTabTitle('overview')}」の一覧から開く ${NAV_PAGES.length} ページ`),
+    TAB_GROUPS.map((g) => {
+      const ids = NAV_PAGES.filter((id) => findTab(id) && findTab(id).group === g.id);
+      return ids.length ? h('div', { class: 'sm-page-group' }, h('span', { class: 'sm-page-group-label' }, g.label), h('div', { class: 'sm-row' }, ids.map((id) => smTabBox(ctx, id)))) : null;
+    }),
+  );
+}
+
+// 画面の中のボタンから移れる先の並び（メニューの順。13 ページは「設定をくわしく見る」のすぐ後）
+function smMoveOrder() {
+  const out = [];
+  for (const it of NAV_ITEMS) {
+    if (!APP_MOVES[it.id]) continue;
+    out.push(it.id);
+    if (it.id === 'overview') out.push(...NAV_PAGES);
+  }
+  return out;
+}
+
+// 移れる先の札は、メニューの順（smMoveOrder と同じ）に並べる
+function smInOrder(ids) {
+  const order = smMoveOrder();
+  return [...ids].sort((x, y) => order.indexOf(x) - order.indexOf(y));
+}
+
+/** 図 (b): 設定アプリの画面。 */
+function sitemapAppPart(ctx) {
+  const { h } = ctx;
+  return h(
+    'section',
+    { class: 'card sm-part', 'data-sm-part': 'app' },
+    h('h3', { class: 'sm-part-title' }, '設定アプリの画面'),
+    ctx.hereNote ? h('p', { class: 'sm-note' }, ctx.hereNote) : null,
+    h(
+      'div',
+      { class: 'sm-menu' },
+      h('p', { class: 'sm-menu-head' }, '左のメニュー'),
+      NAV_GROUPS.map((g) =>
+        h(
+          'div',
+          { class: 'sm-menu-group', 'data-sm-group': g.id },
+          h('span', { class: 'sm-group-label' }, g.label),
+          h(
+            'div',
+            { class: 'sm-menu-items' },
+            h('div', { class: 'sm-row' }, NAV_ITEMS.filter((it) => it.group === g.id).map((it) => smTabBox(ctx, it.id))),
+            NAV_ITEMS.some((it) => it.group === g.id && it.id === 'overview') ? smPagesBlock(ctx) : null,
+          ),
+        ),
+      ),
+    ),
+    h('h4', { class: 'sm-sub-title' }, 'どの画面からも'),
+    h('ul', { class: 'sm-anywhere' }, APP_ANYWHERE.map((t) => h('li', null, t))),
+    ctx.fold(
+      'sitemap:moves',
+      '画面の中のボタンから移れる先',
+      h('p', { class: 'sm-note' }, '左が画面、右がその画面の中のボタンから移れる画面です。'),
+      h(
+        'dl',
+        { class: 'sm-moves' },
+        smMoveOrder().map((id) => [
+          h('dt', { 'data-sm-from': id }, smTabChip(ctx, id, 'sm-from')),
+          h('dd', { 'data-sm-to': id }, APP_MOVES[id].length ? smInOrder(APP_MOVES[id]).map((to) => smTabChip(ctx, to)) : h('span', { class: 'sm-none' }, 'ありません')),
+        ]),
+      ),
+    ),
+  );
+}
+
+/**
+ * 図の全体（2 段）。ctx:
+ *  h(tag, attrs, ...children): 要素を作る（attrs の null の値は付けない）
+ *  fold(key, summary, ...children): 折りたたみを作る
+ *  hereSite: 今いるサイトのページの id（設定アプリでは 'conf-app'、about では 'about'）
+ *  hereTab: 「いまここ」にするアプリの画面の id（なければ null）
+ *  sitePageLink(page): そのページへの a の属性（null なら押せない箱）
+ *  tabLink(id): アプリの画面へ移る { tag, attrs }
+ *  siteNote, hereNote: 図の上に出す一言（なければ null）
+ */
+function sitemapTree(ctx) {
+  return [sitemapSitePart(ctx), sitemapAppPart(ctx)];
 }
 
 // ---- src/core/store.js ----
@@ -13280,35 +14765,6 @@ function layoutPrecedenceLine(rule) {
 
 const LAYOUT_FILE_PATHS_LINK = DOCS.configurationFilePaths;
 
-// ---- src/data/nav.js ----
-// 左のメニューの並び（DOM なし）。メニューは 3 つのまとまりで 7 項目。名前は APP_TABS の title を使う。
-// メニューに出ない 13 ページ（NAV_PAGES）は「設定をくわしく見る」（overview）の一覧から開き、開いている間はメニューの overview を選んだ表示にする。
-
-const NAV_GROUPS = [
-  { id: 'look', label: 'まず見る' },
-  { id: 'detail', label: 'くわしく' },
-  { id: 'files', label: 'ファイル' },
-];
-
-const NAV_ITEMS = [
-  { id: 'start', group: 'look' },
-  { id: 'checks', group: 'look' },
-  { id: 'approval', group: 'look' },
-  { id: 'overview', group: 'detail' },
-  { id: 'structure', group: 'detail' },
-  { id: 'load', group: 'files' },
-  { id: 'backup', group: 'files' },
-];
-
-const NAV_PAGES = ['security', 'mcp', 'steering', 'skills', 'hooks', 'agents', 'cli-settings', 'ide', 'crew', 'powers', 'workflows', 'web', 'admin'];
-
-/** その画面を開いているときに選んだ表示にするメニューの項目の id（メニューの項目ならそのまま、13 ページなら overview、知らない id は null）。 */
-function navOwner(id) {
-  if (NAV_ITEMS.some((it) => it.id === id)) return id;
-  if (NAV_PAGES.includes(id)) return 'overview';
-  return null;
-}
-
 // ---- src/data/sample.js ----
 // 「サンプルを読み込む」のダミーのデータ。本物の設定や秘密は入っていない。
 // 秘密の代わりの文字（DUMMY-NOT-A-SECRET-000n）は、ページの HTML にそのまま残らないよう、動かすときに組み立てる。
@@ -13416,727 +14872,6 @@ function buildSampleFiles(wsHash) {
     'skills/notes/SKILL.md': '---\nname: notes\ndescription: メモを整理する（サンプル）。~/.agents/skills/ に置いたスキル。\n---\n本文。\n',
   };
   return { global, project, managed, ideUser, agentsHome };
-}
-
-// ---- src/data/tabs.js ----
-// 画面の 20 個。先頭の 4 つ（start = いまの状態、checks = 気を付ける点、structure = しくみと置き場所、load = 読み込み）は軽い枠（light: true。見出しと一言だけで、札の帯を出さない）。
-// あとの 16 個は優先度の順（まず確かめる / 必要に応じて / 参考・表示のみ）。左のメニューの並びは data/nav.js。試験の ID T-TAB-NN は昔の番号のまま。
-// 各画面: id、title（メニューと一覧に出す名前）、heading（見出し）、lead（ひとことで）、products（対応製品の表 CLI / IDE / Web / Crew）、
-// howItWorks（「この設定でどう動くか」の解説）、files（関係するファイル）、links（kiro.dev の説明ページ）、
-// home（起動したときの画面だけ true）、light（軽い枠）、needs（軽い枠の画面で、読み込みが要るもの）、group（TAB_GROUPS の id。軽い枠の 4 つにはない）、
-// guide（札の目安: impact、relevance、relatedTabs、points、effect、needs = 読み込みが要るもの。軽い枠の 4 つにはない）。
-// 解説は kiro.dev の写し（2026-11-25）に合わせ、kiro.dev にないことは「kiro.dev に説明なし」か「推定」と書く。
-// 「このアプリの決め事」と書いたものは Kiro の動きではなく、このアプリの動き。
-
-
-const PRODUCT_COLUMNS = [
-  { id: 'cli', label: 'Kiro CLI' },
-  { id: 'ide', label: 'Kiro IDE' },
-  { id: 'web', label: 'Kiro Web' },
-  { id: 'crew', label: 'Kiro Crew' },
-];
-
-// 対応の度合い
-const PRODUCT_LEVELS = {
-  yes: { label: '対応', mark: '○' },
-  partial: { label: '一部', mark: '△' },
-  no: { label: 'なし', mark: '—' },
-  info: { label: '説明のみ', mark: 'i' },
-};
-
-// ページのグループ（priority はページの優先度。作業側の目安）。軽い枠の 4 つ（start、checks、structure、load）はどのグループにも入れない
-const TAB_GROUPS = [
-  { id: 'first', label: 'まず確かめる', priority: 1 },
-  { id: 'asneeded', label: '必要に応じて', priority: 2 },
-  { id: 'reference', label: '参考・表示のみ', priority: 3 },
-];
-
-const APP_TABS = [
-  {
-    id: 'start',
-    title: 'いまの状態',
-    home: true,
-    light: true,
-    heading: 'いまの状態',
-    lead: '行を押すと説明が出ます。',
-    // ひとことは読み込んだ後だけ出す（読み込む前は押す行が無い）
-    leadAfterLoad: true,
-  },
-  {
-    id: 'checks',
-    title: '気を付ける点',
-    light: true,
-    heading: '気を付ける点',
-    lead: '行を押すと、説明と「〜 を開く」が出ます。',
-    needs: ['global', 'project', 'crew', 'managed', 'ideUser'],
-  },
-  {
-    id: 'structure',
-    title: 'しくみと置き場所',
-    light: true,
-    heading: 'しくみと置き場所',
-    lead: '設定ファイルの置き場所と、重なったときの勝ち方です。',
-  },
-  {
-    id: 'load',
-    title: '読み込み',
-    light: true,
-    heading: '読み込み',
-    lead: '読み込むフォルダとファイルを選びます。グローバルから始めます。',
-    products: {
-      cli: { level: 'yes', text: '~/.kiro（グローバル）と、プロジェクトの .kiro を読みます。' },
-      ide: { level: 'yes', text: 'CLI と同じ ~/.kiro と .kiro に加え、.vscode/settings.json と、選んだユーザーの settings.json を読みます。' },
-      web: { level: 'info', text: 'Web の設定は手元にファイルがないので、説明とリンクだけを出します。' },
-      crew: { level: 'yes', text: '~/.kiro/crew の config.json と config.local.json を読みます（.env、.vault、.local_secret は開きません）。' },
-    },
-    howItWorks: [
-      { title: '選ぶフォルダ', body: 'グローバルは ~/.kiro（Windows は %USERPROFILE%\\.kiro）、ローカルはプロジェクトのフォルダ（中に .kiro がある所）を選びます。プロジェクトの絶対パスを入れると、ワークスペースの権限ファイル（~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml）を見つけられます。' },
-      { title: 'KIRO_HOME', body: '環境変数 KIRO_HOME に絶対パスを入れて Kiro を動かしていると、~/.kiro の代わりにそのフォルダが使われます（V3）。その場合は、そのフォルダをグローバルとして選んでください。' },
-      { title: '1 ファイルだけ読む欄', body: '管理者の設定（managed-settings.json）と IDE のユーザー設定（settings.json）は、ブラウザが入っているフォルダを開かせないため、ファイルを 1 つ選んで読み取り専用で表示します（このアプリの決め事）。' },
-      { title: 'ブラウザ', body: 'Chrome と Edge はフォルダを読み書きできます。Safari などフォルダの読み書きができないブラウザでは読み取り専用になり、保存は「新しいファイル」と「バックアップ」の 2 つのダウンロードになります。Windows の Edge から WSL のホームのドットフォルダ（~/.kiro）は開けないので、WSL の Chrome で開いてください（このアプリの決め事）。' },
-      { title: '保存のしかた', body: '保存の前に、読み込んだときから中身が変わっていないかを確かめ、差分を見せ、同じフォルダに <名前>.bak-YYYYMMDD-HHMM のバックアップを作ってから書きます。ファイルを消すことはありません（このアプリの決め事）。' },
-    ],
-    files: ['~/.kiro/', '<プロジェクト>/.kiro/', '<プロジェクト>/.vscode/settings.json', '~/.kiro/crew/config.json'],
-    links: [
-      { label: '設定の範囲（Configuration scopes）', url: DOCS.configuration },
-      { label: '環境変数（KIRO_HOME など）', url: DOCS.cliSettingsEnv },
-      { label: 'Kiro のしくみ（How Kiro works）', url: DOCS.howKiroWorks },
-    ],
-  },
-  {
-    id: 'overview',
-    title: '設定をくわしく見る',
-    heading: '設定をくわしく見る',
-    lead: '設定の種類ごとのページです。下の一覧から開きます。',
-    products: {
-      cli: { level: 'yes', text: 'グローバル（~/.kiro）、プロジェクト（.kiro）、エージェントの 3 つの範囲があります。' },
-      ide: { level: 'yes', text: 'CLI と同じ 3 つの範囲を使います（同じエージェントの仕組みを共有）。' },
-      web: { level: 'partial', text: 'リポジトリのプロジェクトの .kiro だけを読みます。~/.kiro は読みません。' },
-      crew: { level: 'partial', text: 'Crew は ~/.kiro/crew に自分の設定を持ちます。' },
-    },
-    howItWorks: [
-      { title: '3 つの範囲', body: 'グローバル（~/.kiro/）はすべてのプロジェクトに、プロジェクト（<プロジェクト>/.kiro/）はそのワークスペースに、エージェント（agents の定義の中）はそのエージェントに効きます。近い範囲の設定が優先されます。' },
-      { title: '重なったときの勝ち方', body: 'MCP サーバーはエージェント > プロジェクト > グローバル。権限は範囲に関係なく deny が勝つ（deny > ask > allow）。サンドボックスはグローバルで有効なら、それが下限で、プロジェクトは強めることはできても弱められない。カスタムエージェントは同じ名前ならプロジェクトが勝つ。Steering、Skills、Hooks はすべての範囲を合わせて使う。Workflows はプロジェクト > グローバル > アカウントのレシピ > 組み込み。' },
-      { title: 'ひとつの仕組み', body: 'IDE、CLI、Web は同じエージェントの仕組み（unified agent harness）を使うので、permissions.yaml や Steering は製品が違っても同じように効きます。CLI ではこの仕組みを V3 と呼びます。' },
-    ],
-    files: ['~/.kiro/', '<プロジェクト>/.kiro/'],
-    links: [
-      { label: '設定の範囲と優先順位', url: DOCS.configurationConflicts },
-      { label: 'ファイルの場所の一覧', url: DOCS.configurationFilePaths },
-      { label: 'Kiro のしくみ', url: DOCS.howKiroWorks },
-    ],
-    group: 'first',
-    guide: {
-      impact: 'safety',
-      relevance: 'high',
-      relatedTabs: ['approval', 'mcp', 'security'],
-      points: [
-        'グローバル、プロジェクト、エージェントの 3 つの範囲があり、近い範囲の設定が優先されます。',
-        '権限は範囲に関係なく deny が勝ちます（deny > ask > allow）。',
-        'IDE、CLI、Web は同じエージェントの仕組みを使うので、permissions.yaml や Steering は製品が違っても同じように効きます。',
-      ],
-      effect: '範囲ごとの設定は重ねて効きます。権限は deny が勝ち、MCP サーバーはエージェント > プロジェクト > グローバルの順に勝ちます。',
-      needs: ['global', 'project', 'crew', 'managed', 'ideUser'],
-    },
-  },
-  {
-    id: 'approval',
-    title: '承認を減らす',
-    heading: '承認を減らす: Approve for me と権限のルール',
-    lead: '毎回の確認を減らすには、権限のルール（permissions.yaml）で決まった操作を allow にし、残りを Approve for me に任せ、危ない操作は deny と ask で止めます。',
-    products: {
-      cli: { level: 'yes', text: 'CLI 2.36 以降の対話の V3 セッション: /permissions → Policies → approve for me。ワークスペースの permissions.yaml に policies: [approve-for-me] が入ります。' },
-      ide: { level: 'yes', text: 'チャットの入力欄の権限モードで Approve for me を選びます。新しいチャットの既定は What\'s new かコマンドパレットで決めます。' },
-      web: { level: 'yes', text: 'Agent Config > Tool approvals の Approve for me のスイッチ。新しく始めるセッションから効き、自律（autonomous）のセッションには効きません。' },
-      crew: { level: 'partial', text: 'Crew は自分の承認の仕組み（Automatic / Interactive / Autopilot）を持ちます。Approve for me との関係は kiro.dev に説明なし。' },
-    },
-    howItWorks: [
-      { title: 'Approve for me のしくみ', body: 'ルールで決まらない操作だけを、判定役のモデル（trust classifier）が判断します。安全なら承認、危険なら止め、迷えば聞きます。承認した操作には「Approved for you」と出ます。中身は permissions.yaml の policies: [approve-for-me] で、効果の強さはいちばん弱い evaluate です。' },
-      { title: 'ルールが先に効く', body: '効果の強さは deny > ask > allow > evaluate。範囲（管理者、ユーザー、ワークスペース、エージェント、セッション）の間に優先はなく、当たったルールのうちいちばん厳しいものが勝ちます。だから deny や ask のルールは Approve for me でも越えられません。どれにも当たらない操作はふだん ask です。' },
-      { title: 'プリセットが足す allow', body: 'approve-for-me のプリセットは、ワークスペースの中の読み書き（edit-workspace）と読み取りだけのシェルのコマンド（read-only-shell）を allow にし、残りのすべてに evaluate を足します。判定役が使えないときは何も足さず、Kiro は聞き続けます。' },
-      { title: '効かない場面', body: 'ワークスペースの外のファイル操作は Approve for me の判定に回らず、ふだんの確認が出ます。Kiro の固定の ask（.git/** などへの書き込み）は残ります。対話のない実行（--no-interactive）は、ハーネスを指定しないと V2 で動きます。V2 は permissions.yaml を使わないので、ここのルールも Approve for me も効きません。--v3 を付けた対話のない実行では、ask は拒否になります。' },
-      { title: 'trust-all との違い', body: 'CLI の --trust-all-tools と /tools trust-all は、deny されていないすべてのツールの操作を信頼します。Approve for me は、モデルの判断で止めたり聞いたりすることがあります。' },
-      { title: 'オンとオフ（CLI）', body: 'オン: /permissions → Policies → approve for me（ワークスペースのファイルに入る）。オフ: /permissions → Policies → ask for approval（ワークスペースのファイルから消える）。ユーザーの ~/.kiro/settings/permissions.yaml に入れたプリセットは、手で消す必要があります。確かめるには Policies で approve for me に [active] が付いているかを見ます。' },
-      { title: 'Web の Approve for me', body: 'Web は、ふだんクラウドのサンドボックスの中のすべての操作を承認します。Agent Config > Tool approvals で Approve for me をオンにすると、モデルの確認が加わります。設定はセッションを作るときに読まれるので、新しく始めるセッションから効き、動いているセッションは変わりません。GitHub のコメントや予定のタスクから始まる自律（autonomous）のセッションには効きません。' },
-      { title: 'このアプリの 3 段階の提案', body: '「控えめ」は読むだけを allow、「中」はそれに加えてワークスペースの中の編集と開発のコマンドを allow、「強」は中に Approve for me を足します。シェルのコマンドは、形が決まったもの（git status、npm test のように引数まで決まった文）だけを allow にし、ワイルドカードの allow は使いません。ほかのシェルのコマンドは、控えめと中では確認、強ではモデルの判断です。どの段階にも、sudo、強制の push、根こそぎの削除、秘密のファイルの読み書き、Kiro が守る場所（.kiro/settings、.git/hooks など）への書き込みを deny、削除・デプロイ・push・AWS の書き込み・パッケージのインストールを ask にするルールを入れます。「中」では、動かすコマンドを決めるファイル（package.json、.npmrc、build.rs、conftest.py、.husky など）を書く前に確認します。サンドボックス（sandbox.json の enabled: true）を有効にすると、その deny はシェルのコマンドにも効くように作られています（kiro.dev。細かい効き方は書かれていないので、承認タブの手順で確かめます）。差分を見てから、外したい行を外して適用します（このアプリの決め事）。' },
-    ],
-    files: ['~/.kiro/settings/permissions.yaml（ユーザー）', '~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml（ワークスペース）', '<エージェント>.json の permissions（エージェント）'],
-    links: [
-      { label: 'Approve for me', url: DOCS.approveForMe },
-      { label: 'Kiro Web の Approve for me', url: DOCS.approveForMeWeb },
-      { label: '安全と信頼（Security and trust）', url: DOCS.approveForMeSecurity },
-      { label: 'プリセットの一覧', url: DOCS.permissionsAvailablePresets },
-      { label: '範囲（Scopes）', url: DOCS.permissionsScopes },
-      { label: 'IDE の権限モード', url: DOCS.ideAutopilot },
-      { label: 'Crew のツールの承認', url: DOCS.crewToolApproval },
-      { label: '対話のない実行（CI と headless）', url: DOCS.permissionsHeadless },
-      { label: 'V3 と V2 のハーネス', url: DOCS.cliAgentHarness },
-    ],
-    group: 'first',
-    guide: {
-      impact: 'safety',
-      relevance: 'high',
-      relatedTabs: ['security', 'ide', 'web', 'admin'],
-      points: [
-        '確認を減らすなら、承認タブの「やりたいことから選ぶ（逆引き）」で項目を選び、差分を見てから適用します。',
-        '効果の強さは deny > ask > allow > evaluate。deny と ask のルールは Approve for me でも越えられません。',
-        '対話のない実行（--no-interactive）は、ハーネスを指定しないと V2 で動き、ここのルールも Approve for me も効きません。',
-      ],
-      effect: 'allow を増やすと確認が減ります。deny と ask を外すと、危ない操作が止まらなくなります。',
-      needs: ['global'],
-    },
-  },
-  {
-    id: 'security',
-    title: 'セキュリティ',
-    heading: 'セキュリティ: サンドボックス、.kiroignore、ワークスペースの信頼',
-    lead: 'コマンドの届く範囲（サンドボックス）、エージェントに読ませないファイル（.kiroignore）、信頼していないプロジェクトの扱い、確認を飛ばす設定をまとめて見ます。',
-    products: {
-      cli: { level: 'yes', text: 'サンドボックスは CLI 2.31 以降のローカルの V3 セッション。.kiroignore は V3。ワークスペースの信頼の画面は CLI 2.33 以降。' },
-      ide: { level: 'yes', text: 'サンドボックスは IDE 1.3 以降。.kiroignore は Agent Ignore Files（kiroAgent.agentIgnoreFiles）に .kiroignore を入れると効きます。' },
-      web: { level: 'partial', text: 'Web はクラウドのサンドボックスで動きます。ローカルのサンドボックスと .kiroignore は使いません。' },
-      crew: { level: 'yes', text: 'Crew は自分の OS サンドボックス（agent.sandbox）と、拒否するコマンドの一覧を持ちます。' },
-    },
-    howItWorks: [
-      { title: 'ローカルのサンドボックス（sandbox.json）', body: 'エージェントが動かすシェルのコマンドと、その子プロセスを OS の囲いに入れ、届く範囲と通信を絞ります。エージェント本体、組み込みのファイルのツール、リモートの MCP サーバーは囲いの外です。既定はオフです。囲いは完全な隔離の保証ではないので、deny のルールは残してください。' },
-      { title: '動く条件', body: 'macOS は追加なし（sandbox-exec の Seatbelt）。Linux は bwrap（Bubblewrap）を入れ、PATH に通します。Kiro は入れません。Windows は COMMON_DEPENDENCIES と DEFAULT_ALLOWED の前に 1 回だけ管理者の準備が要ります（CLI は /sandbox setup）。' },
-      { title: 'サンドボックスと permissions.yaml', body: 'sandbox.json に書けるキーは enabled、networkAccess、fsMode、mcpSandboxing の 4 つです。fsMode（allow か block。既定は allow）は、Kiro CLI 3.7 以降のローカルの V3 のセッションで、権限のルールが当たらないパスの扱いを決めます。allow では、囲いの中のコマンドは、守られた場所と deny のルールが閉じた所を除いて読み書きできます。block では、Kiro を始めたフォルダ、道具のフォルダ、Git の設定、囲いの書き込み用のフォルダ、allow のルールが名指ししたパスだけを読めます。書けるのは、書き込み用のフォルダと、allow のルールが名指ししたパスだけです。IDE が、囲いの中のコマンドに fsMode をいつから当てるかは、kiro.dev に書かれていません。IDE について kiro.dev が fsMode に触れるのは、囲いに入れた stdio の MCP サーバーの文だけです（Kiro IDE 1.7.2 以降と Kiro CLI 3.10.0 以降、macOS と Linux、fsMode が block のとき）。kiro.dev は、permissions.yaml の fs_read と fs_write のルールが、囲いの中のコマンドの見える場所と書ける場所も形づくる（shape）と書いています。そのため、fs_read と fs_write の deny（秘密のファイルなど）は、サンドボックスが有効なときだけ、シェルのコマンドにも効くように作られています。パターンごとの細かい効き方は書かれていないので、承認タブの「kiro.dev に書かれていないこと」の手順で確かめてください。ルールがなくても、~/.ssh や ~/.aws/credentials などの資格情報は、囲いの中のコマンドから読めないように守られます（広い fs_read の allow を入れると、この守りが外れます）。' },
-      { title: 'グローバルとプロジェクト', body: 'グローバルで有効にしたサンドボックスが下限です。プロジェクトはオンにしたり強めたりできますが、弱めることはできません。組織が Enterprise Management で sandbox.required などを決めている場合は、それが利用者の設定より優先されます（CLI 3.7.0 以降の V3 のセッション、IDE 1.6.2 以降）。' },
-      { title: '.kiroignore', body: 'gitignore と同じ書き方で、エージェントに読ませないファイルを決めます。プロジェクトの .kiroignore と、グローバルの ~/.kiro/settings/kiroignore があります。CLI V3 では、当たるファイルを直接読めなくし、検索の結果からも外します。IDE は kiroAgent.agentIgnoreFiles に .kiroignore を入れないと効きません。Web はまだ使えません。' },
-      { title: 'ワークスペースの信頼', body: '信頼するまで、Kiro はそのワークスペースのカスタムエージェント、Steering、MCP サーバー、Skills、Workflows を読み込みません。シェルのコマンドと MCP のツールは、allow のルールがあっても毎回聞きます（deny は止めたまま）。信頼すると ~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml に workspaceTrusted が入ります。' },
-      { title: 'Kiro の固定のルール', body: 'いつも拒否: ~/.kiro/settings/、.kiro/settings/、~/.kiro/workspace-roots/、どこの .kiroignore、入れた Power の mcp.json、Kiro の状態の場所への書き込み。いつも確認: .git/**、.vscode/**、**/*.code-workspace、.kiro と ~/.kiro の agents、hooks、workflows、powers への書き込み。どの範囲の allow でも外せません。' },
-      { title: '確認を飛ばす設定', body: 'MCP の autoApprove: ["*"]、CLI の chat.disableTrustAllConfirmation: true、Crew の mcp.honour_auto_approve: true などは、確認の画面を飛ばします。このタブの一覧で、どこに入っているかを確かめられます。' },
-    ],
-    files: ['~/.kiro/settings/sandbox.json', '.kiro/settings/sandbox.json', '.kiroignore', '~/.kiro/settings/kiroignore', '~/.kiro/workspace-roots/<ハッシュ>/permissions.yaml'],
-    links: [
-      { label: 'ローカルのサンドボックス', url: DOCS.sandbox },
-      { label: '動く条件（Platform requirements）', url: DOCS.sandboxPlatforms },
-      { label: '組織が決めるサンドボックス（Enterprise Management）', url: DOCS.emSandbox },
-      { label: 'Kiroignore', url: DOCS.kiroignore },
-      { label: 'ワークスペースの信頼', url: DOCS.permissionsWorkspaceTrust },
-      { label: '既定の動きと固定のルール', url: DOCS.permissionsDefault },
-    ],
-    group: 'first',
-    guide: {
-      impact: 'safety',
-      relevance: 'high',
-      relatedTabs: ['approval', 'mcp', 'crew'],
-      points: [
-        'サンドボックスは、エージェントが動かすシェルのコマンドを OS の囲いに入れ、届く範囲と通信を絞ります（既定はオフ）。',
-        '.kiroignore に当たるファイルは、エージェントに読ませません。',
-        'MCP の autoApprove: ["*"] などは、確認の画面を飛ばします。',
-      ],
-      effect: 'サンドボックスや .kiroignore を外すと、コマンドとエージェントの届く範囲が広がります。',
-      needs: ['global', 'project'],
-    },
-  },
-  {
-    id: 'mcp',
-    title: 'MCP サーバー',
-    heading: 'MCP サーバー: 外の道具をつなぐ',
-    lead: 'MCP サーバーは、エージェントが使える道具（ツール）を足します。mcp.json にサーバーごとの起動のしかたか URL を書きます。',
-    products: {
-      cli: { level: 'yes', text: 'ローカル（command）とリモート（url）のサーバー、リモートの OAuth のサインイン。' },
-      ide: { level: 'yes', text: 'CLI と同じ mcp.json を使います。' },
-      web: { level: 'partial', text: 'プロジェクトの .kiro/settings/mcp.json と、Web の設定で足すサンドボックスの MCP。OAuth は Powers だけ。' },
-      crew: { level: 'partial', text: 'Customize → MCP Servers で管理します。Discover & Sync で MCP の設定ファイルを探して取り込みます。' },
-    },
-    howItWorks: [
-      { title: 'ローカルとリモート', body: 'command を書くと手元でプロセスを起動し（ローカル）、url を書くと HTTP でつなぎます（リモート）。どちらもないサーバーは使えません。リモートの URL は https にします（localhost は除く）。' },
-      { title: '優先順位', body: '同じ名前のサーバーがいくつもあるときは、エージェントの mcpServers > プロジェクトの .kiro/settings/mcp.json > グローバルの ~/.kiro/settings/mcp.json の順に、上のものが使われます。' },
-      { title: '止める、確認を飛ばす', body: 'disabled: true でサーバーを止め、disabledTools でツールを止めます。autoApprove に入れたツールは確認なしで動きます。["*"] はすべてのツールを確認なしにするので注意してください。' },
-      { title: 'Powers の MCP', body: '入れた Power の mcp.json（~/.kiro/powers/installed/<名前>/mcp.json）は、Kiro が書き込みを拒否する場所です。このアプリでも表示だけにします。' },
-      { title: '秘密の値', body: 'env と headers の値は伏せて表示します（このアプリの決め事）。Web の Configuration Sync で mcp.json を上げると env の値もそのまま上がるので、秘密はサンドボックスの環境変数とシークレットに置くよう kiro.dev は勧めています。' },
-    ],
-    files: ['~/.kiro/settings/mcp.json', '.kiro/settings/mcp.json', '<エージェント>.json の mcpServers'],
-    links: [
-      { label: 'MCP の設定', url: DOCS.mcpConfiguration },
-      { label: '読み込みの優先順位', url: DOCS.mcpLoadingPriority },
-      { label: 'サーバーとツールを止める', url: DOCS.mcpDisabling },
-      { label: 'MCP の安全', url: DOCS.mcpSecurity },
-      { label: 'Crew の MCP', url: DOCS.crewMcp },
-    ],
-    group: 'first',
-    guide: {
-      impact: 'safety',
-      relevance: 'high',
-      relatedTabs: ['security', 'agents', 'powers'],
-      points: [
-        'command を書くと手元でプロセスを起動し、url を書くと HTTP でつなぎます。',
-        '同じ名前のサーバーは、エージェント > プロジェクト > グローバルの順に上のものが使われます。',
-        'autoApprove: ["*"] は、すべてのツールを確認なしにします。',
-      ],
-      effect: 'サーバーを足すと、エージェントが使える道具が増えます。autoApprove に入れたツールは確認なしで動きます。',
-      needs: ['global', 'project'],
-    },
-  },
-  {
-    id: 'steering',
-    title: 'Steering',
-    heading: 'Steering: エージェントへの決まりごと',
-    lead: 'Steering は、プロジェクトの決まりや方針を書いた Markdown です。いつ読み込むかを front matter の inclusion で決めます。',
-    products: {
-      cli: { level: 'yes', text: 'グローバルとワークスペースの Steering。inclusion は V3 ですべて、V1 / V2 は一部。' },
-      ide: { level: 'yes', text: 'グローバルとワークスペースの Steering と、基本のファイルを画面から作る機能。' },
-      web: { level: 'partial', text: 'リポジトリの .kiro/steering/ だけを読みます（~/.kiro/steering は読まない）。' },
-      crew: { level: 'partial', text: 'ワークスペースの .kiro/steering/*.md を、そのフォルダで始まるセッションがすべて受け継ぎます。' },
-    },
-    howItWorks: [
-      { title: 'inclusion の 4 つ', body: 'always（既定。front matter がないときも同じ）は、いつも読み込みます。fileMatch は fileMatchPattern（文字列か配列）に当たるファイルを扱うときだけ読み込みます。manual は、チャットで #ファイル名 と書いたときだけ読み込み、スラッシュコマンドにもなります。auto は、description が頼みごとに合うと自動で読み込みます。' },
-      { title: 'front matter は先頭に', body: 'inclusion の front matter（--- で囲んだ YAML）は、ファイルのいちばん最初に置きます。前に空行があると効きません。' },
-      { title: '出どころ', body: 'グローバル（~/.kiro/steering/）はすべてのプロジェクトに、ワークスペース（.kiro/steering/）はそのプロジェクトに効き、すべて合わせて使います。組織から届く Steering（~/.kiro/cloud-cache/resolved/config/organization/steering/）は読み取り専用です。CLI では、V3 のセッションにだけ届きます。' },
-      { title: 'AGENTS.md', body: 'AGENTS.md は inclusion を持たず、いつも読み込まれます。' },
-    ],
-    files: ['~/.kiro/steering/*.md', '.kiro/steering/*.md', 'AGENTS.md'],
-    links: [
-      { label: 'Steering', url: DOCS.steering },
-      { label: 'inclusion のモード', url: DOCS.steeringInclusion },
-      { label: 'AGENTS.md', url: DOCS.steeringAgentsMd },
-      { label: 'Crew の Steering', url: DOCS.crewSteering },
-    ],
-    group: 'asneeded',
-    guide: {
-      impact: 'behavior',
-      relevance: 'high',
-      relatedTabs: ['agents', 'skills', 'web'],
-      points: [
-        'いつ読み込むかを front matter の inclusion で決めます（always / fileMatch / manual / auto）。',
-        'front matter はファイルのいちばん最初に置きます。前に空行があると効きません。',
-        'グローバルとワークスペースの Steering は、すべて合わせて使います。',
-      ],
-      effect: '書いた決まりや方針をエージェントが読むので、作業のしかたが変わります。',
-      needs: ['global', 'project'],
-    },
-  },
-  {
-    id: 'skills',
-    title: 'Skills',
-    heading: 'Skills: 必要なときに読み込む手順書',
-    lead: 'スキルは SKILL.md を持つフォルダです。ふだんは名前と説明だけを読み、頼みごとが説明に合うと中身を読み込みます。',
-    products: {
-      cli: { level: 'yes', text: 'グローバル（~/.kiro/skills/）とワークスペース（.kiro/skills/）のスキル。Kiro CLI 3.7.1 以降は、~/.agents/skills/ と .agents/skills/ も読みます。' },
-      ide: { level: 'yes', text: '~/.kiro/skills/ と .kiro/skills/ のスキル。.agents/skills/ を読むかは、kiro.dev に書かれていません。' },
-      web: { level: 'partial', text: 'リポジトリの .kiro/skills/ だけを読みます。.agents/skills/ を読むかは、kiro.dev に書かれていません。' },
-      crew: { level: 'partial', text: 'Crew は ~/.kiro/crew/skills/ に自分のスキルを持ちます（Always-on / On-demand / Triggered）。' },
-    },
-    howItWorks: [
-      { title: '3 つの段階', body: '起動のときは各スキルの name と description だけを読みます（Discovery）。頼みごとが description に合うと、手順の全文を読みます（Activation）。手順に沿って、必要なときだけスクリプトや参考のファイルを読みます（Execution）。' },
-      { title: 'SKILL.md の front matter', body: 'name と description を front matter に書きます。front matter のない SKILL.md や、SKILL.md のないフォルダは、スキルとして読み込まれません。スラッシュコマンドはフォルダ名で呼ぶので、name はフォルダ名と同じにします。' },
-      { title: '置き場所と、同じ名前のとき', body: 'Kiro CLI 3.7.1 以降は、.kiro/skills/ のほかに、ワークスペースの .agents/skills/ と、ホームの ~/.agents/skills/ も読みます。同じ範囲の中に同じ名前のスキルがあると、.kiro/skills/ のものが勝ちます。範囲の間では、ワークスペースのスキルがグローバルのスキルに勝ちます。' },
-    ],
-    files: ['~/.kiro/skills/<名前>/SKILL.md', '.kiro/skills/<名前>/SKILL.md', '.agents/skills/<名前>/SKILL.md（Kiro CLI 3.7.1 以降）', '~/.agents/skills/<名前>/SKILL.md（Kiro CLI 3.7.1 以降）'],
-    links: [
-      { label: 'Agent Skills', url: DOCS.skills },
-      { label: 'スキルの置き場所と、同じ名前のとき（Skill scope）', url: DOCS.skillsScope },
-      { label: 'SKILL.md の形', url: DOCS.skillsFormat },
-      { label: 'Crew の Skills', url: DOCS.crewSkills },
-    ],
-    group: 'asneeded',
-    guide: {
-      impact: 'behavior',
-      relevance: 'high',
-      relatedTabs: ['steering', 'powers'],
-      points: [
-        'スキルは SKILL.md を持つフォルダです。',
-        'ふだんは name と description だけを読み、頼みごとが説明に合うと中身を読み込みます。',
-        'front matter のない SKILL.md は読み込まれません。name はフォルダ名と同じにします。',
-      ],
-      effect: '頼みごとが description に合うと、エージェントがそのスキルの手順を読み込んで使います。',
-      needs: ['global', 'project', 'agentsHome'],
-    },
-  },
-  {
-    id: 'hooks',
-    title: 'Hooks',
-    heading: 'Hooks: きっかけで動く処理',
-    lead: 'フックは、決まったきっかけ（trigger）でコマンドを動かすか、エージェントに指示を入れる仕組みです。',
-    products: {
-      cli: { level: 'yes', text: 'ワークスペースの .kiro/hooks/ に加え、V3 はグローバルの ~/.kiro/hooks/ も読みます。' },
-      ide: { level: 'yes', text: 'ワークスペースの .kiro/hooks/。' },
-      web: { level: 'partial', text: 'リポジトリの .kiro/hooks/ を読みます。' },
-      crew: { level: 'partial', text: 'Crew は ~/.kiro/crew/hooks.json を持ち、0.12.0 以降は ~/.kiro/hooks のスクリプトも Kiro Agent のターンで動かします。' },
-    },
-    howItWorks: [
-      { title: '形', body: '1 つのファイルに version（今は "v1"）と hooks の配列を書きます。各フックに name、trigger（きっかけ）、action（type が command ならシェルのコマンド、agent なら入れる指示の prompt）を書きます。matcher で、どのイベントで動くかを絞れます。' },
-      { title: '動き', body: 'command はプロジェクトのフォルダでシェルのコマンドを動かし、セッションの情報を JSON で標準入力に受け取ります。既定の制限時間は 60 秒（0 で無し）。enabled: false にすると、消さずに止められます。' },
-      { title: '注意', body: 'フックはコマンドを動かします。CLI 2.33 以降の対話の V3 セッションは、フォルダを信頼するまでそのフォルダのフックを読み込みません。.kiro/hooks と ~/.kiro/hooks への書き込みは、Kiro がいつも確認します。' },
-    ],
-    files: ['~/.kiro/hooks/*.json', '.kiro/hooks/*.json'],
-    links: [
-      { label: 'Hooks', url: DOCS.hooks },
-      { label: 'フックのファイルの形', url: DOCS.hooksSchema },
-      { label: 'きっかけの種類', url: DOCS.hooksTypes },
-      { label: 'Crew の Hooks', url: DOCS.crewHooks },
-    ],
-    group: 'asneeded',
-    guide: {
-      impact: 'safety',
-      relevance: 'mid',
-      relatedTabs: ['security', 'crew'],
-      points: [
-        '1 つのファイルに version と hooks の配列を書きます。',
-        'command は、プロジェクトのフォルダでシェルのコマンドを動かします（既定の制限時間は 60 秒）。',
-        'enabled: false にすると、消さずに止められます。',
-      ],
-      effect: 'きっかけが起きるたびに、決めたシェルのコマンドが動くか、エージェントに指示が入ります。',
-      needs: ['global', 'project'],
-    },
-  },
-  {
-    id: 'agents',
-    title: 'カスタムエージェント',
-    heading: 'カスタムエージェント: 道具と権限をまとめた設定',
-    lead: 'カスタムエージェントは、使うツール、MCP サーバー、権限のルール、読ませる資料をまとめた設定です。JSON か、front matter つきの Markdown で書きます。',
-    products: {
-      cli: { level: 'yes', text: 'グローバル（~/.kiro/agents/）とプロジェクト（.kiro/agents/）。画面から切り替えられます。' },
-      ide: { level: 'yes', text: 'CLI と同じ。' },
-      web: { level: 'partial', text: 'リポジトリの .kiro/agents/ を読みます（サブエージェントへの任せ）。切り替えの画面はありません。' },
-      crew: { level: 'partial', text: 'Crew の Customize → Agents で管理します。~/.kiro/agents/ に置いたものも使えます。' },
-    },
-    howItWorks: [
-      { title: '権限の範囲', body: 'permissions の欄に書いたルールは「エージェント」の範囲として、ユーザーやワークスペースのルールと一緒に判定されます（いちばん厳しいものが勝つ）。' },
-      { title: 'MCP', body: 'mcpServers の欄のサーバーは、同じ名前ならプロジェクトやグローバルの mcp.json より優先されます。includeMcpJson で mcp.json のサーバーも使えます。' },
-      { title: '同じ名前', body: 'プロジェクトとグローバルに同じ名前のエージェントがあると、プロジェクトのものが使われます（警告が出ます）。' },
-      { title: '読み込まれないとき', body: '信頼していないワークスペースの .kiro/agents/ は読み込まれません。壊れたファイルは、そのファイルだけがエラーになります。' },
-    ],
-    files: ['~/.kiro/agents/*.json / *.md', '.kiro/agents/*.json / *.md'],
-    links: [
-      { label: 'カスタムエージェント', url: DOCS.customAgents },
-      { label: '設定のリファレンス', url: DOCS.customAgentsReference },
-      { label: 'permissions の欄', url: DOCS.customAgentsPermissions },
-      { label: 'Crew のエージェント', url: DOCS.crewAgents },
-    ],
-    group: 'asneeded',
-    guide: {
-      impact: 'safety',
-      relevance: 'high',
-      relatedTabs: ['approval', 'mcp'],
-      points: [
-        '使うツール、MCP サーバー、権限のルール、読ませる資料をまとめた設定です。',
-        'permissions の欄のルールは、ユーザーやワークスペースのルールと一緒に判定されます（いちばん厳しいものが勝つ）。',
-        'プロジェクトとグローバルに同じ名前があると、プロジェクトのものが使われます。',
-      ],
-      effect: 'permissions の欄のルールはほかの範囲のルールと一緒に判定され、mcpServers の欄のサーバーは同じ名前なら mcp.json より優先されます。',
-      needs: ['global', 'project'],
-    },
-  },
-  {
-    id: 'cli-settings',
-    title: 'CLI の設定（/settings）',
-    heading: 'Kiro CLI の設定（/settings と cli.json）',
-    lead: 'Kiro CLI 3.10.0 の設定 152 項目と、/settings のメニュー 10 件を、説明、既定値、取りうる値、実際の動きつきで並べます。',
-    products: {
-      cli: { level: 'yes', text: '~/.kiro/settings/cli.json（グローバル）と、プロジェクトの .kiro/settings/cli.json（ワークスペース。--workspace で書く）。' },
-      ide: { level: 'no', text: 'IDE は cli.json を使いません（IDE の設定タブを見てください）。' },
-      web: { level: 'no', text: 'Web は cli.json を使いません。' },
-      crew: { level: 'no', text: 'Crew は自分の config.json を使います。' },
-    },
-    howItWorks: [
-      { title: 'グローバルとワークスペース', body: '/settings と kiro-cli settings は ~/.kiro/settings/cli.json に書きます。--workspace を付けるとプロジェクトの .kiro/settings/cli.json に書き、ワークスペースの値が優先されます。範囲が「グローバルのみ」の項目は、ワークスペースでは上書きできません。' },
-      { title: 'ファイルの形', body: 'cli.json は平らな JSON で、キーは chat.defaultModel のような点区切りの文字列のまま入ります。テーマだけは ~/.kiro/settings/kiro_cli_theme.json に入ります。' },
-      { title: '説明のない項目', body: 'CLI 3.10.0 の一覧にあって kiro.dev の設定のページにない 71 項目には「kiro.dev に説明なし（CLI 3.10.0 の説明より）」と出します。' },
-      { title: '値の検査', body: '型や選択肢に合わない値は保存できません。キー割り当ての正しくない値は、Kiro が既定に戻すだけなので警告にします。知らないキーは警告を出し、保存しても消しません（このアプリの決め事）。' },
-    ],
-    files: ['~/.kiro/settings/cli.json', '.kiro/settings/cli.json', '~/.kiro/settings/kiro_cli_theme.json'],
-    links: [
-      { label: '設定のリファレンス', url: DOCS.cliSettingsReference },
-      { label: '設定の範囲（Settings scopes）', url: DOCS.cliSettingsScopes },
-      { label: 'セッション内の設定（/settings）', url: DOCS.cliSessionSettings },
-      { label: '環境変数', url: DOCS.cliSettingsEnv },
-    ],
-    group: 'asneeded',
-    guide: {
-      impact: 'safety',
-      relevance: 'mid',
-      relatedTabs: ['security', 'approval'],
-      points: [
-        '/settings は ~/.kiro/settings/cli.json に書き、--workspace を付けるとプロジェクトの .kiro/settings/cli.json に書きます。',
-        'ワークスペースの値が優先されます。範囲が「グローバルのみ」の項目は、ワークスペースでは上書きできません。',
-        '型や選択肢に合わない値は保存できません。',
-      ],
-      effect: '値を変えると CLI の動きが変わります。chat.disableTrustAllConfirmation のように、確認の画面を飛ばす項目もあります。',
-      needs: ['global', 'project'],
-    },
-  },
-  {
-    id: 'ide',
-    title: 'IDE の設定',
-    heading: 'Kiro IDE の設定（kiroAgent.* と権限モード）',
-    lead: 'IDE の settings.json の kiroAgent.* のキーと、チャットの権限モード（Supervised / Accept file changes / Approve for me）を見ます。',
-    products: {
-      cli: { level: 'no', text: 'CLI は settings.json を使いません。' },
-      ide: { level: 'yes', text: 'プロジェクトの .vscode/settings.json（編集できる）と、ユーザーの settings.json（読み取り専用、保存はダウンロード）。' },
-      web: { level: 'no', text: 'Web は settings.json を使いません。' },
-      crew: { level: 'no', text: 'Crew は settings.json を使いません。' },
-    },
-    howItWorks: [
-      { title: '権限モード', body: 'Supervised はファイルを編集したターンのあとで止まり、変更を選んで受け入れます。Accept file changes（旧 Autopilot）はファイルの変更を確認なしで行い、コマンドの前には聞きます。Approve for me はルールで決まらない操作をモデルが判断します。' },
-      { title: 'kiroAgent.agentAutonomy', body: 'Settings → Agent → Agent Autonomy。Approve for me が出ないチャットで、新しいチャットを Autopilot（= Accept file changes）と Supervised のどちらで始めるかを決めます。権限のルールはこのモードのあとに当たります。' },
-      { title: 'Approve for me を既定にする', body: 'What\'s new の「Use Approve for me by default」か、コマンドパレットの「Kiro: Approve For Me (User)...」/「Kiro: Approve For Me (Workspace)...」。この既定がどのファイルに入るかは kiro.dev に記載がないので、このアプリでは変えません。' },
-      { title: 'コメント', body: 'settings.json はコメントつきの JSON です。フォームで保存するとコメントが消えるので、残したいときは直接編集を使ってください（このアプリの決め事）。' },
-    ],
-    files: ['.vscode/settings.json', 'Windows: %APPDATA%\\Kiro\\User\\settings.json', 'macOS: ~/Library/Application Support/Kiro/User/settings.json（推定）', 'Linux: ~/.config/Kiro/User/settings.json（推定）'],
-    links: [
-      { label: '権限モード（Permission modes）', url: DOCS.ideAutopilot },
-      { label: 'Approve for me', url: DOCS.approveForMe },
-      { label: 'IDE の権限（What\'s new）', url: DOCS.idePermissions },
-      { label: 'Kiroignore（Agent Ignore Files）', url: DOCS.kiroignore },
-    ],
-    group: 'asneeded',
-    guide: {
-      impact: 'safety',
-      relevance: 'mid',
-      relatedTabs: ['approval', 'security'],
-      points: [
-        'Supervised は編集したターンのあとで止まり、Accept file changes はファイルの変更を確認なしで行います。',
-        'kiroAgent.agentAutonomy で、新しいチャットを Autopilot と Supervised のどちらで始めるかを決めます。',
-        'フォームで保存するとコメントが消えます。残したいときは直接編集を使います。',
-      ],
-      effect: '権限モードを変えると、ファイルの変更やコマンドの前に聞くかどうかが変わります。',
-      needs: ['project', 'ideUser'],
-    },
-  },
-  {
-    id: 'crew',
-    title: 'Crew',
-    heading: 'Kiro Crew の設定（config.json）',
-    lead: 'Crew の config.json と config.local.json のうち、セキュリティに関わる項目を見ます。組織の上限を決める security_policy.json（任意）も、表示と確認だけします。',
-    products: {
-      cli: { level: 'info', text: 'Crew は初めての起動で kiro-cli の導入とサインインを案内します。設定のファイルは CLI と別です。' },
-      ide: { level: 'no', text: 'IDE は Crew の設定を使いません。' },
-      web: { level: 'no', text: 'Web は Crew の設定を使いません。' },
-      crew: { level: 'yes', text: '~/.kiro/crew/config.json と config.local.json（優先）。' },
-    },
-    howItWorks: [
-      { title: '2 つのファイル', body: 'config.local.json の値が config.json より優先され、更新しても残ります。書かないキーは、そのときの既定値になります。Gateway はファイルを見張っていて、ふつうの変更は保存するとすぐ効きます。' },
-      { title: '確認の順番', body: 'ツールの呼び出しは、Owner lock → 拒否するコマンド → 組織の上限 → 守られるパスとサンドボックス → ツールの承認 → 入力の検査 → OS のサンドボックス → 出力の伏せ字 の順に確かめられます。拒否するコマンドと守られるパスは Autopilot でも越えられません。' },
-      { title: '外から変えたとき', body: 'Linux のサンドボックスつきの環境（Crew 0.13.0 以降）では、Crew の外から変えた config.json と config.local.json は、Settings → Security で Apply か Discard を選ぶまで待たされます。このアプリで保存したときも同じです。' },
-      { title: '再起動が要る項目', body: 'mcp.honour_auto_approve の変更は Gateway の再起動が必要です。' },
-      { title: '組織の上限（security_policy.json）', body: '任意のファイルです。あると、config.json と config.local.json はその上限を越えられません。ないときは上限がかからないだけで、ほかの守りは効きます。壊れていると Crew は起動を止めます。このアプリは表示と確認だけで、書き換えません。' },
-      { title: '組織の統制の 2 つの経路', body: '1 つ目は security_policy.json です（Crew 自前のファイルで、端末に置きます）。2 つ目は Enterprise Management です。公式の文書は、Kiro Crew LTS が適用すると書いています（AWS のコンソールで Publish したルールと設定を、起動時に取得して適用します）。通常版の Crew が適用するかは、公式の文書に載っていません。LTS では model_use、shell、fs_read、fs_write、mcp のほか、messaging、permission_mode、cron、network_egress など Crew 向けのルールも使えます。Kiro Crew LTS では、ルールの中身にかかわらず、エージェントは ~/.aws と ~/.ssh を読み書きできません。2 つの経路を同時に使ったときの関係は、公式の文書に載っていません。' },
-    ],
-    files: ['~/.kiro/crew/config.json', '~/.kiro/crew/config.local.json', '~/.kiro/crew/security_policy.json（任意・表示のみ）'],
-    links: [
-      { label: 'Crew の設定', url: DOCS.crewConfiguration },
-      { label: 'Crew のセキュリティ', url: DOCS.crewSecurity },
-      { label: 'サンドボックスのモード', url: DOCS.crewSandboxModes },
-      { label: 'ツールの承認', url: DOCS.crewToolApproval },
-      { label: '外から変えた設定の確認', url: DOCS.crewExternalEdits },
-      { label: 'Kiro Crew LTS', url: DOCS.crewLts },
-    ],
-    group: 'asneeded',
-    guide: {
-      impact: 'safety',
-      relevance: 'mid',
-      relatedTabs: ['security', 'mcp', 'hooks'],
-      points: [
-        'config.local.json の値が config.json より優先されます。',
-        'Gateway はファイルを見張っていて、ふつうの変更は保存するとすぐ効きます。',
-        'mcp.honour_auto_approve の変更は Gateway の再起動が必要です。',
-      ],
-      effect: '拒否するコマンドやサンドボックスの項目を変えると、Crew のツールの呼び出しを止める範囲が変わります。',
-      needs: ['crew', 'global'],
-    },
-  },
-  {
-    id: 'powers',
-    title: 'Powers',
-    heading: 'Powers（表示のみ）',
-    lead: 'Power は、MCP サーバーと説明の資料をひとまとめにしたものです。会話の言葉に合うときだけ読み込まれます。このアプリでは表示だけで、編集しません。',
-    products: {
-      cli: { level: 'yes', text: 'V3 で入れて使えます。' },
-      ide: { level: 'yes', text: '入れて使え、自分で作ることもできます。' },
-      web: { level: 'yes', text: 'Agent Config > Powers & MCP で管理します。' },
-      crew: { level: 'partial', text: 'Crew 0.13.0 以降は ~/.kiro/powers の Power を一覧に出すだけで、スキルや MCP サーバーはまだセッションに届きません。' },
-    },
-    howItWorks: [
-      { title: '読み込まれ方', body: 'すべての MCP のツールを最初から読み込む代わりに、会話の言葉から関係のある Power だけを有効にします。文脈（context）の使いすぎを防ぎます。' },
-      { title: '表示のみ', body: '入れた Power の mcp.json は、Kiro が書き込みを拒否する場所です。Power の入れ替えは Kiro の画面で行ってください（このアプリの決め事）。' },
-    ],
-    files: ['~/.kiro/powers/installed.json', '~/.kiro/powers/installed/<名前>/POWER.md', '~/.kiro/powers/installed/<名前>/mcp.json'],
-    links: [
-      { label: 'Powers', url: DOCS.powers },
-      { label: 'Power を入れる', url: DOCS.powersInstallation },
-    ],
-    group: 'reference',
-    guide: {
-      impact: 'behavior',
-      relevance: 'mid',
-      relatedTabs: ['mcp', 'skills'],
-      points: [
-        'Power は、MCP サーバーと説明の資料をひとまとめにしたものです。',
-        '会話の言葉に合うときだけ読み込まれ、文脈（context）の使いすぎを防ぎます。',
-        'このアプリでは表示だけで、編集しません。',
-      ],
-      effect: 'Power を入れると、会話に合うときだけ、その MCP サーバーと資料が読み込まれます。入れ替えは Kiro の画面で行います。',
-      needs: ['global'],
-    },
-  },
-  {
-    id: 'workflows',
-    title: 'Workflows',
-    heading: 'Workflows（表示のみ）',
-    lead: 'ワークフローは、いくつものエージェントの手順を、順番、くり返し、並行の組み合わせで裏で動かす計画（レシピ）です。このアプリでは表示と書式の検査だけで、編集しません。',
-    products: {
-      cli: { level: 'yes', text: '/settings → Features → Workflows（chat.enableWorkflows）でオンにし、/workflow run で動かします。' },
-      ide: { level: 'yes', text: 'Workspace Configuration → Workflows（kiroAgent.workflows.enabled）でオンにします。' },
-      web: { level: 'yes', text: 'クラウドのセッションで使えます。Agent Config > Workflows でレシピを上げます。' },
-      crew: { level: 'no', text: 'KiroCrew の Workflows は別の仕組みです（kiro.dev による）。' },
-    },
-    howItWorks: [
-      { title: 'オプトイン', body: 'どの製品でも、オンにするまでワークフローは始まりません。V3 では、手順を動かす前に計画を見せて承認を求めます。' },
-      { title: '優先順位', body: '同じ名前のレシピは、プロジェクト > グローバル > アカウントに上げたもの > 組み込み の順に使われます。' },
-      { title: '信頼', body: '信頼していないワークスペースのワークフローのファイルは読み込まれません。.kiro/workflows と ~/.kiro/workflows への書き込みは Kiro がいつも確認します。' },
-    ],
-    files: ['~/.kiro/workflows/*.workflow.json / .yaml', '.kiro/workflows/*.workflow.json / .yaml'],
-    links: [
-      { label: 'Workflows', url: DOCS.workflows },
-      { label: 'レシピの書き方', url: DOCS.workflowsAuthoring },
-      { label: '動かし方と管理', url: DOCS.workflowsManage },
-    ],
-    group: 'reference',
-    guide: {
-      impact: 'behavior',
-      relevance: 'mid',
-      relatedTabs: ['security', 'cli-settings', 'ide'],
-      points: [
-        'どの製品でも、オンにするまでワークフローは始まりません。',
-        '同じ名前のレシピは、プロジェクト > グローバル > アカウントに上げたもの > 組み込み の順に使われます。',
-        'このアプリでは表示と書式の検査だけで、編集しません。',
-      ],
-      effect: 'オンにすると、いくつものエージェントの手順を裏で動かせます。V3 では、動かす前に計画を見せて承認を求めます。',
-      needs: ['global', 'project'],
-    },
-  },
-  {
-    id: 'web',
-    title: 'Web',
-    heading: 'Kiro Web（説明とリンクのみ）',
-    lead: 'Kiro Web の設定はブラウザの Kiro Web の画面にあり、手元にファイルがありません。このタブは説明とリンクだけです。',
-    products: {
-      cli: { level: 'info', text: 'CLI はクラウドのセッションを作って、つなぐことができます。' },
-      ide: { level: 'info', text: 'IDE もクラウドのセッションを作って、つなぐことができます。' },
-      web: { level: 'info', text: '設定は Kiro Web の Settings と Agent Config で行います。' },
-      crew: { level: 'no', text: 'Crew は Web の設定を使いません。' },
-    },
-    howItWorks: [
-      { title: 'サンドボックス', body: 'Web のエージェントは、タスクごとに隔てられたクラウドのサンドボックスで動きます。リポジトリをそこに写して作業し、変更はプルリクエストで返します。手元のマシンでは何も動きません。Settings > Environments で設定します。' },
-      { title: 'インターネット接続', body: '3 つの段階から選びます: Connections access only（GitHub と GitLab への接続だけ。いちばん安全）、Common dependencies（よく使うパッケージの置き場も）、Open internet。自分で許す一覧も作れます。' },
-      { title: '環境変数とシークレット', body: 'タスクの間に使う環境変数と、暗号化して保管するシークレットを置けます。エージェントはコードの変更やログで秘密を外に出すことがあるので、必要なものだけを、信頼するリポジトリで使ってください。' },
-      { title: 'Approve for me', body: 'Agent Config > Tool approvals の Approve for me をオンにすると、モデルの確認が加わります。新しく始めるセッションから効き、自律（autonomous）のセッションには効きません。サンドボックスの接続、環境変数、MCP、AWS のロールは変わりません。' },
-      { title: 'Configuration Sync', body: 'Agent Config > Cloud Config で、手元の ~/.kiro の steering、agents、hooks、skills、powers、settings（mcp.json の MCP サーバー）、workflows を 1 フォルダずつ上げられます。上げた分はクラウドのセッションで使われ、選べば新しいローカルのセッションにも効きます。手元のファイルは書き換えません。' },
-      { title: 'Web が読むプロジェクトの .kiro', body: '読む: .kiro/steering、.kiro/skills、.kiro/settings/mcp.json、.kiro/agents（サブエージェントへの任せ）、.kiro/hooks。読まない: permissions.yaml と対話の承認（Web はサンドボックスで守る）。~/.kiro は読みません。' },
-    ],
-    files: [],
-    links: [
-      { label: 'Kiro Web', url: DOCS.web },
-      { label: 'サンドボックス', url: DOCS.webSandbox },
-      { label: 'インターネット接続', url: DOCS.webInternetAccess },
-      { label: '環境変数とシークレット', url: DOCS.webEnvironmentVariables },
-      { label: 'Kiro Web の Approve for me', url: DOCS.approveForMeWeb },
-      { label: 'Configuration Sync', url: DOCS.webCloudConfiguration },
-      { label: 'Web と Mobile が読む設定', url: DOCS.configurationWebMobile },
-    ],
-    group: 'reference',
-    guide: {
-      impact: 'safety',
-      relevance: 'mid',
-      relatedTabs: ['approval', 'mcp'],
-      points: [
-        'Kiro Web の設定はブラウザの Kiro Web の画面にあり、手元にファイルがありません。',
-        'Web のエージェントは、タスクごとに隔てられたクラウドのサンドボックスで動きます。',
-        'Web はプロジェクトの .kiro の一部を読みます。permissions.yaml と ~/.kiro は読みません。',
-      ],
-      effect: 'このアプリでは変えられません。Kiro Web の画面で変えると、サンドボックスの接続や承認のしかたが変わります。',
-      needs: [],
-    },
-  },
-  {
-    id: 'admin',
-    title: '管理者の設定',
-    heading: '管理者の設定（読み取り専用）',
-    lead: '組織の管理者が配る設定です。managed-settings.json と Enterprise Management の状態を、読み取り専用で表示します。',
-    products: {
-      cli: { level: 'yes', text: 'managed-settings.json を読みます。Enterprise Management は CLI 3.1.0 以降。ファイル、シェル、MCP の組織のルールは、V3 のセッションだけで効きます。' },
-      ide: { level: 'yes', text: 'CLI と同じ managed-settings.json を読みます。Enterprise Management は IDE 1.4.154 以降。' },
-      web: { level: 'partial', text: 'Enterprise Management のうち、model_use、apikey_create、web_search など Kiro のサービスが決めるルールは Web にも効きます。ファイル、シェル、MCP のクライアント側のルールが Web に効くかは、公式の文書に載っていません。managed-settings.json は端末に置くファイルなので、Web は読みません（推定）。' },
-      crew: { level: 'partial', text: 'Crew は自分の組織の上限（Governance ceiling）を持ちます。Kiro Crew LTS は、さらに Enterprise Management のルールと設定を起動時に取得して適用します。通常版の Crew が Enterprise Management を適用するかと、Crew と managed-settings.json の関係は、公式の文書に載っていません。' },
-    },
-    howItWorks: [
-      { title: 'managed-settings.json', body: '端末の OS で守られた場所（macOS は /Library/Application Support/Kiro/、Windows は C:\\ProgramData\\Kiro\\、Linux は /etc/kiro/）に、管理者が置く JSON です。IDE と CLI が同じファイルを読みます。ファイルが無い端末は、管理者のルールが置かれていないだけで、普通です。C:\\ProgramData\\Kiro\\ に pool フォルダーだけがあるときは、Kiro 自身が作る内部フォルダーで、管理者のファイルではないと思われます（用途は公式に記載なし）。WSL の Kiro は WSL の中の /etc/kiro/ を読み、Windows の ProgramData は WSL に効きません。' },
-      { title: '利用者の設定より優先', body: '管理者のルールは deny と ask だけで、allow は書けません。管理者の deny は利用者の allow があっても止め、管理者の ask は利用者の allow があっても確認を出します。allow を含むファイル、知らないフィールド、壊れた JSON は、ファイル全体が拒否され、Kiro はすべてのツールを止めます。' },
-      { title: 'Enterprise Management', body: 'AWS のコンソールで決めたルール、設定、ファイルが、Kiro のサービスから IDE、CLI、Web に届きます。ルールと設定は約 5 分ごと（クライアントを再起動すると、すぐ）に、ファイル（Steering、Skills、Powers）は次にセッションが始まるときに 1 回届きます。CLI では、ファイルは V3 のセッションにだけ届きます。V2 のセッションは、組織の設定を Kiro CLI の起動のときにだけ読みます。managed-settings.json と Enterprise Management は別の仕組みで、両方あれば両方が効き、どちらかの deny が勝ちます（公式 FAQ）。このアプリは ~/.kiro/enterprise-management の製品と状態だけを出し、プロファイルの ARN は出しません。' },
-      { title: 'Enterprise Management の強制（サービス側とクライアント側）', body: '強制のしかたは大きく 2 種類あります。サービス側（model_use、apikey_create、web_search、検索結果に対する web_fetch）は、Kiro のサービスが決めるので、どのクライアントでも守られます。サービスは、許すか拒否するかだけを決め、確認は出しません。ask の確認を出すのは、クライアント側のルールを守るクライアントです。CLI の V2 のセッションでは、ask のルールが当たる操作は、確認なしで動きます。クライアント側（mcp、fs_read、fs_write、shell、ページを取るツールに対する web_fetch）は、CLI 3.1.0 以降、IDE 1.4.154 以降、Crew LTS が守ります。CLI では、V3 のセッションだけが守ります。手元の対話なしの実行（--no-interactive）は、何も指定しなければ V2 で始まるので、守られません。V2 を止めるには、端末の managed-settings.json で cli_v2.enabled を false にします。端末の管理者権限を持つ人は、クライアント側のルールを回避できます。ローカルのサンドボックスの sandbox.* と sandbox_network も端末で守る仕組みなので、同じです。CLI 3.7.0 以降の V3 のセッション、IDE 1.6.2 以降が要ります。' },
-      { title: 'Enterprise Management を使える範囲', body: 'us-east-1 と eu-central-1 の Kiro プロファイルで使えます。新しく作ったプロファイルでは有効で、既存のプロファイルは、Kiro の Settings ページの Migrate to the new experience で移行すると有効になります。ID ソースは IAM Identity Center、Okta、Microsoft Entra ID です。~/.kiro/enterprise-management が無いことと、組織が使っていないことの関係は、公式の文書に載っていません。' },
-      { title: '組織の Steering', body: '組織から届く Steering（~/.kiro/cloud-cache/resolved/config/organization/steering/）は読み取り専用です。CLI では、V3 のセッションにだけ届きます。' },
-    ],
-    files: ['macOS: /Library/Application Support/Kiro/managed-settings.json', 'Windows: C:\\ProgramData\\Kiro\\managed-settings.json', 'Linux: /etc/kiro/managed-settings.json', '~/.kiro/enterprise-management/*/entry.json'],
-    links: [
-      { label: '管理者の権限のポリシー', url: DOCS.managedPermissions },
-      { label: 'サインインの制御', url: DOCS.managedSignIn },
-      { label: 'Enterprise Management', url: DOCS.enterpriseManagement },
-      { label: 'Enterprise Management の強制の状態', url: DOCS.emEnforcement },
-      { label: '組織の統制とハーネス（V3 と V2）', url: DOCS.cliAgentHarnessOrg },
-      { label: '範囲（administration）', url: DOCS.permissionsScopes },
-    ],
-    group: 'reference',
-    guide: {
-      impact: 'safety',
-      relevance: 'high',
-      relatedTabs: ['approval', 'steering'],
-      points: [
-        '管理者のルールは deny と ask だけで、allow は書けません。',
-        'allow を含むファイル、知らないフィールド、壊れた JSON は、ファイル全体が拒否され、Kiro はすべてのツールを止めます。',
-        'Enterprise Management は、managed-settings.json と別の仕組みです。',
-      ],
-      effect: '管理者の deny と ask は、利用者の allow があっても効きます。このアプリでは変えられません（読み取り専用）。',
-      needs: ['managed', 'global'],
-    },
-  },
-  {
-    id: 'backup',
-    title: 'バックアップと復元',
-    heading: 'バックアップと復元',
-    lead: 'このアプリが保存の前に作ったバックアップを一覧にし、元に戻します。Kiro 自身にはこの機能はありません（このアプリの決め事）。',
-    products: {
-      cli: { level: 'yes', text: '~/.kiro と .kiro の設定ファイルのバックアップ。' },
-      ide: { level: 'yes', text: '.vscode/settings.json のバックアップ（ユーザーの settings.json はダウンロード）。' },
-      web: { level: 'no', text: '手元にファイルがないので対象外です。' },
-      crew: { level: 'yes', text: '~/.kiro/crew/config.json と config.local.json のバックアップ。' },
-    },
-    howItWorks: [
-      { title: 'バックアップの名前', body: '保存の直前に、同じフォルダへ <名前>.bak-YYYYMMDD-HHMM を作ります。同じ分に 2 回目を作るときは -2 を付けます。バックアップを作れなかったときは、本体を書きません。' },
-      { title: '元に戻す', body: 'バックアップを選んで「元に戻す」を押すと、今の中身をもう一度バックアップしてから、選んだ中身で本体を書き換えます。' },
-      { title: '消さない', body: 'このアプリはファイルを消しません。要らないバックアップは自分で消してください。' },
-      { title: 'Kiro からの見え方', body: 'Kiro が .bak- の付いたファイルをどう扱うかは、kiro.dev に説明がありません。' },
-    ],
-    files: ['<設定ファイル>.bak-YYYYMMDD-HHMM'],
-    links: [
-      { label: 'ファイルの場所の一覧', url: DOCS.configurationFilePaths },
-      { label: '設定の範囲', url: DOCS.configuration },
-    ],
-    group: 'reference',
-    guide: {
-      impact: 'behavior',
-      relevance: 'high',
-      relatedTabs: ['load'],
-      points: [
-        '保存の直前に、同じフォルダへ <名前>.bak-YYYYMMDD-HHMM を作ります。',
-        '元に戻す前に、今の中身をもう一度バックアップします。',
-        'このアプリはファイルを消しません。',
-      ],
-      effect: '元に戻すと、設定ファイルの中身が選んだバックアップの時点に戻ります。',
-      needs: ['global', 'project', 'crew'],
-    },
-  },
-];
-
-/** 起動したときに出す画面（いまの状態）。 */
-const HOME_TAB = APP_TABS.find((t) => t.home);
-
-/** タブの ID からタブを引く（なければ null）。 */
-function findTab(id) {
-  return APP_TABS.find((t) => t.id === id) || null;
 }
 
 // ---- src/ui/dom.js ----
@@ -14455,6 +15190,155 @@ function confirmDiff(opts) {
   });
 }
 
+// ---- src/ui/state.js ----
+// 画面の状態（読み込んだフォルダ、選んだ OS、ワークスペースのハッシュなど）。
+// 秘密の元の値はここの読み込み結果（scan の entry）の中にだけあり、画面の HTML には伏せた写しを出す。
+
+const APP_STATE = {
+  os: 'wsl',
+  sources: { global: null, project: null, crew: null, agentsHome: null },
+  scans: { global: null, project: null, crew: null, agentsHome: null },
+  single: { managed: null, ideUser: null },
+  // 「この端末には managed-settings.json が無い」という利用者の申告（画面の中だけの状態。ファイルは書かない）
+  managedAbsent: false,
+  projectPath: '',
+  wsHashComputed: null,
+  wsHash: null,
+  pathError: null,
+  clock: null,
+  loadedSample: false,
+  messages: [],
+  version: 0,
+};
+
+const STATE_LISTENERS = [];
+
+/** 保存とバックアップの名前に使う時刻（試験では setClock で決める）。 */
+function appNow() {
+  return APP_STATE.clock ? new Date(APP_STATE.clock.getTime()) : new Date();
+}
+
+/** 状態が変わったら呼ぶ（読み込み・保存のあと）。画面を作り直す。 */
+function stateChanged() {
+  APP_STATE.version++;
+  for (const fn of STATE_LISTENERS) fn();
+}
+
+function onStateChange(fn) {
+  STATE_LISTENERS.push(fn);
+}
+
+// 未保存の編集（直接編集の欄、表やフォームの編集）。node が画面から外れたもの（作り直し・閉じた欄）は数えない。
+const UNSAVED_EDITS = new Set();
+let UNSAVED_PRUNE_PENDING = false;
+
+/** 編集の欄を登録する。isDirty() が true の間は「未保存の編集あり」。 */
+function trackUnsavedEdit(node, isDirty) {
+  UNSAVED_EDITS.add({ node, isDirty });
+  // 画面の作り直しで外れた古い登録は、登録のときにも消す（古い画面を持ち続けないように）。
+  // 登録は画面を作っている途中（新しい欄がまだ画面に付く前）に呼ばれるので、作り終えてから消す。
+  if (!UNSAVED_PRUNE_PENDING) {
+    UNSAVED_PRUNE_PENDING = true;
+    setTimeout(() => {
+      UNSAVED_PRUNE_PENDING = false;
+      pruneUnsavedEdits();
+    }, 0);
+  }
+}
+
+function pruneUnsavedEdits() {
+  for (const e of [...UNSAVED_EDITS]) if (!e.node.isConnected) UNSAVED_EDITS.delete(e);
+}
+
+/** 試験用: 登録簿に残っている件数。 */
+function unsavedEditCount() {
+  return UNSAVED_EDITS.size;
+}
+
+/** 画面に残っている欄に、未保存の編集があるか。 */
+function hasUnsavedEdits() {
+  pruneUnsavedEdits();
+  for (const e of UNSAVED_EDITS) if (e.isDirty()) return true;
+  return false;
+}
+
+/** ルート（global / project / crew / agentsHome / single）の読み込み結果。 */
+function rootScan(root) {
+  return APP_STATE.scans[root] || null;
+}
+
+/** 今の OS から見た、ブラウザがフォルダの読み書きをできるか。 */
+function canPickDirectory() {
+  return typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function';
+}
+
+/** 読み込んだファイルをすべて並べる（バックアップの一覧と概要で使う）。 */
+function allEntries() {
+  const out = [];
+  for (const root of ['global', 'project', 'crew', 'agentsHome']) {
+    const s = APP_STATE.scans[root];
+    if (s) for (const f of s.files) out.push(f);
+  }
+  for (const k of ['managed', 'ideUser']) {
+    const s = APP_STATE.single[k];
+    if (s && s.entry) out.push(s.entry);
+  }
+  return out;
+}
+
+/** ワークスペースの権限ファイルの記録（選んだハッシュの分）。 */
+function workspacePermEntry() {
+  const g = APP_STATE.scans.global;
+  if (!g || !APP_STATE.wsHash) return null;
+  return g.files.find((f) => f.path === `workspace-roots/${APP_STATE.wsHash}/permissions.yaml`) || null;
+}
+
+/** グローバルの読み込みで見つかった workspace-roots のハッシュの一覧。 */
+function foundWorkspaceHashes() {
+  const g = APP_STATE.scans.global;
+  if (!g) return [];
+  return g.files
+    .filter((f) => /^workspace-roots\/[0-9a-f]{16}\/permissions\.yaml$/.test(f.path) && f.status !== 'missing')
+    .map((f) => f.path.split('/')[1]);
+}
+
+// ---- src/ui/components/dir-load.js ----
+// フォルダを読む部品（入力欄方式、webkitdirectory）。読み取り専用。
+// ドットで始まるフォルダ（~/.kiro など）は「フォルダを選ぶ」（showDirectoryPicker）では警告が出て止まることがあるため、
+// グローバル・Crew・ホームの ~/.agents と、スタート画面の主ボタンはこの方式を使う（プロジェクトだけ「フォルダを選ぶ」も残す）。
+
+
+
+/**
+ * 入力欄に change の処理を付ける。選んだ直後に値を空にする（同じフォルダを選び直したときも change が起きるように）。
+ * 失敗・警告のときは、opts.focusSelector のボタン（同じパネルの中）にフォーカスを戻す。
+ */
+function bindDirInput(input, root, actions, opts = {}) {
+  input.addEventListener('change', async () => {
+    const files = Array.from(input.files || []);
+    input.value = '';
+    const panel = input.closest('.panel');
+    await actions.inputRoot(root, files);
+    const m = APP_STATE.messages[0];
+    if (opts.focusSelector && m && (m.kind === 'warn' || m.kind === 'error')) {
+      const btn = panel && panel.querySelector(opts.focusSelector);
+      if (btn) btn.focus();
+    }
+  });
+}
+
+/**
+ * 「フォルダを読む」ボタン（見えない入力欄つき）。
+ * opts: { label, primary, buttonClass, ariaLabel, inputAttr }
+ * inputAttr は入力欄に付ける data 属性の名前（スタート画面は data-quick-dir-input、読み込みの行は data-dir-input）。
+ */
+function dirReadButton(root, actions, opts = {}) {
+  const input = el('input', { type: 'file', webkitdirectory: true, multiple: true, class: 'visually-hidden', tabindex: '-1', 'aria-label': opts.ariaLabel || 'フォルダを読む（読み取り専用）', [opts.inputAttr || 'data-quick-dir-input']: root });
+  bindDirInput(input, root, actions, { focusSelector: `[data-action="read-dir"][data-dir-root="${root}"]` });
+  const btn = el('button', { type: 'button', class: opts.buttonClass || (opts.primary ? 'primary' : null), 'data-action': 'read-dir', 'data-dir-root': root, on: { click: () => input.click() } }, opts.label || 'フォルダを読む');
+  return el('span', { class: 'dir-read' }, btn, input);
+}
+
 // ---- src/ui/components/secret.js ----
 // 秘密の伏せ字と「表示」ボタン。伏せている間、元の値は画面の HTML に入れない。
 // 「表示」を押すと決まった時間（既定 30 秒）だけ出し、時間がたつかタブを切り替えると伏せた状態に戻す。
@@ -14596,118 +15480,6 @@ function secretToggle(onChange) {
   };
   btn.addEventListener('click', () => (btn.getAttribute('aria-pressed') === 'true' ? hide() : show()));
   return { button: btn, status, hide };
-}
-
-// ---- src/ui/state.js ----
-// 画面の状態（読み込んだフォルダ、選んだ OS、ワークスペースのハッシュなど）。
-// 秘密の元の値はここの読み込み結果（scan の entry）の中にだけあり、画面の HTML には伏せた写しを出す。
-
-const APP_STATE = {
-  os: 'wsl',
-  sources: { global: null, project: null, crew: null, agentsHome: null },
-  scans: { global: null, project: null, crew: null, agentsHome: null },
-  single: { managed: null, ideUser: null },
-  // 「この端末には managed-settings.json が無い」という利用者の申告（画面の中だけの状態。ファイルは書かない）
-  managedAbsent: false,
-  projectPath: '',
-  wsHashComputed: null,
-  wsHash: null,
-  pathError: null,
-  clock: null,
-  loadedSample: false,
-  messages: [],
-  version: 0,
-};
-
-const STATE_LISTENERS = [];
-
-/** 保存とバックアップの名前に使う時刻（試験では setClock で決める）。 */
-function appNow() {
-  return APP_STATE.clock ? new Date(APP_STATE.clock.getTime()) : new Date();
-}
-
-/** 状態が変わったら呼ぶ（読み込み・保存のあと）。画面を作り直す。 */
-function stateChanged() {
-  APP_STATE.version++;
-  for (const fn of STATE_LISTENERS) fn();
-}
-
-function onStateChange(fn) {
-  STATE_LISTENERS.push(fn);
-}
-
-// 未保存の編集（直接編集の欄、表やフォームの編集）。node が画面から外れたもの（作り直し・閉じた欄）は数えない。
-const UNSAVED_EDITS = new Set();
-let UNSAVED_PRUNE_PENDING = false;
-
-/** 編集の欄を登録する。isDirty() が true の間は「未保存の編集あり」。 */
-function trackUnsavedEdit(node, isDirty) {
-  UNSAVED_EDITS.add({ node, isDirty });
-  // 画面の作り直しで外れた古い登録は、登録のときにも消す（古い画面を持ち続けないように）。
-  // 登録は画面を作っている途中（新しい欄がまだ画面に付く前）に呼ばれるので、作り終えてから消す。
-  if (!UNSAVED_PRUNE_PENDING) {
-    UNSAVED_PRUNE_PENDING = true;
-    setTimeout(() => {
-      UNSAVED_PRUNE_PENDING = false;
-      pruneUnsavedEdits();
-    }, 0);
-  }
-}
-
-function pruneUnsavedEdits() {
-  for (const e of [...UNSAVED_EDITS]) if (!e.node.isConnected) UNSAVED_EDITS.delete(e);
-}
-
-/** 試験用: 登録簿に残っている件数。 */
-function unsavedEditCount() {
-  return UNSAVED_EDITS.size;
-}
-
-/** 画面に残っている欄に、未保存の編集があるか。 */
-function hasUnsavedEdits() {
-  pruneUnsavedEdits();
-  for (const e of UNSAVED_EDITS) if (e.isDirty()) return true;
-  return false;
-}
-
-/** ルート（global / project / crew / agentsHome / single）の読み込み結果。 */
-function rootScan(root) {
-  return APP_STATE.scans[root] || null;
-}
-
-/** 今の OS から見た、ブラウザがフォルダの読み書きをできるか。 */
-function canPickDirectory() {
-  return typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function';
-}
-
-/** 読み込んだファイルをすべて並べる（バックアップの一覧と概要で使う）。 */
-function allEntries() {
-  const out = [];
-  for (const root of ['global', 'project', 'crew', 'agentsHome']) {
-    const s = APP_STATE.scans[root];
-    if (s) for (const f of s.files) out.push(f);
-  }
-  for (const k of ['managed', 'ideUser']) {
-    const s = APP_STATE.single[k];
-    if (s && s.entry) out.push(s.entry);
-  }
-  return out;
-}
-
-/** ワークスペースの権限ファイルの記録（選んだハッシュの分）。 */
-function workspacePermEntry() {
-  const g = APP_STATE.scans.global;
-  if (!g || !APP_STATE.wsHash) return null;
-  return g.files.find((f) => f.path === `workspace-roots/${APP_STATE.wsHash}/permissions.yaml`) || null;
-}
-
-/** グローバルの読み込みで見つかった workspace-roots のハッシュの一覧。 */
-function foundWorkspaceHashes() {
-  const g = APP_STATE.scans.global;
-  if (!g) return [];
-  return g.files
-    .filter((f) => /^workspace-roots\/[0-9a-f]{16}\/permissions\.yaml$/.test(f.path) && f.status !== 'missing')
-    .map((f) => f.path.split('/')[1]);
 }
 
 // ---- src/ui/write-mode.js ----
@@ -15779,7 +16551,7 @@ function switchReveal(node) {
 }
 
 // ---- src/ui/nav.js ----
-// 左のメニュー。広い画面はボタンの並び（3 つのまとまりで 7 項目）、狭い画面（720px 以下）は選択の一覧（20 個）。
+// 左のメニュー。広い画面はボタンの並び（4 つのまとまりで 8 項目）、狭い画面（720px 以下）は選択の一覧（21 個）。
 // キーボード: Tab でボタンに移り、Enter か Space で開く。上下（と左右）の矢印でも隣の項目に移れる。
 // メニューに出ない 13 ページを開いている間は、「設定をくわしく見る」を選んだ表示にする。
 
@@ -16943,7 +17715,7 @@ function renderOverviewView(actions) {
       warnings += c.warnings;
     }
     const state = !list.length ? badge('ファイルなし', 'info') : errors ? badge('エラーあり', 'error') : warnings ? badge('警告あり', 'warn') : badge('問題なし', 'ok');
-    const go = el('button', { type: 'button', class: 'link-button', on: { click: () => actions.selectTab(cat.tab) } }, 'ページを開く');
+    const go = el('button', { type: 'button', class: 'link-button', 'data-goto-page': cat.tab, on: { click: () => actions.selectTab(cat.tab) } }, 'ページを開く');
     return { attrs: { 'data-category': cat.id }, cells: [cat.label, String(list.length), String(errors), String(warnings), state, go] };
   });
   return el(
@@ -17622,6 +18394,7 @@ function renderIdeView(actions) {
 
 
 
+
 const LOAD_OS_OPTIONS = [
   { id: 'wsl', label: 'WSL（Windows の中の Linux）' },
   { id: 'linux', label: 'Linux' },
@@ -17643,19 +18416,20 @@ function loadBrowserInfo() {
     { 'data-section': 'browser' },
     table(['機能', '状態'], rows),
     sdp
-      ? note('ok', 'このブラウザはフォルダを読み書きできます。保存すると、同じフォルダにバックアップを作ってから書き込みます。')
+      ? note('ok', 'このブラウザは、プロジェクトのフォルダを「フォルダを選ぶ」でも読めます。ドットで始まるフォルダ（~/.kiro など）は「フォルダを読む」で読みます。')
       : note(
           'warn',
           el('strong', null, '読み取り専用モード: '),
-          'このブラウザ（Safari など）はフォルダに書き込めません。上の行の「フォルダを読む」欄でフォルダを読み込むと、同じように表示します。保存は「新しいファイル」と「バックアップ（元の中身）」の 2 つのダウンロードになるので、手で置き換えてください。',
+          'このブラウザ（Safari など）はフォルダに書き込めません。上の行の「フォルダを読む」でフォルダを読み込むと、同じように表示します。保存は「新しいファイル」と「バックアップ（元の中身）」の 2 つのダウンロードになるので、手で置き換えてください。',
         ),
     writeStopNote('browser'),
     el(
       'ul',
       { class: 'browser-notes' },
-      el('li', null, 'Chrome と Edge: フォルダを選ぶと、ブラウザが読み書きの許可を聞きます。「許可する」を押してください。'),
-      el('li', { 'data-note': 'home-folder' }, 'Chrome と Edge は、安全のための仕組みで、ホームフォルダー（例 /home/<名前>、C:\\Users\\<名前>）そのものを選ばせません。グローバルは、その中の .kiro フォルダーを選んでください。'),
-      el('li', { 'data-note': 'agents-home' }, 'ホームの ~/.agents（Skills）も、ホームフォルダーの中の .agents フォルダーを選びます。このフォルダーを「フォルダを選ぶ」で選べるかは、確認できていません。選べないときは、その行の「フォルダを読む（読み取り専用）」欄を使ってください。'),
+      el('li', null, 'Chrome と Edge: プロジェクトの行の「フォルダを選ぶ」では、ブラウザが読み取りの許可を聞きます。「許可する」を押してください。'),
+      el('li', { 'data-note': 'home-folder' }, 'Chrome と Edge は、安全のための仕組みで、ホームフォルダー（例 /home/<名前>、C:\\Users\\<名前>）そのものを選ばせません。また、Mac の Chrome では .kiro などドットで始まるフォルダを「フォルダを選ぶ」で開くと、警告が出て止まります。グローバルは、その中の .kiro フォルダーを「フォルダを読む」で読んでください。'),
+      el('li', { 'data-note': 'agents-home' }, 'ホームの ~/.agents（Skills）も、ホームフォルダーの中の .agents フォルダーを「フォルダを読む」で読みます（ドットで始まるフォルダは「フォルダを選ぶ」では開けないことがあるため、この行は「フォルダを読む（読み取り専用）」だけを使います）。'),
+      el('li', null, '「フォルダを読む」では、ブラウザがフォルダの下のすべてのファイルを一覧にします。Chrome が「このサイトにアップロードしますか」と聞くことがありますが、このアプリはファイルを送りません。確認画面に表示されるファイル数はフォルダ全体の数で、見かけ上の数字です。このアプリが実際に読み取るのは、設定に必要なファイルだけです。'),
       el('li', null, 'Safari: 読み取り専用モードになります（フォルダの読み書きの機能がないため）。'),
       el('li', null, 'Windows の Edge から WSL の ~/.kiro（\\\\wsl$ のホーム直下のドットフォルダ）は開けません。WSL の中の Chrome でこのファイルを開いてください。'),
       el('li', null, 'ブラウザは ~/.config、%APPDATA%、~/Library、/etc などのフォルダを選ばせません。その中のファイル（IDE のユーザー設定、管理者の設定）は、上の行の「ファイルを選ぶ」で読んでください（読み取り専用）。'),
@@ -17733,11 +18507,19 @@ function loadRow(s, attrs, main) {
   );
 }
 
-// フォルダの行のボタン: 「フォルダを選ぶ」（選べるブラウザだけ）と「フォルダを読む」欄（読み取り専用）。
-// フォルダを選べるブラウザでは、「フォルダを読む」欄と opts.more（行ごとの長い説明）を、閉じた折りたたみに入れる。
-// 折りたたみの見出しは、opts.moreSummary があればその文字（6 行目）。なければ、opts.more があるとき「ほかの読み方と、絶対パスの説明」。
-// 選べないブラウザでは「フォルダを読む」欄が唯一の入口なので、たたまずに出す。
+// フォルダの行のボタン。
+// ドットで始まるフォルダの行（グローバル、Crew、ホームの ~/.agents）は「フォルダを読む」ボタン（入力欄方式）が入口。
+// 「フォルダを選ぶ」（showDirectoryPicker）では警告が出て止まることがあるため、この 3 行にピッカーのボタンは置かない。
+// opts.more（行ごとの長い説明）があるときは、閉じた折りたたみに入れる（6 行目）。
+// プロジェクトの行は「フォルダを選ぶ」（選べるブラウザだけ）が主で、「フォルダを読む」欄は折りたたみの中。
+// 選べないブラウザでは、プロジェクトも「フォルダを読む」欄をたたまずに出す。
+const DOT_DIR_ROOTS = ['global', 'crew', 'agentsHome'];
 function loadFolderButtons(s, actions, sdp, opts = {}) {
+  if (DOT_DIR_ROOTS.includes(s.id)) {
+    const btn = dirReadButton(s.id, actions, { primary: opts.primary, label: s.loaded ? 'フォルダを読み直す' : 'フォルダを読む', ariaLabel: `${s.label}のフォルダを読む（読み取り専用）`, inputAttr: 'data-dir-input' });
+    if (!opts.more) return el('div', { class: 'load-row-buttons' }, btn);
+    return el('div', { class: 'load-row-buttons' }, btn, fold(`load:more-${s.id}`, { summary: opts.moreSummary || 'ほかの読み方', class: 'load-more', attrs: { 'data-load-more': s.id } }, opts.more));
+  }
   const pick = sdp
     ? el(
         'button',
@@ -17746,7 +18528,7 @@ function loadFolderButtons(s, actions, sdp, opts = {}) {
       )
     : null;
   const input = el('input', { type: 'file', webkitdirectory: true, multiple: true, 'data-dir-input': s.id, 'aria-label': `${s.label}のフォルダを読む（読み取り専用）` });
-  input.addEventListener('change', () => actions.inputRoot(s.id, input.files));
+  bindDirInput(input, s.id, actions);
   const dir = el('label', { class: 'load-dir-label muted small' }, sdp ? 'またはフォルダを読む（読み取り専用）: ' : 'フォルダを読む（読み取り専用）: ', input);
   if (!sdp) return [el('div', { class: 'load-row-buttons' }, pick, dir), opts.more || null];
   return el(
@@ -18011,6 +18793,38 @@ function renderPowersView(actions) {
   );
 }
 
+// ---- src/ui/views/sitemap.js ----
+// 「サイトマップ」の画面: サイトのページと、このアプリの画面のつながりの図（形は core/sitemap-tree.js）。
+// アプリの画面の箱を押すと、その画面へ移る（actions.goTo）。サイトのページの箱は新しいタブで開く（読み込んだ設定をこのタブに残すため）。
+// 「いまここ」は、サイトマップを開く前に見ていた画面（actions.previousTab()）。無ければサイトマップ自身。
+
+
+
+
+
+
+// サイトのページへのリンク（サイトに置く版では SITE_ORIGIN が '' なので、サイトの中の絶対パスになる）
+function smSiteLink(page) {
+  return { href: page.href || `${SITE_ORIGIN}${page.path}`, target: '_blank', rel: 'noopener noreferrer' };
+}
+
+/** 「サイトマップ」の画面を作る。actions: { goTo, previousTab } */
+function renderSitemapView(actions) {
+  const from = actions && actions.previousTab ? actions.previousTab() : null;
+  const hereTab = from && from !== 'sitemap' && findTab(from) ? from : 'sitemap';
+  const ctx = {
+    h: el,
+    fold: (key, summary, ...children) => fold(key, { summary, class: 'card sm-fold' }, ...children),
+    hereSite: 'conf-app',
+    hereTab,
+    sitePageLink: smSiteLink,
+    tabLink: (id) => ({ tag: 'button', attrs: { type: 'button', on: { click: () => actions && actions.goTo && actions.goTo(id) } } }),
+    siteNote: SITE_ORIGIN ? `サイト（${SITE_ORIGIN}/）のページを、新しいタブで開きます。` : 'ページは新しいタブで開きます。読み込んだ設定は、このタブに残ります。',
+    hereNote: hereTab === 'sitemap' ? '「いまここ」は、今の画面（サイトマップ）です。' : '「いまここ」は、サイトマップを開く前に見ていた画面です。',
+  };
+  return el('div', { class: 'sitemap-view', 'data-sitemap': 'app' }, sitemapTree(ctx));
+}
+
 // ---- src/ui/views/skills.js ----
 // 「Skills」: スキルの一覧（名前、場所（4 つ: ~/.kiro/skills/、~/.agents/skills/、.kiro/skills/、.agents/skills/）、説明、読み込まれるか）と、SKILL.md の直接編集。
 
@@ -18072,6 +18886,9 @@ function renderSkillsView(actions) {
 
 
 
+
+
+
 // 行の状態 → 札の色（plain は色なし）
 const STATUS_BADGE_KINDS = { ok: 'ok', attention: 'warn', unloaded: 'info', declared: 'info', plain: 'plain' };
 
@@ -18082,11 +18899,51 @@ function statusRowBadge(text, state) {
   return b;
 }
 
-// 読み込む前の案内
+// 「読み込むフォルダ」の 1 行（OS の名前、パス、コピーのボタン）。判定した OS の行は目立たせる
+function kiroFolderRow(r) {
+  const state = el('span', { class: 'muted small', role: 'status', 'aria-live': 'polite', 'data-copy-state': '1' });
+  const btn = el(
+    'button',
+    {
+      type: 'button',
+      'data-action': 'copy-kiro-folder',
+      'data-os': r.id,
+      'aria-label': `${r.label} のパスをコピー`,
+      on: {
+        click: async () => {
+          state.textContent = (await copyText(r.path)) ? 'コピーしました' : 'コピーできませんでした';
+        },
+      },
+    },
+    'コピー',
+  );
+  return el('li', { class: `kiro-folder-row${r.current ? ' is-current' : ''}`, 'data-kiro-folder': r.id, 'data-current': r.current ? '1' : '0' }, el('strong', null, r.label), ' ', el('code', null, r.path), ' ', btn, state, r.current ? null : el('span', { class: 'muted small' }, ` 例: ${r.example}`));
+}
+
+// 読み込む前の案内の中の「読み込むフォルダ」。判定した OS の 1 行は常に見え、ほかの OS と開き方は閉じた折りたたみに入れる
+function kiroFolderBox(actions) {
+  const g = kiroFolderGuide(APP_STATE.os);
+  const [cur, ...others] = g.rows;
+  return el(
+    'div',
+    { class: 'kiro-folder-box', 'data-section': 'kiro-folder' },
+    el('ul', { class: 'kiro-folder-list' }, kiroFolderRow(cur)),
+    fold(
+      'status:kiro-folder',
+      { summary: 'ほかの OS のパスと、窓での開き方', class: 'kiro-folder-more', attrs: { 'data-kiro-folder-more': '1' } },
+      el('ul', { class: 'kiro-folder-list' }, others.map(kiroFolderRow)),
+      el('p', { class: 'small' }, el('strong', null, '窓での開き方')),
+      el('ul', { class: 'small', 'data-kiro-folder-open': '1' }, g.rows.map((r) => el('li', null, `${r.label}: ${r.pasteHint}`))),
+      el('p', { class: 'small', 'data-kiro-home-note': '1' }, g.envNote),
+      el('p', { class: 'small' }, 'IDE のユーザー設定と管理者の設定は、', el('button', { type: 'button', class: 'link-button', 'data-kiro-folder-goto': 'load', on: { click: () => actions.goTo('load') } }, '「読み込み」の画面'), 'で選びます。'),
+    ),
+  );
+}
+
+// 読み込む前の案内。主ボタンは「フォルダを読む」（入力欄方式）。~/.kiro はドットで始まるフォルダで、
+// 「フォルダを選ぶ」では警告が出て止まることがあるため、スタート画面にピッカーのボタンは置かない
 function statusWelcome(actions) {
-  const main = canPickDirectory()
-    ? el('button', { type: 'button', class: 'primary status-main-button', 'data-quick-pick': 'global', on: { click: () => actions.pickRoot('global') } }, 'Kiro の設定フォルダを選ぶ')
-    : el('button', { type: 'button', class: 'primary status-main-button', 'data-goto': 'load', on: { click: () => actions.goTo('load') } }, '読み込みの画面を開く');
+  const main = dirReadButton('global', actions, { buttonClass: 'primary status-main-button', label: 'Kiro の設定フォルダを読む', ariaLabel: 'グローバル（~/.kiro）のフォルダを読む（読み取り専用）', inputAttr: 'data-quick-dir-input' });
   return el(
     'section',
     { class: 'card status-welcome', 'data-section': 'welcome' },
@@ -18094,7 +18951,9 @@ function statusWelcome(actions) {
     el('p', null, 'Kiro（IDE / CLI / Crew）の設定ファイルを読んで、いま何が有効かを表示します。'),
     loadMessageList(actions),
     el('div', { class: 'status-welcome-main' }, main),
-    el('p', { class: 'muted small', 'data-load-hint': 'kiro-folder' }, 'ホームフォルダーでなく、中の .kiro フォルダーを選びます。'),
+    el('p', { class: 'muted small', 'data-load-hint': 'kiro-folder' }, 'ホームフォルダーでなく、中の .kiro フォルダーを読みます。'),
+    el('p', { class: 'muted small', 'data-load-hint': 'file-count' }, '見かけ上の数字で、設定に必要なファイルだけを読みます。'),
+    kiroFolderBox(actions),
     el(
       'div',
       { class: 'status-welcome-sub' },
@@ -18386,7 +19245,8 @@ function renderWorkflowsView(actions) {
 }
 
 // ---- src/ui/app.js ----
-// 画面の入口: 上の帯と左のメニューと 20 個の画面の枠、読み込み（フォルダ / 1 ファイル / サンプル）、状態の更新、試験用の入口 window.__kiroConf。
+// 画面の入口: 上の帯と左のメニューと 21 個の画面の枠、読み込み（フォルダ / 1 ファイル / サンプル）、状態の更新、試験用の入口 window.__kiroConf。
+
 
 
 
@@ -18448,9 +19308,14 @@ const APP_VIEWS = {
   crew: renderCrewView,
   admin: renderAdminView,
   backup: renderBackupView,
+  sitemap: renderSitemapView,
 };
 
-const APP_UI = { current: 'start', panels: new Map(), rendered: new Map(), messageBox: null, tabBar: null, loadPill: null };
+// from: 今の画面の前に見ていた画面（サイトマップの「いまここ」に使う）。shown: 最初の画面を出したか
+const APP_UI = { current: 'start', from: null, shown: false, panels: new Map(), rendered: new Map(), messageBox: null, tabBar: null, loadPill: null };
+
+// 開くたびに描き直す画面（サイトマップは「いまここ」が前に見ていた画面で変わる）
+const APP_RENDER_ON_OPEN = ['sitemap'];
 
 // お知らせ欄を出さない画面（どちらも、読み込みの欄の中にエラーと警告を出す）
 const APP_QUIET_TABS = ['start', 'load'];
@@ -18570,11 +19435,13 @@ function appOnBeforeUnload(e) {
 function appSelectTab(id, opts = {}) {
   if (!APP_UI.panels.has(id)) return;
   hideAllSecrets();
+  if (APP_UI.shown && id !== APP_UI.current) APP_UI.from = APP_UI.current;
+  APP_UI.shown = true;
   APP_UI.current = id;
   APP_UI.tabBar.setActive(id);
   for (const [pid, panel] of APP_UI.panels) panel.hidden = pid !== id;
   appRenderMessages();
-  if (APP_UI.rendered.get(id) !== APP_STATE.version) appRenderPanel(id);
+  if (APP_UI.rendered.get(id) !== APP_STATE.version || APP_RENDER_ON_OPEN.includes(id)) appRenderPanel(id);
   if (opts.history !== false) {
     const st = appCurrentEntry();
     if (!st || st.tab !== id) appPushHistory(id, null);
@@ -18675,8 +19542,18 @@ async function appPickRoot(root) {
 }
 
 async function appInputRoot(root, files) {
-  if (!files || !files.length) return;
-  await appLoadSource(root, new InputFilesSource(files));
+  if (!files || !files.length) {
+    appMessage('warn', 'フォルダの中にファイルがありませんでした: 選んだフォルダを確かめてください。取り消したときは何も出ません。', 'フォルダの中にファイルがありませんでした', '選んだフォルダを確かめてください。取り消したときは何も出ません。');
+    stateChanged();
+    return;
+  }
+  try {
+    await appLoadSource(root, new InputFilesSource(files, { rootKind: root }));
+  } catch (err) {
+    const msg = (err && err.message) || String(err);
+    appMessage('error', `フォルダを読めませんでした: ${msg}`, 'フォルダを読めませんでした', msg);
+    stateChanged();
+  }
 }
 
 /** 「この端末には managed-settings.json が無い」の申告を入れ替える（画面の中だけの状態）。 */
@@ -18723,6 +19600,8 @@ const APP_ACTIONS = {
   setProjectPath: appSetProjectPath,
   selectTab: appSelectTab,
   goTo: appGoTo,
+  // サイトマップの「いまここ」: 今の画面の前に見ていた画面の id（なければ null）
+  previousTab: () => APP_UI.from,
   closeMessages: appCloseLoadMessages,
   rerender: () => appRenderPanel(APP_UI.current),
 };

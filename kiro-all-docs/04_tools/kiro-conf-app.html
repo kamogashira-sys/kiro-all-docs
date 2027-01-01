@@ -4241,20 +4241,122 @@ class FsAccessSource {
   }
 }
 
+// ---- 入力欄方式の絞り込み（許可リストフィルタ） ----
+// 選んだフォルダの全ファイル（~/.kiro で約25万件）をそのまま保持すると、
+// 保持そのものと、フォルダ一覧を引くたびの全件走査が重くなる。
+// ルートの種類が分かっているときは、許可リストに当たるファイルだけを実体として残し、
+// それ以外は「許可リストの親フォルダ配下の名前」だけを残す。
+// 名前だけ残すのは、SKILL.md が無いフォルダの記録（eachDir）と、同じフォルダにある
+// バックアップ名の検出が、ファイルの実体でなく名前の情報に依存しているため。
+// フィルタの正本は許可リスト（ALLOWLIST）自身で、パターンが増えれば自動で追随する。
+const SRC_STARSTAR_MAX = 4; // srcExpand の ** の深さ（4 階層まで）に合わせる
+
+const srcSegRegExpCache = new Map();
+function srcSegRegExpCached(seg) {
+  if (!srcSegRegExpCache.has(seg)) srcSegRegExpCache.set(seg, srcSegRegExp(seg));
+  return srcSegRegExpCache.get(seg);
+}
+
+/** ファイルのパス（セグメント列）が許可リストのパターンに当たるか。 */
+function srcFileMatchesPattern(patternSegs, segs, starDepth) {
+  if (patternSegs.length === 0) return segs.length === 0;
+  if (segs.length === 0) return false;
+  const p = patternSegs[0];
+  if (p === '**') {
+    return srcFileMatchesPattern(patternSegs.slice(1), segs, 0)
+      || (starDepth < SRC_STARSTAR_MAX && srcFileMatchesPattern(patternSegs, segs.slice(1), starDepth + 1));
+  }
+  return srcSegRegExpCached(p).test(segs[0]) && srcFileMatchesPattern(patternSegs.slice(1), segs.slice(1), 0);
+}
+
+/** フォルダのパス（セグメント列）が、パターンの作るパスの親フォルダになり得るか。 */
+function srcDirIsPatternPrefix(patternSegs, segs, starDepth) {
+  if (segs.length === 0) return patternSegs.length >= 1;
+  if (patternSegs.length === 0) return false;
+  const p = patternSegs[0];
+  if (p === '**') {
+    return srcDirIsPatternPrefix(patternSegs.slice(1), segs, 0)
+      || (starDepth < SRC_STARSTAR_MAX && srcDirIsPatternPrefix(patternSegs, segs.slice(1), starDepth + 1));
+  }
+  return srcSegRegExpCached(p).test(segs[0]) && srcDirIsPatternPrefix(patternSegs.slice(1), segs.slice(1), 0);
+}
+
+/**
+ * 許可リストから作る絞り込み。
+ * keepFile(segs): 実体を残すファイルか。
+ * noteNames(source, segs): 許可リストの親フォルダ配下について、名前だけを source へ記録する。
+ * パターンは最初のセグメントで振り分けておき、大半の対象外は最初の名前だけで落とす。
+ */
+function srcInputFilter(specs) {
+  const patterns = specs.map((s) => s.pattern.split('/'));
+  const byFirst = new Map();
+  const wildFirst = [];
+  for (const segs of patterns) {
+    if (segs[0].includes('*')) wildFirst.push(segs);
+    else {
+      if (!byFirst.has(segs[0])) byFirst.set(segs[0], []);
+      byFirst.get(segs[0]).push(segs);
+    }
+  }
+  const candidates = (segs) => (byFirst.get(segs[0]) || []).concat(wildFirst);
+  const dirCache = new Map();
+  const dirRelevant = (segs) => {
+    if (segs.length === 0) return patterns.length > 0;
+    const key = segs.join('/');
+    if (!dirCache.has(key)) dirCache.set(key, candidates(segs).some((p) => srcDirIsPatternPrefix(p, segs, 0)));
+    return dirCache.get(key);
+  };
+  return {
+    keepFile(segs) {
+      if (segs.length === 0) return false;
+      return candidates(segs).some((p) => srcFileMatchesPattern(p, segs, 0));
+    },
+    noteNames(source, segs) {
+      for (let k = 0; k < segs.length; k++) {
+        const dirSegs = segs.slice(0, k);
+        // 親フォルダが許可リストの道筋に無ければ、その下も無い（名前の記録はここで止める）
+        if (!dirRelevant(dirSegs)) break;
+        const dir = dirSegs.join('/');
+        source.dirs.add(dir);
+        let m = source.names.get(dir);
+        if (!m) source.names.set(dir, (m = new Map()));
+        const kind = k === segs.length - 1 ? 'file' : 'directory';
+        if (kind === 'directory' || !m.has(segs[k])) m.set(segs[k], kind);
+      }
+    },
+  };
+}
+
 /** <input type="file" webkitdirectory> のファイル一覧（Safari など）。読み取り専用。 */
 class InputFilesSource {
+  // opts.rootKind（global / project / crew / agentsHome）を渡すと、許可リストで絞り込む。
+  // 渡さないときは従来どおり全件を保持する（1 つのファイルを読む loadSingleFile など）。
   constructor(fileList, opts = {}) {
     this.kind = 'input';
     this.writable = false;
     this.files = new Map();
     this.dirs = new Set(['']);
+    this.names = null; // 絞り込みのときだけ使う、名前だけの記録（フォルダ → 名前 → 種類）
+    this.totalCount = 0; // 選ばれたファイルの総数（絞り込み前）
+    let filter = null;
+    if (opts.rootKind) {
+      const specs = ALLOWLIST[opts.rootKind];
+      if (!specs) throw new Error(`知らないルートの種類です: ${opts.rootKind}`);
+      filter = srcInputFilter(specs);
+      this.names = new Map();
+    }
     let rootName = '';
     for (const f of Array.from(fileList || [])) {
+      this.totalCount += 1;
       const relPath = String(f.webkitRelativePath || f.name);
       const segs = relPath.split('/').filter(Boolean);
       if (segs.length > 1) {
         rootName = rootName || segs[0];
         segs.shift();
+      }
+      if (filter) {
+        filter.noteNames(this, segs);
+        if (!filter.keepFile(segs)) continue;
       }
       const p = segs.join('/');
       this.files.set(p, f);
@@ -4266,6 +4368,11 @@ class InputFilesSource {
   async list(dirPath) {
     const d = srcSplit(dirPath).join('/');
     if (!this.dirs.has(d)) return null;
+    if (this.names) {
+      const m = this.names.get(d);
+      const entries = m ? [...m.entries()].map(([name, kind]) => ({ name, kind })) : [];
+      return entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    }
     const prefix = d === '' ? '' : `${d}/`;
     const seen = new Map();
     for (const p of this.files.keys()) {
@@ -18322,7 +18429,7 @@ function loadBrowserInfo() {
       el('li', null, 'Chrome と Edge: プロジェクトの行の「フォルダを選ぶ」では、ブラウザが読み取りの許可を聞きます。「許可する」を押してください。'),
       el('li', { 'data-note': 'home-folder' }, 'Chrome と Edge は、安全のための仕組みで、ホームフォルダー（例 /home/<名前>、C:\\Users\\<名前>）そのものを選ばせません。また、Mac の Chrome では .kiro などドットで始まるフォルダを「フォルダを選ぶ」で開くと、警告が出て止まります。グローバルは、その中の .kiro フォルダーを「フォルダを読む」で読んでください。'),
       el('li', { 'data-note': 'agents-home' }, 'ホームの ~/.agents（Skills）も、ホームフォルダーの中の .agents フォルダーを「フォルダを読む」で読みます（ドットで始まるフォルダは「フォルダを選ぶ」では開けないことがあるため、この行は「フォルダを読む（読み取り専用）」だけを使います）。'),
-      el('li', null, '「フォルダを読む」では、ブラウザがフォルダの下のすべてのファイルを一覧にします。Chrome が「このサイトにアップロードしますか」と聞くことがありますが、このアプリはファイルを送りません。読むのは許可リストのファイルだけです。'),
+      el('li', null, '「フォルダを読む」では、ブラウザがフォルダの下のすべてのファイルを一覧にします。Chrome が「このサイトにアップロードしますか」と聞くことがありますが、このアプリはファイルを送りません。確認画面に表示されるファイル数はフォルダ全体の数で、見かけ上の数字です。このアプリが実際に読み取るのは、設定に必要なファイルだけです。'),
       el('li', null, 'Safari: 読み取り専用モードになります（フォルダの読み書きの機能がないため）。'),
       el('li', null, 'Windows の Edge から WSL の ~/.kiro（\\\\wsl$ のホーム直下のドットフォルダ）は開けません。WSL の中の Chrome でこのファイルを開いてください。'),
       el('li', null, 'ブラウザは ~/.config、%APPDATA%、~/Library、/etc などのフォルダを選ばせません。その中のファイル（IDE のユーザー設定、管理者の設定）は、上の行の「ファイルを選ぶ」で読んでください（読み取り専用）。'),
@@ -18845,6 +18952,7 @@ function statusWelcome(actions) {
     loadMessageList(actions),
     el('div', { class: 'status-welcome-main' }, main),
     el('p', { class: 'muted small', 'data-load-hint': 'kiro-folder' }, 'ホームフォルダーでなく、中の .kiro フォルダーを読みます。'),
+    el('p', { class: 'muted small', 'data-load-hint': 'file-count' }, '見かけ上の数字で、設定に必要なファイルだけを読みます。'),
     kiroFolderBox(actions),
     el(
       'div',
@@ -19440,7 +19548,7 @@ async function appInputRoot(root, files) {
     return;
   }
   try {
-    await appLoadSource(root, new InputFilesSource(files));
+    await appLoadSource(root, new InputFilesSource(files, { rootKind: root }));
   } catch (err) {
     const msg = (err && err.message) || String(err);
     appMessage('error', `フォルダを読めませんでした: ${msg}`, 'フォルダを読めませんでした', msg);
